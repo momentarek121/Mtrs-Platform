@@ -1,24 +1,28 @@
 import React, { useState } from "react";
 import { useParams, Link } from "wouter";
-import { Layout } from "@/components/layout/Layout";
-import { 
+import { MTRSNavbar } from "@/components/layout/MTRSNavbar";
+import {
   useGetCourse, getGetCourseQueryKey,
   useCreateEnrollment
 } from "@workspace/api-client-react";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { PlayCircle, Clock, Star, Trophy, Users, CheckCircle2, Lock } from "lucide-react";
+import { PlayCircle, Clock, Star, Trophy, Users, CheckCircle2, Lock, ArrowLeft, BookOpen, Award } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
+
+const TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
+
+const LEVEL_MAP: Record<string, { label: string; color: string; bg: string }> = {
+  beginner:     { label: "Beginner",     color: "text-green-400",  bg: "bg-green-500/20 border-green-500/40" },
+  intermediate: { label: "Intermediate", color: "text-yellow-400", bg: "bg-yellow-500/20 border-yellow-500/40" },
+  advanced:     { label: "Advanced",     color: "text-red-400",    bg: "bg-red-500/20 border-red-500/40" },
+  all:          { label: "All Levels",   color: "text-blue-400",   bg: "bg-blue-500/20 border-blue-500/40" },
+};
 
 export function CourseDetailPage() {
   const { id } = useParams<{ id: string }>();
   const courseId = parseInt(id || "0", 10);
-  
-  const { data: course, isLoading } = useGetCourse(courseId, { 
-    query: { enabled: !!courseId, queryKey: getGetCourseQueryKey(courseId) } 
+  const { data: course, isLoading } = useGetCourse(courseId, {
+    query: { enabled: !!courseId, queryKey: getGetCourseQueryKey(courseId) }
   });
-
   const createEnrollment = useCreateEnrollment();
   const [enrolling, setEnrolling] = useState(false);
 
@@ -29,16 +33,14 @@ export function CourseDetailPage() {
       await createEnrollment.mutateAsync({
         data: {
           courseId: course.id,
-          studentName: "Guest User", // Mock data since no auth
+          studentName: "Guest User",
           studentEmail: "guest@example.com",
-          amountPaid: course.discountPrice || course.price
+          amountPaid: course.discountPrice ?? course.price
         }
       });
-      toast.success("Successfully enrolled!", {
-        description: `You are now enrolled in ${course.title}.`
-      });
-    } catch (e) {
-      toast.error("Failed to enroll");
+      toast.success("Enrolled successfully!", { description: `Welcome to ${course.title}!` });
+    } catch {
+      toast.error("Failed to enroll. Please try again.");
     } finally {
       setEnrolling(false);
     }
@@ -46,93 +48,140 @@ export function CourseDetailPage() {
 
   if (isLoading) {
     return (
-      <Layout>
-        <div className="container px-4 py-20">
-          <Skeleton className="h-[400px] w-full rounded-xl mb-8" />
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-            <div className="lg:col-span-2 space-y-6">
-              <Skeleton className="h-12 w-3/4" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-full" />
-            </div>
-            <div>
-              <Skeleton className="h-[300px] w-full rounded-xl" />
+      <div className="min-h-screen bg-black text-white">
+        <MTRSNavbar />
+        <div className="max-w-6xl mx-auto px-4 pt-28 pb-16">
+          <div className="animate-pulse space-y-6">
+            <div className="h-8 bg-gray-800 rounded-lg w-32" />
+            <div className="grid lg:grid-cols-2 gap-10">
+              <div className="space-y-4">
+                <div className="h-4 bg-gray-800 rounded w-24" />
+                <div className="h-12 bg-gray-800 rounded-xl w-3/4" />
+                <div className="h-4 bg-gray-800 rounded w-full" />
+                <div className="h-4 bg-gray-800 rounded w-2/3" />
+              </div>
+              <div className="aspect-video bg-gray-800 rounded-2xl" />
             </div>
           </div>
         </div>
-      </Layout>
+      </div>
     );
   }
 
   if (!course) {
     return (
-      <Layout>
-        <div className="container px-4 py-32 text-center">
-          <h1 className="text-4xl font-bold mb-4">Course Not Found</h1>
-          <Button asChild><Link href="/courses">Back to Courses</Link></Button>
+      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+        <MTRSNavbar />
+        <div className="text-center mt-20">
+          <div className="text-6xl font-black text-red-600 mb-4">404</div>
+          <h1 className="text-2xl font-bold mb-4">Course Not Found</h1>
+          <Link href="/courses" className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition-colors inline-block">
+            ← Back to Courses
+          </Link>
         </div>
-      </Layout>
+      </div>
     );
   }
 
   const isDiscounted = course.discountPrice !== null && course.discountPrice !== undefined && course.discountPrice < course.price;
+  const level = LEVEL_MAP[course.level] || LEVEL_MAP["all"];
 
   return (
-    <Layout>
-      {/* Hero Section */}
-      <div className="bg-card border-b border-border pt-12 pb-20 relative overflow-hidden">
+    <div className="min-h-screen bg-black text-white">
+      <MTRSNavbar />
+
+      {/* ─── HERO ─── */}
+      <div className="relative pt-20 pb-0 overflow-hidden">
+        {/* BG blur */}
         <div className="absolute inset-0">
-          <img 
-            src={course.thumbnailUrl || "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80"} 
-            alt={course.title}
-            className="w-full h-full object-cover opacity-20 blur-sm"
+          <img
+            src={course.thumbnailUrl || "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=1200&q=80"}
+            alt=""
+            className="w-full h-full object-cover opacity-10 blur-md scale-110"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black" />
         </div>
-        
-        <div className="container px-4 relative z-10 pt-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+        <div className="relative max-w-6xl mx-auto px-4 pt-8 pb-12">
+          {/* Breadcrumb */}
+          <Link href="/courses" className="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm font-medium mb-8 transition-colors group">
+            <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
+            Back to Courses
+          </Link>
+
+          <div className="grid lg:grid-cols-2 gap-10 items-center">
+            {/* Info */}
             <div>
-              <div className="flex gap-2 mb-6">
-                <Badge variant="secondary" className="font-bold uppercase tracking-wider">{course.level}</Badge>
-                {course.featured && <Badge className="font-bold uppercase tracking-wider bg-primary text-primary-foreground">Featured</Badge>}
+              <div className="flex gap-2 mb-5">
+                <span className={`text-xs font-bold px-3 py-1.5 rounded-full border ${level.bg} ${level.color}`}>
+                  {level.label}
+                </span>
+                {course.featured && (
+                  <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-red-600/90 text-white border border-red-500">
+                    ⭐ Featured
+                  </span>
+                )}
               </div>
-              <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter mb-6 leading-tight">
+
+              <h1 className="text-3xl md:text-5xl font-black leading-tight mb-5">
                 {course.title}
               </h1>
-              <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
-                {course.shortDescription || course.description}
+              <p className="text-gray-300 text-base md:text-lg leading-relaxed mb-7">
+                {course.shortDescription || course.description || "A comprehensive training program by Team Momen Tarek."}
               </p>
-              
-              <div className="flex flex-wrap items-center gap-6 text-sm font-medium">
+
+              {/* Stats */}
+              <div className="flex flex-wrap gap-5 text-sm font-medium text-gray-300">
                 <div className="flex items-center gap-2">
-                  <Clock className="text-primary" size={20} />
+                  <Clock size={16} className="text-red-500" />
                   <span>{course.duration || 0} Hours</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Users className="text-primary" size={20} />
+                  <Users size={16} className="text-red-500" />
                   <span>{course.enrollmentCount || 0} Enrolled</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Star className="text-primary" size={20} />
+                  <Star size={16} className="text-yellow-400 fill-current" />
                   <span>{course.rating?.toFixed(1) || "New"} Rating</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Trophy className="text-primary" size={20} />
-                  <span>Certificate Included</span>
+                  <Trophy size={16} className="text-red-500" />
+                  <span>Certificate</span>
                 </div>
               </div>
+
+              {/* Mobile Price + Enroll */}
+              <div className="mt-8 lg:hidden bg-gray-900 border border-white/15 rounded-2xl p-5">
+                <div className="mb-4">
+                  {isDiscounted ? (
+                    <div>
+                      <span className="text-gray-500 text-base line-through mr-2">{course.price} EGP</span>
+                      <span className="text-3xl font-black text-red-500">{course.discountPrice} EGP</span>
+                    </div>
+                  ) : (
+                    <span className="text-3xl font-black text-white">{course.price > 0 ? `${course.price} EGP` : "Free"}</span>
+                  )}
+                </div>
+                <button
+                  onClick={handleEnroll}
+                  disabled={enrolling}
+                  className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white py-4 rounded-xl font-black text-lg transition-colors"
+                >
+                  {enrolling ? "Enrolling..." : "Enroll Now"}
+                </button>
+              </div>
             </div>
-            
-            <div className="relative aspect-video rounded-2xl overflow-hidden border border-border shadow-2xl group cursor-pointer">
-              <img 
-                src={course.thumbnailUrl || "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80"} 
-                alt="Course Preview"
+
+            {/* Thumbnail */}
+            <div className="relative aspect-video rounded-2xl overflow-hidden border border-white/15 shadow-2xl group cursor-pointer" onClick={() => {}}>
+              <img
+                src={course.thumbnailUrl || "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&q=80"}
+                alt={course.title}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-black/40 flex items-center justify-center transition-colors group-hover:bg-black/20">
-                <div className="w-20 h-20 bg-primary/90 rounded-full flex items-center justify-center text-primary-foreground backdrop-blur-md transform transition-transform group-hover:scale-110">
-                  <PlayCircle size={40} className="ml-2" />
+              <div className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/20 transition-colors">
+                <div className="w-16 h-16 md:w-20 md:h-20 bg-red-600/90 rounded-full flex items-center justify-center backdrop-blur-sm transform group-hover:scale-110 transition-transform shadow-2xl">
+                  <PlayCircle size={36} className="text-white ml-1" />
                 </div>
               </div>
             </div>
@@ -140,125 +189,165 @@ export function CourseDetailPage() {
         </div>
       </div>
 
-      <div className="container px-4 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-          <div className="lg:col-span-2 space-y-12">
+      {/* ─── MAIN CONTENT ─── */}
+      <div className="max-w-6xl mx-auto px-4 py-12">
+        <div className="grid lg:grid-cols-3 gap-10">
+
+          {/* Left: Content */}
+          <div className="lg:col-span-2 space-y-10">
             {/* About */}
             <section>
-              <h2 className="text-3xl font-black uppercase tracking-tight mb-6">About This <span className="text-primary">Course</span></h2>
-              <div className="prose prose-invert max-w-none text-muted-foreground text-lg leading-relaxed">
-                {course.description ? (
-                  <p>{course.description}</p>
-                ) : (
-                  <p>Comprehensive training program designed to elevate your performance. This course covers everything you need to master the discipline.</p>
-                )}
+              <h2 className="text-2xl md:text-3xl font-black mb-5">
+                About This <span className="text-red-600">Course</span>
+              </h2>
+              <p className="text-gray-300 leading-relaxed text-base md:text-lg">
+                {course.description || "A comprehensive, professionally designed training program by Team Momen Tarek. This course will help you develop the skills, discipline, and mindset needed to excel in your training journey."}
+              </p>
+            </section>
+
+            {/* What you'll learn */}
+            <section className="bg-gray-900 border border-white/10 rounded-2xl p-6">
+              <h2 className="text-xl font-black mb-5 flex items-center gap-2">
+                <BookOpen size={20} className="text-red-500" /> What You'll Learn
+              </h2>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {[
+                  "Master fundamental techniques", "Improve conditioning",
+                  "Competition preparation", "Mental toughness training",
+                  "Advanced strategy & tactics", "Certificate upon completion"
+                ].map((item, i) => (
+                  <div key={i} className="flex items-start gap-2 text-gray-300 text-sm">
+                    <CheckCircle2 size={16} className="text-red-500 mt-0.5 flex-shrink-0" />
+                    <span>{item}</span>
+                  </div>
+                ))}
               </div>
             </section>
 
             {/* Curriculum */}
             <section>
-              <h2 className="text-3xl font-black uppercase tracking-tight mb-6">Curriculum</h2>
-              <div className="space-y-4">
-                {course.lessons && course.lessons.length > 0 ? (
-                  course.lessons.map((lesson, index) => (
-                    <div key={lesson.id} className="bg-card border border-border rounded-xl p-4 flex items-center justify-between hover:border-primary/50 transition-colors">
+              <h2 className="text-2xl font-black mb-5">Course Curriculum</h2>
+              {course.lessons && course.lessons.length > 0 ? (
+                <div className="space-y-3">
+                  {course.lessons.map((lesson, idx) => (
+                    <div
+                      key={lesson.id}
+                      className="flex items-center justify-between bg-gray-900 border border-white/10 rounded-xl p-4 hover:border-red-600/30 transition-colors"
+                    >
                       <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center font-bold text-muted-foreground">
-                          {index + 1}
+                        <div className="w-9 h-9 rounded-full bg-red-600/20 border border-red-600/30 flex items-center justify-center text-red-400 font-bold text-sm flex-shrink-0">
+                          {idx + 1}
                         </div>
                         <div>
-                          <h4 className="font-bold text-foreground">{lesson.title}</h4>
-                          <div className="flex items-center gap-3 text-sm text-muted-foreground mt-1">
-                            <span className="flex items-center gap-1"><Clock size={14}/> {lesson.duration || 0}m</span>
-                            {lesson.isFree && <span className="text-primary font-bold uppercase text-xs px-2 py-0.5 bg-primary/10 rounded">Preview</span>}
+                          <div className="font-semibold text-white text-sm">{lesson.title}</div>
+                          <div className="flex items-center gap-3 text-xs text-gray-500 mt-0.5">
+                            <span className="flex items-center gap-1"><Clock size={11} /> {lesson.duration || 0}m</span>
+                            {lesson.isFree && (
+                              <span className="text-red-400 font-bold border border-red-600/30 rounded px-1.5 py-0.5">FREE Preview</span>
+                            )}
                           </div>
                         </div>
                       </div>
-                      <div>
-                        {lesson.isFree ? (
-                          <Button variant="ghost" size="icon" className="text-primary hover:text-primary hover:bg-primary/10">
-                            <PlayCircle size={24} />
-                          </Button>
-                        ) : (
-                          <Lock size={20} className="text-muted-foreground mr-2" />
-                        )}
-                      </div>
+                      {lesson.isFree ? (
+                        <button className="text-red-500 hover:text-red-400 transition-colors">
+                          <PlayCircle size={22} />
+                        </button>
+                      ) : (
+                        <Lock size={18} className="text-gray-600" />
+                      )}
                     </div>
-                  ))
-                ) : (
-                  <div className="bg-muted rounded-xl p-8 text-center text-muted-foreground">
-                    Curriculum details coming soon.
-                  </div>
-                )}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-10 border border-white/10 rounded-2xl text-gray-500">
+                  <BookOpen size={32} className="mx-auto mb-3 opacity-50" />
+                  <p>Curriculum details coming soon.</p>
+                </div>
+              )}
             </section>
 
             {/* Instructor */}
-            <section className="bg-card border border-border rounded-2xl p-8">
-              <h2 className="text-2xl font-black uppercase tracking-tight mb-6">Your Coach</h2>
-              <div className="flex flex-col sm:flex-row gap-6 items-start">
-                <img 
-                  src={course.instructorAvatar || `https://api.dicebear.com/7.x/initials/svg?seed=${course.instructorName}&backgroundColor=0a0a0a&textColor=D4AF37`} 
+            <section className="bg-gray-900 border border-white/10 rounded-2xl p-6">
+              <h2 className="text-xl font-black mb-5 flex items-center gap-2">
+                <Award size={20} className="text-red-500" /> Your Coach
+              </h2>
+              <div className="flex flex-col sm:flex-row gap-5 items-start">
+                <img
+                  src={course.instructorAvatar || TEAM_LOGO}
                   alt={course.instructorName}
-                  className="w-32 h-32 rounded-xl object-cover border border-border"
+                  className="w-20 h-20 rounded-xl object-contain bg-black border border-white/10 flex-shrink-0"
                 />
                 <div>
-                  <h3 className="text-xl font-bold mb-2">{course.instructorName}</h3>
-                  <p className="text-muted-foreground leading-relaxed mb-4">
-                    {course.instructorBio || "Elite performance coach with years of experience training champions. Dedicated to pushing athletes beyond their perceived limits."}
+                  <h3 className="text-lg font-black text-white mb-1">{course.instructorName || "Coach Momen Tarek"}</h3>
+                  <div className="text-red-500 text-xs font-semibold mb-3">Master Trainer & Champion Builder</div>
+                  <p className="text-gray-400 text-sm leading-relaxed">
+                    {course.instructorBio || "Egypt's leading BJJ coach with 200+ medals, training 300+ athletes. Dedicated to developing champions and pushing athletes beyond their perceived limits."}
                   </p>
                 </div>
               </div>
             </section>
           </div>
 
-          {/* Sidebar */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-28 bg-card border border-border rounded-2xl p-6 shadow-xl">
-              <div className="mb-6">
+          {/* Right: Sticky Purchase Card (desktop only) */}
+          <div className="hidden lg:block">
+            <div className="sticky top-24 bg-gray-900 border border-white/15 rounded-2xl p-6 shadow-2xl">
+              {/* Price */}
+              <div className="mb-5">
                 {isDiscounted ? (
-                  <div className="flex flex-col">
-                    <span className="text-muted-foreground text-lg line-through">${course.price.toFixed(2)}</span>
-                    <span className="text-4xl font-black text-primary">${course.discountPrice?.toFixed(2)}</span>
+                  <div>
+                    <div className="text-gray-500 text-sm line-through">{course.price} EGP</div>
+                    <div className="text-4xl font-black text-red-500">{course.discountPrice} EGP</div>
+                    <div className="text-green-400 text-xs font-semibold mt-1">
+                      Save {Math.round(((course.price - (course.discountPrice ?? 0)) / course.price) * 100)}% off
+                    </div>
                   </div>
                 ) : (
-                  <span className="text-4xl font-black text-foreground">${course.price.toFixed(2)}</span>
+                  <div className="text-4xl font-black text-white">
+                    {course.price > 0 ? `${course.price} EGP` : "Free"}
+                  </div>
                 )}
               </div>
 
-              <Button 
-                size="lg" 
-                className="w-full h-14 text-lg font-bold uppercase tracking-wider mb-4 bg-primary text-primary-foreground hover:bg-primary/90"
+              <button
                 onClick={handleEnroll}
                 disabled={enrolling}
+                className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white py-4 rounded-xl font-black text-lg transition-all transform hover:scale-105 mb-3 shadow-xl"
               >
                 {enrolling ? "Enrolling..." : "Enroll Now"}
-              </Button>
-              <p className="text-center text-sm text-muted-foreground mb-8">Secure payment. Instant access.</p>
+              </button>
+              <p className="text-center text-xs text-gray-500 mb-6">Secure payment. Instant access.</p>
 
-              <div className="space-y-4">
-                <h4 className="font-bold uppercase tracking-wider text-sm mb-4">What's included:</h4>
-                <div className="flex items-center gap-3 text-muted-foreground">
-                  <CheckCircle2 size={18} className="text-primary" />
-                  <span>Full lifetime access</span>
-                </div>
-                <div className="flex items-center gap-3 text-muted-foreground">
-                  <CheckCircle2 size={18} className="text-primary" />
-                  <span>Access on mobile and TV</span>
-                </div>
-                <div className="flex items-center gap-3 text-muted-foreground">
-                  <CheckCircle2 size={18} className="text-primary" />
-                  <span>Certificate of completion</span>
-                </div>
-                <div className="flex items-center gap-3 text-muted-foreground">
-                  <CheckCircle2 size={18} className="text-primary" />
-                  <span>Exclusive community access</span>
-                </div>
+              <div className="border-t border-white/10 pt-5 space-y-3">
+                <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Includes:</div>
+                {[
+                  "Full lifetime access",
+                  "Access on all devices",
+                  "Certificate of completion",
+                  "Community access",
+                  "Direct coach support",
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-2.5 text-gray-300 text-sm">
+                    <CheckCircle2 size={15} className="text-red-500 flex-shrink-0" />
+                    {item}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       </div>
-    </Layout>
+
+      {/* ─── FOOTER ─── */}
+      <footer className="bg-black border-t border-white/10 py-6 px-4 mt-8">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2">
+            <img src={TEAM_LOGO} alt="MTRS" className="w-8 h-8 rounded-lg object-contain" />
+            <span className="text-white font-black text-sm">TEAM MOMEN <span className="text-red-600">TAREK</span></span>
+          </Link>
+          <div className="text-gray-600 text-xs">© {new Date().getFullYear()} Team Momen Tarek</div>
+          <Link href="/admin" className="text-gray-600 hover:text-gray-400 text-xs transition-colors">Admin Panel</Link>
+        </div>
+      </footer>
+    </div>
   );
 }

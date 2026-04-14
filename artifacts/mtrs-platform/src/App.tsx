@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/lib/cart";
 import { AdminAuthProvider, useAdminAuth } from "@/lib/admin-auth";
+import { SiteSettingsProvider } from "@/lib/site-settings";
 
 // Public Pages
 import { LandingPage } from "@/pages/LandingPage";
@@ -121,16 +122,18 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AdminAuthProvider>
-        <CartProvider>
-          <TooltipProvider>
-            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              <Router />
-            </WouterRouter>
-            <Toaster />
-          </TooltipProvider>
-        </CartProvider>
-      </AdminAuthProvider>
+      <SiteSettingsProvider>
+        <AdminAuthProvider>
+          <CartProvider>
+            <TooltipProvider>
+              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                <Router />
+              </WouterRouter>
+              <Toaster />
+            </TooltipProvider>
+          </CartProvider>
+        </AdminAuthProvider>
+      </SiteSettingsProvider>
     </QueryClientProvider>
   );
 }

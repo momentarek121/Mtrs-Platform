@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { Instagram, ChevronDown, Target, Users, Trophy, Star, MapPin, Phone, Mail, Award, Calendar } from "lucide-react";
+import { Instagram, ChevronDown, Target, Users, Trophy, Star, Award } from "lucide-react";
+import { useSiteSettings } from "@/lib/site-settings";
 
-const TEAM_BG = "https://i.postimg.cc/CKzXPXd9/2.jpg";
-const TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
+const DEFAULT_TEAM_BG = "https://i.postimg.cc/CKzXPXd9/2.jpg";
+const DEFAULT_TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
 const TEAM_FULL = "https://i.postimg.cc/W4CKQ8kL/Whats_App_Image_2025_11_20_at_12_48_53_PM.jpg";
 
 function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const settings = useSiteSettings();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -20,11 +22,14 @@ function Navbar() {
     setMenuOpen(false);
   };
 
+  const logoSrc = settings.site_logo_url || DEFAULT_TEAM_LOGO;
+  const instagramUrl = settings.instagram_url || "https://www.instagram.com/mtrs_bjj";
+
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-black/90 backdrop-blur-md shadow-lg" : "bg-transparent"}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 md:h-20">
         <div className="flex items-center gap-3">
-          <img src={TEAM_LOGO} alt="MTRS Logo" className="w-10 h-10 rounded-xl object-contain" />
+          <img src={logoSrc} alt="MTRS Logo" className="w-10 h-10 rounded-xl object-contain" />
           <span className="text-white font-black text-xl tracking-tight">TEAM MOMEN <span className="text-red-600">TAREK</span></span>
         </div>
 
@@ -77,6 +82,13 @@ function Navbar() {
 }
 
 export function LandingPage() {
+  const settings = useSiteSettings();
+  const TEAM_BG = settings.hero_bg_url || DEFAULT_TEAM_BG;
+  const TEAM_LOGO = settings.site_logo_url || DEFAULT_TEAM_LOGO;
+  const heroTitle = settings.hero_title || "TEAM MOMEN TAREK";
+  const heroSubtitle = settings.hero_subtitle || "Champions Rise. Legends Are Made. Victory Is Ours.";
+  const instagramUrl = settings.instagram_url || "https://www.instagram.com/mtrs_bjj";
+
   return (
     <div className="min-h-screen bg-black text-white">
       <Navbar />
@@ -126,14 +138,14 @@ export function LandingPage() {
           <div className="flex justify-center mb-6">
             <div className="inline-block bg-red-600/20 backdrop-blur-sm border border-red-600/50 rounded-full px-6 py-3 md:px-8 md:py-4">
               <span className="text-white text-sm sm:text-base md:text-xl tracking-wide">
-                Elite Brazilian Jiu-Jitsu Training | Mixed Martial Arts Excellence
+                {settings.site_tagline || "Elite Brazilian Jiu-Jitsu Training | Mixed Martial Arts Excellence"}
               </span>
             </div>
           </div>
 
           {/* Tagline */}
           <p className="text-gray-300 text-base sm:text-lg md:text-2xl mb-10 md:mb-14 px-2 tracking-wide">
-            Champions Rise. Legends Are Made. Victory Is Ours.
+            {heroSubtitle}
           </p>
 
           {/* CTA Buttons */}
@@ -145,7 +157,7 @@ export function LandingPage() {
               Our Legacy
             </button>
             <a
-              href="https://www.instagram.com/mtrs_bjj"
+              href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="bg-black text-white hover:bg-gray-900 border-2 border-white shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 w-full sm:w-auto min-w-[200px] px-8 py-4 rounded-full text-lg font-bold flex items-center justify-center gap-2"
