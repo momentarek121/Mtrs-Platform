@@ -1,85 +1,114 @@
 import React from "react";
 import { Link } from "wouter";
 import { useCart } from "@/lib/cart";
-import { ShoppingCart, Menu, X, Dumbbell } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ShoppingCart, Menu, X } from "lucide-react";
 
 export function Navbar() {
   const { totalItems } = useCart();
   const [isOpen, setIsOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
 
-  const toggleMenu = () => setIsOpen(!isOpen);
+  React.useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/50 transition-all duration-300">
-      <div className="container mx-auto px-4 h-20 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 group" data-testid="link-home">
-          <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center transform transition-transform group-hover:rotate-12">
-            <Dumbbell className="text-primary-foreground" size={24} />
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 bg-white transition-all duration-300 ${
+        scrolled ? "shadow-md" : "border-b border-gray-100"
+      }`}
+      data-testid="navbar"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 md:h-20">
+          {/* Logo */}
+          <Link href="/" data-testid="link-home" className="flex items-center gap-0">
+            <span className="text-2xl md:text-3xl font-black tracking-tight text-[#101828] uppercase">
+              MTRS
+            </span>
+            <span className="text-2xl md:text-3xl font-black text-[#E7000B]">.</span>
+          </Link>
+
+          {/* Desktop Nav */}
+          <div className="hidden md:flex items-center gap-8">
+            <Link href="/" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-home-nav">
+              Home
+            </Link>
+            <Link href="/courses" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-courses">
+              Programs
+            </Link>
+            <Link href="/store" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-store">
+              Shop
+            </Link>
+            <Link href="/admin" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-admin">
+              Admin
+            </Link>
           </div>
-          <span className="text-2xl font-black tracking-tighter uppercase text-foreground">
-            MTRS<span className="text-primary">.</span>
-          </span>
-        </Link>
 
-        {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-8">
-          <Link href="/courses" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors" data-testid="link-courses">
-            Courses
-          </Link>
-          <Link href="/store" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors" data-testid="link-store">
-            Store
-          </Link>
-          <Link href="/admin" className="text-sm font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors" data-testid="link-admin">
-            Admin
-          </Link>
-        </div>
+          {/* Desktop Actions */}
+          <div className="hidden md:flex items-center gap-4">
+            <Link href="/store" className="relative p-2" data-testid="link-cart">
+              <ShoppingCart size={22} className="text-[#101828] hover:text-[#E7000B] transition-colors" />
+              {totalItems > 0 && (
+                <span className="absolute top-0 right-0 bg-[#E7000B] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center transform translate-x-1 -translate-y-1">
+                  {totalItems}
+                </span>
+              )}
+            </Link>
+            <Link
+              href="/courses"
+              className="bg-[#E7000B] text-white px-6 py-2.5 text-sm font-bold uppercase tracking-wide hover:bg-[#c5000a] transition-colors rounded-lg"
+              data-testid="button-join"
+            >
+              Join Now
+            </Link>
+          </div>
 
-        <div className="hidden md:flex items-center gap-4">
-          <Link href="/store" className="relative group p-2" data-testid="link-cart">
-            <ShoppingCart className="text-foreground group-hover:text-primary transition-colors" size={24} />
-            {totalItems > 0 && (
-              <span className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-background transform translate-x-1 -translate-y-1">
-                {totalItems}
-              </span>
-            )}
-          </Link>
-          <Button variant="default" size="lg" className="font-bold uppercase tracking-wider hidden lg:flex" data-testid="button-join">
-            Join Elite
-          </Button>
-        </div>
-
-        {/* Mobile Menu Toggle */}
-        <div className="md:hidden flex items-center gap-4">
-          <Link href="/store" className="relative p-2" data-testid="link-cart-mobile">
-            <ShoppingCart className="text-foreground" size={24} />
-            {totalItems > 0 && (
-              <span className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-background transform translate-x-1 -translate-y-1">
-                {totalItems}
-              </span>
-            )}
-          </Link>
-          <button onClick={toggleMenu} className="text-foreground p-2" data-testid="button-menu-toggle">
-            {isOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
+          {/* Mobile Actions */}
+          <div className="md:hidden flex items-center gap-3">
+            <Link href="/store" className="relative p-2" data-testid="link-cart-mobile">
+              <ShoppingCart size={22} className="text-[#101828]" />
+              {totalItems > 0 && (
+                <span className="absolute top-0 right-0 bg-[#E7000B] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                  {totalItems}
+                </span>
+              )}
+            </Link>
+            <button
+              onClick={() => setIsOpen(!isOpen)}
+              className="p-2 text-[#101828]"
+              data-testid="button-menu-toggle"
+            >
+              {isOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Mobile Nav */}
+      {/* Mobile Menu */}
       {isOpen && (
-        <div className="md:hidden absolute top-20 left-0 right-0 bg-background/95 backdrop-blur-md border-b border-border/50 p-4 flex flex-col gap-4 animate-in slide-in-from-top-2">
-          <Link href="/courses" className="text-lg font-bold uppercase tracking-wider text-foreground p-2 hover:bg-muted rounded" onClick={() => setIsOpen(false)}>
-            Courses
+        <div className="md:hidden bg-white border-t border-gray-100 px-4 py-6 flex flex-col gap-4 shadow-lg">
+          <Link href="/" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
+            Home
           </Link>
-          <Link href="/store" className="text-lg font-bold uppercase tracking-wider text-foreground p-2 hover:bg-muted rounded" onClick={() => setIsOpen(false)}>
-            Store
+          <Link href="/courses" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
+            Programs
           </Link>
-          <Link href="/admin" className="text-lg font-bold uppercase tracking-wider text-foreground p-2 hover:bg-muted rounded" onClick={() => setIsOpen(false)}>
+          <Link href="/store" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
+            Shop
+          </Link>
+          <Link href="/admin" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
             Admin
           </Link>
-          <Button variant="default" size="lg" className="w-full font-bold uppercase tracking-wider mt-4">
-            Join Elite
-          </Button>
+          <Link
+            href="/courses"
+            className="mt-2 bg-[#E7000B] text-white py-3 text-center font-bold uppercase tracking-wide rounded-lg"
+            onClick={() => setIsOpen(false)}
+          >
+            Join Now
+          </Link>
         </div>
       )}
     </nav>
