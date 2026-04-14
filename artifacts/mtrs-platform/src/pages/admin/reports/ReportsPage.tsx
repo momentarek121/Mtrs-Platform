@@ -81,7 +81,7 @@ export function ReportsPage() {
           <StatCard icon={Users} title="Total Members" value={data?.members?.total || 0} sub={`${data?.members?.active || 0} active`} color="text-[#E7000B]" />
           <StatCard icon={Calendar} title="Total Classes" value={data?.classes?.total || 0} sub={`${data?.classes?.upcoming || 0} upcoming`} color="text-blue-600" />
           <StatCard icon={CheckCircle} title="Attendance Rate" value={`${data?.attendanceRate || 0}%`} sub="avg per class" color="text-green-600" />
-          <StatCard icon={TrendingUp} title="Total Enrollments" value={stats?.totalEnrollments || 0} sub={`${stats?.totalRevenue ? `${stats.totalRevenue} EGP` : "this period"}`} color="text-purple-600" />
+          <StatCard icon={TrendingUp} title="Total Enrollments" value={data?.totalEnrollments || 0} sub={`${data?.totalRevenue ? `${data.totalRevenue} EGP` : "this period"}`} color="text-purple-600" />
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6 mb-8">
