@@ -28,6 +28,10 @@ import { AdminCRMPage } from "@/pages/admin/crm/CRMPage";
 import { CustomerDetailPage } from "@/pages/admin/crm/CustomerDetailPage";
 import { AdminUsersPage } from "@/pages/admin/users/AdminUsersPage";
 import { SiteSettingsPage } from "@/pages/admin/settings/SiteSettingsPage";
+import { AdminClassesPage } from "@/pages/admin/gym/ClassesPage";
+import { AttendancePage } from "@/pages/admin/gym/AttendancePage";
+import { MembersPage } from "@/pages/admin/gym/MembersPage";
+import { ReportsPage } from "@/pages/admin/reports/ReportsPage";
 
 import NotFound from "@/pages/not-found";
 
@@ -112,6 +116,20 @@ function Router() {
       </Route>
       <Route path="/admin/settings">
         {() => <AdminGuard><SiteSettingsPage /></AdminGuard>}
+      </Route>
+
+      {/* Gym Management Routes */}
+      <Route path="/admin/gym">
+        {() => <AdminGuard><AdminClassesPage /></AdminGuard>}
+      </Route>
+      <Route path="/admin/attendance/:classId">
+        {() => <AdminGuard><AttendancePage /></AdminGuard>}
+      </Route>
+      <Route path="/admin/members">
+        {() => <AdminGuard><MembersPage /></AdminGuard>}
+      </Route>
+      <Route path="/admin/reports">
+        {() => <AdminGuard><ReportsPage /></AdminGuard>}
       </Route>
 
       <Route component={NotFound} />

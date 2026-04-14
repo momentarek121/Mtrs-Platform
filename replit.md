@@ -50,6 +50,10 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
 - `/store` — Merchandise store
 - `/store/:id` — Product detail + cart
 - `/admin` — Admin dashboard (stats overview)
+- `/admin/reports` — Upper management analytics: KPI cards, belt distribution, top attendees, recent classes
+- `/admin/gym` — Gym: class scheduling (CRUD, calendar, type/status filters, attendance bar)
+- `/admin/attendance/:classId` — Attendance marking per class (present/absent/late/excused, add members)
+- `/admin/members` — Members management (belt level, membership type, fees, attendance history)
 - `/admin/crm` — CRM: customers list with search/filter, bulk WhatsApp, stats cards
 - `/admin/crm/:id` — Customer detail: profile, notes timeline, WhatsApp quick-send
 - `/admin/users` — Admin user management with roles (super_admin, admin, manager, coach, staff)
@@ -71,10 +75,20 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
 - `/upload` — File upload (multer, stored at `public/uploads/`, served at `/uploads/`)
 - `/whatsapp/send`, `/whatsapp/send-bulk`, `/whatsapp/test-config` — WhatsApp (UltraMsg provider)
 - `/courses`, `/lessons`, `/products`, `/orders`, `/enrollments`, `/categories`, `/stats/dashboard`
+- `/gym/classes` — Class scheduling CRUD with attendance counts
+- `/gym/classes/:id` — Class detail with attendance list
+- `/gym/attendance/:classId` — Get attendance for a class
+- `/gym/attendance/:classId/mark` — Bulk mark attendance
+- `/gym/attendance/:classId/add-member` — Add member to class
+- `/gym/attendance/:id` DELETE — Remove attendance record
+- `/gym/customer-attendance/:customerId` — Customer's full attendance history
+- `/gym/reports` — Reports: class stats, member counts, attendance rate, top attendees, belt distribution
+- `/gym/members` — Enhanced members list with attendance counts
 
 **WhatsApp Integration**: UltraMsg provider. Configure via Site Settings → Integrations (instance_id + token).
 
 **Vite Proxy**: `/api` and `/uploads` are proxied to `http://localhost:8080` in development.
 
 **Database**: PostgreSQL via Drizzle ORM. Schema at `lib/db/src/schema/index.ts`.
-Tables: categories, courses, lessons, products, enrollments, orders, customers, customer_notes, customer_whatsapp_messages, admin_users, site_settings, file_uploads, admin_sessions.
+Tables: categories, courses, lessons, products, enrollments, orders, customers, customer_notes, customer_whatsapp_messages, admin_users, site_settings, file_uploads, admin_sessions, classes, attendance.
+Customers enhanced with: belt_level, membership_type, membership_expires_at, monthly_fee, join_date, emergency_contact.

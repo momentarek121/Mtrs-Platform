@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
   LayoutDashboard, BookOpen, ShoppingBag, Users, ShoppingCart, List,
-  LogOut, Settings, UserCog, Menu, X, MessageCircle, ChevronDown, ChevronRight
+  LogOut, Settings, UserCog, Menu, X, MessageCircle, ChevronDown, ChevronRight,
+  Dumbbell, CalendarCheck, BarChart3, UserCheck, ClipboardList
 } from "lucide-react";
 import { useAdminAuth } from "@/lib/admin-auth";
 
@@ -10,34 +11,42 @@ const navGroups = [
   {
     label: "Overview",
     links: [
-      { icon: LayoutDashboard, label: "Dashboard", href: "/admin" },
+      { icon: LayoutDashboard, label: "Dashboard",  href: "/admin" },
+      { icon: BarChart3,       label: "Reports",    href: "/admin/reports", perm: "crm:read" },
+    ],
+  },
+  {
+    label: "Gym Management",
+    links: [
+      { icon: CalendarCheck, label: "Classes & Schedule", href: "/admin/gym",     perm: "crm:read" },
+      { icon: UserCheck,     label: "Members",            href: "/admin/members", perm: "crm:read" },
     ],
   },
   {
     label: "CRM",
     links: [
-      { icon: Users, label: "Customers", href: "/admin/crm", perm: "crm:read" },
+      { icon: Users, label: "All Customers", href: "/admin/crm", perm: "crm:read" },
     ],
   },
   {
     label: "Content",
     links: [
-      { icon: BookOpen, label: "Courses", href: "/admin/courses", perm: "courses:read" },
-      { icon: List, label: "Categories", href: "/admin/categories", perm: "courses:read" },
-      { icon: ShoppingBag, label: "Products", href: "/admin/products", perm: "products:read" },
+      { icon: BookOpen, label: "Courses",    href: "/admin/courses",    perm: "courses:read" },
+      { icon: List,     label: "Categories", href: "/admin/categories", perm: "courses:read" },
+      { icon: ShoppingBag, label: "Products", href: "/admin/products",  perm: "products:read" },
     ],
   },
   {
     label: "Sales",
     links: [
-      { icon: Users, label: "Enrollments", href: "/admin/enrollments", perm: "enrollments:read" },
-      { icon: ShoppingCart, label: "Orders", href: "/admin/orders", perm: "orders:read" },
+      { icon: Users,        label: "Enrollments", href: "/admin/enrollments", perm: "enrollments:read" },
+      { icon: ShoppingCart, label: "Orders",      href: "/admin/orders",      perm: "orders:read" },
     ],
   },
   {
-    label: "Admin",
+    label: "System",
     links: [
-      { icon: UserCog, label: "Admin Users", href: "/admin/users", perm: "users:read" },
+      { icon: UserCog,  label: "Admin Users",   href: "/admin/users",    perm: "users:read" },
       { icon: Settings, label: "Site Settings", href: "/admin/settings", perm: "settings:read" },
     ],
   },
