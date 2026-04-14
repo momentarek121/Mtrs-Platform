@@ -35,12 +35,18 @@ function Navbar() {
         </div>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-6">
           {[["about", "About"], ["journey", "Our Journey"], ["coach", "Coach"], ["contact", "Contact"]].map(([id, label]) => (
             <button key={id} onClick={() => scrollTo(id)} className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors">
               {label}
             </button>
           ))}
+          <Link href="/courses" className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors">
+            الكورسات
+          </Link>
+          <Link href="/store" className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors">
+            المتجر
+          </Link>
           <Link href="/admin" className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors flex items-center gap-1.5">
             <LayoutDashboard size={14} />
             Admin

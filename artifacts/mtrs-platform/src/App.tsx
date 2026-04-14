@@ -6,9 +6,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/lib/cart";
 import { AdminAuthProvider, useAdminAuth } from "@/lib/admin-auth";
 import { SiteSettingsProvider } from "@/lib/site-settings";
+import { UserAuthProvider } from "@/lib/user-auth";
 
 // Public Pages
 import { LandingPage } from "@/pages/LandingPage";
+import { LoginPage } from "@/pages/LoginPage";
 import { CoursesPage } from "@/pages/CoursesPage";
 import { CourseDetailPage } from "@/pages/CourseDetailPage";
 import { StorePage } from "@/pages/StorePage";
@@ -68,6 +70,8 @@ function Router() {
       <Route path="/courses/:id" component={CourseDetailPage} />
       <Route path="/store" component={StorePage} />
       <Route path="/store/:id" component={ProductDetailPage} />
+      <Route path="/login" component={LoginPage} />
+      <Route path="/register" component={LoginPage} />
 
       {/* Admin Login */}
       <Route path="/admin/login" component={AdminLoginPage} />
@@ -141,16 +145,18 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <SiteSettingsProvider>
-        <AdminAuthProvider>
-          <CartProvider>
-            <TooltipProvider>
-              <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-                <Router />
-              </WouterRouter>
-              <Toaster />
-            </TooltipProvider>
-          </CartProvider>
-        </AdminAuthProvider>
+        <UserAuthProvider>
+          <AdminAuthProvider>
+            <CartProvider>
+              <TooltipProvider>
+                <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                  <Router />
+                </WouterRouter>
+                <Toaster />
+              </TooltipProvider>
+            </CartProvider>
+          </AdminAuthProvider>
+        </UserAuthProvider>
       </SiteSettingsProvider>
     </QueryClientProvider>
   );

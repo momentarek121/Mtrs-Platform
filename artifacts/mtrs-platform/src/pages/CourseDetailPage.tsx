@@ -1,12 +1,13 @@
 import React, { useState } from "react";
-import { useParams, Link } from "wouter";
+import { useParams, Link, useLocation } from "wouter";
 import { MTRSNavbar } from "@/components/layout/MTRSNavbar";
 import {
   useGetCourse, getGetCourseQueryKey,
   useCreateEnrollment
 } from "@workspace/api-client-react";
-import { PlayCircle, Clock, Star, Trophy, Users, CheckCircle2, Lock, ArrowLeft, BookOpen, Award } from "lucide-react";
+import { PlayCircle, Clock, Star, Trophy, Users, CheckCircle2, Lock, ArrowLeft, BookOpen, Award, LogIn } from "lucide-react";
 import { toast } from "sonner";
+import { useUserAuth } from "@/lib/user-auth";
 
 const TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
 
@@ -25,8 +26,11 @@ export function CourseDetailPage() {
   });
   const createEnrollment = useCreateEnrollment();
   const [enrolling, setEnrolling] = useState(false);
+  const { user } = useUserAuth();
+  const [, navigate] = useLocation();
 
   const handleEnroll = async () => {
+    if (!user) { navigate("/login"); return; }
     if (!course) return;
     setEnrolling(true);
     try {
@@ -165,9 +169,10 @@ export function CourseDetailPage() {
                 <button
                   onClick={handleEnroll}
                   disabled={enrolling}
-                  className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white py-4 rounded-xl font-black text-lg transition-colors"
+                  className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white py-4 rounded-xl font-black text-lg transition-colors flex items-center justify-center gap-2"
                 >
-                  {enrolling ? "Enrolling..." : "Enroll Now"}
+                  {!user && <LogIn size={18} />}
+                  {enrolling ? "جارٍ التسجيل..." : user ? "Enroll Now" : "سجّل دخولك للالتحاق"}
                 </button>
               </div>
             </div>
@@ -311,11 +316,14 @@ export function CourseDetailPage() {
               <button
                 onClick={handleEnroll}
                 disabled={enrolling}
-                className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white py-4 rounded-xl font-black text-lg transition-all transform hover:scale-105 mb-3 shadow-xl"
+                className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white py-4 rounded-xl font-black text-lg transition-all transform hover:scale-105 mb-3 shadow-xl flex items-center justify-center gap-2"
               >
-                {enrolling ? "Enrolling..." : "Enroll Now"}
+                {!user && <LogIn size={18} />}
+                {enrolling ? "جارٍ التسجيل..." : user ? "Enroll Now" : "سجّل دخولك للالتحاق"}
               </button>
-              <p className="text-center text-xs text-gray-500 mb-6">Secure payment. Instant access.</p>
+              <p className="text-center text-xs text-gray-500 mb-6">
+                {user ? "Secure payment. Instant access." : "مجاني — أنشئ حسابك في ثوانٍ"}
+              </p>
 
               <div className="border-t border-white/10 pt-5 space-y-3">
                 <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Includes:</div>

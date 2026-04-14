@@ -13,6 +13,7 @@ import siteSettingsRouter from "./site-settings";
 import uploadRouter from "./upload";
 import whatsappRouter from "./whatsapp";
 import gymRouter from "./gym";
+import userAuthRouter from "./user-auth";
 
 const router: IRouter = Router();
 
@@ -30,5 +31,6 @@ router.use(siteSettingsRouter);
 router.use(uploadRouter);
 router.use(whatsappRouter);
 router.use(gymRouter);
+router.use(userAuthRouter);
 
 export default router;
