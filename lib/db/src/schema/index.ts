@@ -4,3 +4,7 @@ export * from "./lessons";
 export * from "./products";
 export * from "./enrollments";
 export * from "./orders";
+export * from "./customers";
+export * from "./admin_users";
+export * from "./site_settings";
+export * from "./file_uploads";

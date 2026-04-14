@@ -6,15 +6,27 @@ import productsRouter from "./products";
 import enrollmentsRouter from "./enrollments";
 import ordersRouter from "./orders";
 import statsRouter from "./stats";
+import authRouter from "./auth";
+import customersRouter from "./customers";
+import adminUsersRouter from "./admin-users";
+import siteSettingsRouter from "./site-settings";
+import uploadRouter from "./upload";
+import whatsappRouter from "./whatsapp";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(authRouter);
 router.use(categoriesRouter);
 router.use(coursesRouter);
 router.use(productsRouter);
 router.use(enrollmentsRouter);
 router.use(ordersRouter);
 router.use(statsRouter);
+router.use(customersRouter);
+router.use(adminUsersRouter);
+router.use(siteSettingsRouter);
+router.use(uploadRouter);
+router.use(whatsappRouter);
 
 export default router;

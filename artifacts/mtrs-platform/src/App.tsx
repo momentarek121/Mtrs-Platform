@@ -1,9 +1,10 @@
 import React from "react";
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/lib/cart";
+import { AdminAuthProvider, useAdminAuth } from "@/lib/admin-auth";
 
 // Public Pages
 import { LandingPage } from "@/pages/LandingPage";
@@ -13,6 +14,7 @@ import { StorePage } from "@/pages/StorePage";
 import { ProductDetailPage } from "@/pages/ProductDetailPage";
 
 // Admin Pages
+import { AdminLoginPage } from "@/pages/admin/LoginPage";
 import { AdminDashboard } from "@/pages/admin/Dashboard";
 import { AdminCoursesList } from "@/pages/admin/courses/CoursesList";
 import { CourseForm } from "@/pages/admin/courses/CourseForm";
@@ -21,32 +23,96 @@ import { ProductForm } from "@/pages/admin/products/ProductForm";
 import { AdminEnrollmentsList } from "@/pages/admin/enrollments/EnrollmentsList";
 import { AdminOrdersList } from "@/pages/admin/orders/OrdersList";
 import { AdminCategoriesList } from "@/pages/admin/categories/CategoriesList";
+import { AdminCRMPage } from "@/pages/admin/crm/CRMPage";
+import { CustomerDetailPage } from "@/pages/admin/crm/CustomerDetailPage";
+import { AdminUsersPage } from "@/pages/admin/users/AdminUsersPage";
+import { SiteSettingsPage } from "@/pages/admin/settings/SiteSettingsPage";
 
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
 
+function AdminGuard({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAdminAuth();
+  const [, navigate] = useLocation();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#101828] flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin w-10 h-10 border-2 border-[#E7000B] border-t-transparent rounded-full mx-auto mb-4" />
+          <span className="text-gray-400 text-sm">Loading...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AdminLoginPage />;
+  }
+
+  return <>{children}</>;
+}
+
 function Router() {
   return (
     <Switch>
+      {/* Public Routes */}
       <Route path="/" component={LandingPage} />
       <Route path="/courses" component={CoursesPage} />
       <Route path="/courses/:id" component={CourseDetailPage} />
       <Route path="/store" component={StorePage} />
       <Route path="/store/:id" component={ProductDetailPage} />
-      
-      {/* Admin Routes */}
-      <Route path="/admin" component={AdminDashboard} />
-      <Route path="/admin/courses" component={AdminCoursesList} />
-      <Route path="/admin/courses/new" component={CourseForm} />
-      <Route path="/admin/courses/:id/edit" component={CourseForm} />
-      <Route path="/admin/products" component={AdminProductsList} />
-      <Route path="/admin/products/new" component={ProductForm} />
-      <Route path="/admin/products/:id/edit" component={ProductForm} />
-      <Route path="/admin/enrollments" component={AdminEnrollmentsList} />
-      <Route path="/admin/orders" component={AdminOrdersList} />
-      <Route path="/admin/categories" component={AdminCategoriesList} />
-      
+
+      {/* Admin Login */}
+      <Route path="/admin/login" component={AdminLoginPage} />
+
+      {/* Admin Routes — protected */}
+      <Route path="/admin">
+        {() => <AdminGuard><AdminDashboard /></AdminGuard>}
+      </Route>
+      <Route path="/admin/courses">
+        {() => <AdminGuard><AdminCoursesList /></AdminGuard>}
+      </Route>
+      <Route path="/admin/courses/new">
+        {() => <AdminGuard><CourseForm /></AdminGuard>}
+      </Route>
+      <Route path="/admin/courses/:id/edit">
+        {() => <AdminGuard><CourseForm /></AdminGuard>}
+      </Route>
+      <Route path="/admin/products">
+        {() => <AdminGuard><AdminProductsList /></AdminGuard>}
+      </Route>
+      <Route path="/admin/products/new">
+        {() => <AdminGuard><ProductForm /></AdminGuard>}
+      </Route>
+      <Route path="/admin/products/:id/edit">
+        {() => <AdminGuard><ProductForm /></AdminGuard>}
+      </Route>
+      <Route path="/admin/enrollments">
+        {() => <AdminGuard><AdminEnrollmentsList /></AdminGuard>}
+      </Route>
+      <Route path="/admin/orders">
+        {() => <AdminGuard><AdminOrdersList /></AdminGuard>}
+      </Route>
+      <Route path="/admin/categories">
+        {() => <AdminGuard><AdminCategoriesList /></AdminGuard>}
+      </Route>
+
+      {/* New Admin Routes */}
+      <Route path="/admin/crm">
+        {() => <AdminGuard><AdminCRMPage /></AdminGuard>}
+      </Route>
+      <Route path="/admin/crm/:id">
+        {() => <AdminGuard><CustomerDetailPage /></AdminGuard>}
+      </Route>
+      <Route path="/admin/users">
+        {() => <AdminGuard><AdminUsersPage /></AdminGuard>}
+      </Route>
+      <Route path="/admin/settings">
+        {() => <AdminGuard><SiteSettingsPage /></AdminGuard>}
+      </Route>
+
       <Route component={NotFound} />
     </Switch>
   );
@@ -55,14 +121,16 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <CartProvider>
-        <TooltipProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
-          </WouterRouter>
-          <Toaster />
-        </TooltipProvider>
-      </CartProvider>
+      <AdminAuthProvider>
+        <CartProvider>
+          <TooltipProvider>
+            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+              <Router />
+            </WouterRouter>
+            <Toaster />
+          </TooltipProvider>
+        </CartProvider>
+      </AdminAuthProvider>
     </QueryClientProvider>
   );
 }

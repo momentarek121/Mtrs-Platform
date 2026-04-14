@@ -49,9 +49,32 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
 - `/courses/:id` — Course detail + enrollment
 - `/store` — Merchandise store
 - `/store/:id` — Product detail + cart
-- `/admin/*` — Full admin panel (dashboard, courses, products, orders, enrollments, categories)
+- `/admin` — Admin dashboard (stats overview)
+- `/admin/crm` — CRM: customers list with search/filter, bulk WhatsApp, stats cards
+- `/admin/crm/:id` — Customer detail: profile, notes timeline, WhatsApp quick-send
+- `/admin/users` — Admin user management with roles (super_admin, admin, manager, coach, staff)
+- `/admin/settings` — Site settings editor: general, design/colors, landing page content, contact, social, integrations
+- `/admin/courses`, `/admin/products`, `/admin/orders`, `/admin/enrollments`, `/admin/categories` — Content management
+
+**Admin Auth**:
+- Session-based auth with `express-session` + `connect-pg-simple` (table: `admin_sessions`)
+- Login: POST `/api/auth/login` — credentials: admin@mtrs.app / admin123
+- Auth guard in `AdminAuthProvider` — shows login page when not authenticated
+- Roles & permissions system: each role has a predefined permissions array stored in DB
 
 **Backend API** (all at `/api`):
+- `/auth/login`, `/auth/logout`, `/auth/me` — Session auth
+- `/customers`, `/customers/:id`, `/customers/:id/notes` — CRM CRUD + notes
+- `/customers/stats/summary` — Customer stats
+- `/admin-users` — Admin user CRUD
+- `/site-settings`, `/site-settings/public` — Site settings (admin vs public)
+- `/upload` — File upload (multer, stored at `public/uploads/`, served at `/uploads/`)
+- `/whatsapp/send`, `/whatsapp/send-bulk`, `/whatsapp/test-config` — WhatsApp (UltraMsg provider)
 - `/courses`, `/lessons`, `/products`, `/orders`, `/enrollments`, `/categories`, `/stats/dashboard`
 
+**WhatsApp Integration**: UltraMsg provider. Configure via Site Settings → Integrations (instance_id + token).
+
+**Vite Proxy**: `/api` and `/uploads` are proxied to `http://localhost:8080` in development.
+
 **Database**: PostgreSQL via Drizzle ORM. Schema at `lib/db/src/schema/index.ts`.
+Tables: categories, courses, lessons, products, enrollments, orders, customers, customer_notes, customer_whatsapp_messages, admin_users, site_settings, file_uploads, admin_sessions.
