@@ -1,13 +1,16 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, Link, useLocation } from "wouter";
 import { MTRSNavbar } from "@/components/layout/MTRSNavbar";
 import {
   useGetCourse, getGetCourseQueryKey,
   useCreateEnrollment
 } from "@workspace/api-client-react";
-import { PlayCircle, Clock, Star, Trophy, Users, CheckCircle2, Lock, ArrowLeft, BookOpen, Award, LogIn } from "lucide-react";
+import { PlayCircle, Clock, Star, Trophy, Users, CheckCircle2, Lock, ArrowLeft, BookOpen, Award, LogIn, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useUserAuth } from "@/lib/user-auth";
+import { CourseChat } from "@/components/CourseChat";
+
+const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
 
 const TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
 
@@ -28,6 +31,17 @@ export function CourseDetailPage() {
   const [enrolling, setEnrolling] = useState(false);
   const { user } = useUserAuth();
   const [, navigate] = useLocation();
+  const [isEnrolled, setIsEnrolled] = useState(false);
+
+  useEffect(() => {
+    if (!user || !courseId) return;
+    fetch(`${BASE}/api/enrollments?courseId=${courseId}`, { credentials: "include" })
+      .then(r => r.json())
+      .then((data: any[]) => {
+        setIsEnrolled(data.some((e: any) => e.courseId === courseId));
+      })
+      .catch(() => {});
+  }, [user, courseId]);
 
   const handleEnroll = async () => {
     if (!user) { navigate("/login"); return; }
@@ -42,6 +56,7 @@ export function CourseDetailPage() {
           amountPaid: course.discountPrice ?? course.price
         }
       });
+      setIsEnrolled(true);
       toast.success("Enrolled successfully!", { description: `Welcome to ${course.title}!` });
     } catch {
       toast.error("Failed to enroll. Please try again.");
@@ -290,6 +305,14 @@ export function CourseDetailPage() {
                   </p>
                 </div>
               </div>
+            </section>
+
+            {/* Course Chat */}
+            <section>
+              <h2 className="text-2xl font-black mb-5 flex items-center gap-2">
+                <MessageCircle size={22} className="text-red-500" /> نقاش الكورس
+              </h2>
+              <CourseChat courseId={courseId} isEnrolled={isEnrolled} />
             </section>
           </div>
 

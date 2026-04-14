@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { db, coursesTable, lessonsTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { db, coursesTable, lessonsTable, courseMessagesTable, enrollmentsTable } from "@workspace/db";
+import { eq, and, desc } from "drizzle-orm";
 import {
   ListCoursesResponse,
   ListCoursesQueryParams,
@@ -19,6 +19,10 @@ import {
   UpdateLessonBody,
   UpdateLessonResponse,
   DeleteLessonParams,
+  ListCourseMessagesParams,
+  ListCourseMessagesResponse,
+  CreateCourseMessageParams,
+  CreateCourseMessageBody,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -103,6 +107,8 @@ router.delete("/courses/:id", async (req, res): Promise<void> => {
   res.sendStatus(204);
 });
 
+// ─── Lessons ─────────────────────────────────────────────────────────────────
+
 router.get("/courses/:courseId/lessons", async (req, res): Promise<void> => {
   const params = ListLessonsParams.safeParse(req.params);
   if (!params.success) {
@@ -159,6 +165,68 @@ router.delete("/courses/:courseId/lessons/:id", async (req, res): Promise<void> 
     return;
   }
   res.sendStatus(204);
+});
+
+// ─── Course Chat ──────────────────────────────────────────────────────────────
+
+router.get("/courses/:courseId/messages", async (req, res): Promise<void> => {
+  const params = ListCourseMessagesParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const messages = await db
+    .select()
+    .from(courseMessagesTable)
+    .where(eq(courseMessagesTable.courseId, params.data.courseId))
+    .orderBy(courseMessagesTable.createdAt)
+    .limit(200);
+  res.json(ListCourseMessagesResponse.parse(messages));
+});
+
+router.post("/courses/:courseId/messages", async (req, res): Promise<void> => {
+  const params = CreateCourseMessageParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const parsed = CreateCourseMessageBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const sess = (req as any).session;
+  const adminUser = sess?.adminUser;
+  const publicUser = sess?.user;
+
+  let userId: number | null = null;
+  let userName = "مجهول";
+  let isAdmin = false;
+
+  if (adminUser) {
+    userName = adminUser.name || "Admin";
+    isAdmin = true;
+  } else if (publicUser) {
+    userId = publicUser.id;
+    userName = publicUser.name || "طالب";
+  } else {
+    res.status(401).json({ error: "Not authenticated" });
+    return;
+  }
+
+  const [msg] = await db
+    .insert(courseMessagesTable)
+    .values({
+      courseId: params.data.courseId,
+      userId,
+      userName,
+      message: parsed.data.message,
+      isAdmin,
+    })
+    .returning();
+
+  res.status(201).json(msg);
 });
 
 export default router;

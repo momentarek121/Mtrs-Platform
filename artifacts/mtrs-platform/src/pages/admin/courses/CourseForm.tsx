@@ -19,8 +19,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Save, BookOpen } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { LessonsEditor } from "@/components/admin/LessonsEditor";
 
 const courseSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -312,6 +313,17 @@ export function CourseForm() {
           </form>
         </Form>
       </div>
+
+      {isEdit && (
+        <div className="max-w-4xl mt-8">
+          <div className="flex items-center gap-3 mb-4">
+            <BookOpen size={20} className="text-[#E7000B]" />
+            <h2 className="text-xl font-black text-[#101828]">الدروس والمحتوى</h2>
+            <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full">فيديو · API · Google Meet</span>
+          </div>
+          <LessonsEditor courseId={courseId} />
+        </div>
+      )}
     </AdminLayout>
   );
 }

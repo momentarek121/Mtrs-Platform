@@ -231,17 +231,23 @@ export const ListLessonsParams = zod.object({
   courseId: zod.coerce.number(),
 });
 
-export const ListLessonsResponseItem = zod.object({
+export const LessonSchema = zod.object({
   id: zod.number(),
   courseId: zod.number(),
   title: zod.string(),
   description: zod.string().nullish(),
+  videoType: zod.string().default("url"),
   videoUrl: zod.string().nullish(),
+  videoFilePath: zod.string().nullish(),
+  googleMeetLink: zod.string().nullish(),
+  liveSessionAt: zod.string().nullish(),
   duration: zod.number().nullish(),
   sortOrder: zod.number(),
   isFree: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
+
+export const ListLessonsResponseItem = LessonSchema;
 export const ListLessonsResponse = zod.array(ListLessonsResponseItem);
 
 /**
@@ -254,7 +260,11 @@ export const CreateLessonParams = zod.object({
 export const CreateLessonBody = zod.object({
   title: zod.string(),
   description: zod.string().nullish(),
+  videoType: zod.string().optional().default("url"),
   videoUrl: zod.string().nullish(),
+  videoFilePath: zod.string().nullish(),
+  googleMeetLink: zod.string().nullish(),
+  liveSessionAt: zod.string().nullish(),
   duration: zod.number().nullish(),
   sortOrder: zod.number(),
   isFree: zod.boolean(),
@@ -271,23 +281,17 @@ export const UpdateLessonParams = zod.object({
 export const UpdateLessonBody = zod.object({
   title: zod.string().optional(),
   description: zod.string().nullish(),
+  videoType: zod.string().optional(),
   videoUrl: zod.string().nullish(),
+  videoFilePath: zod.string().nullish(),
+  googleMeetLink: zod.string().nullish(),
+  liveSessionAt: zod.string().nullish(),
   duration: zod.number().nullish(),
   sortOrder: zod.number().optional(),
   isFree: zod.boolean().optional(),
 });
 
-export const UpdateLessonResponse = zod.object({
-  id: zod.number(),
-  courseId: zod.number(),
-  title: zod.string(),
-  description: zod.string().nullish(),
-  videoUrl: zod.string().nullish(),
-  duration: zod.number().nullish(),
-  sortOrder: zod.number(),
-  isFree: zod.boolean(),
-  createdAt: zod.coerce.date(),
-});
+export const UpdateLessonResponse = LessonSchema;
 
 /**
  * @summary Delete a lesson
@@ -295,6 +299,25 @@ export const UpdateLessonResponse = zod.object({
 export const DeleteLessonParams = zod.object({
   courseId: zod.coerce.number(),
   id: zod.coerce.number(),
+});
+
+/**
+ * @summary Course chat messages
+ */
+export const CourseMessageSchema = zod.object({
+  id: zod.number(),
+  courseId: zod.number(),
+  userId: zod.number().nullish(),
+  userName: zod.string(),
+  message: zod.string(),
+  isAdmin: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const ListCourseMessagesParams = zod.object({ courseId: zod.coerce.number() });
+export const ListCourseMessagesResponse = zod.array(CourseMessageSchema);
+export const CreateCourseMessageParams = zod.object({ courseId: zod.coerce.number() });
+export const CreateCourseMessageBody = zod.object({
+  message: zod.string().min(1),
 });
 
 /**
