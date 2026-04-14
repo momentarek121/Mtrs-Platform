@@ -1,612 +1,483 @@
-import React, { useEffect, useRef } from "react";
-import { Link } from "wouter";
-import { useListCourses, useListProducts } from "@workspace/api-client-react";
-import { Layout } from "@/components/layout/Layout";
-import { ChevronRight, Star, Instagram, Play, Check, ArrowRight } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Instagram, ChevronDown, Target, Users, Trophy, Star, MapPin, Phone, Mail, Award, Calendar } from "lucide-react";
 
-function useScrollReveal() {
-  const ref = useRef<HTMLDivElement>(null);
+const TEAM_BG = "https://i.postimg.cc/CKzXPXd9/2.jpg";
+const TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
+const TEAM_FULL = "https://i.postimg.cc/W4CKQ8kL/Whats_App_Image_2025_11_20_at_12_48_53_PM.jpg";
+
+function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add("opacity-100", "translate-y-0");
-          el.classList.remove("opacity-0", "translate-y-8");
-        }
-      },
-      { threshold: 0.15 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  return ref;
-}
 
-function RevealSection({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  const ref = useScrollReveal();
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    setMenuOpen(false);
+  };
+
   return (
-    <div
-      ref={ref}
-      className={`opacity-0 translate-y-8 transition-all duration-700 ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-black/90 backdrop-blur-md shadow-lg" : "bg-transparent"}`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 md:h-20">
+        <div className="flex items-center gap-3">
+          <img src={TEAM_LOGO} alt="MTRS Logo" className="w-10 h-10 rounded-xl object-contain" />
+          <span className="text-white font-black text-xl tracking-tight">TEAM MOMEN <span className="text-red-600">TAREK</span></span>
+        </div>
+
+        {/* Desktop Nav */}
+        <div className="hidden md:flex items-center gap-8">
+          {[["about", "About"], ["journey", "Our Journey"], ["coach", "Coach"], ["contact", "Contact"]].map(([id, label]) => (
+            <button key={id} onClick={() => scrollTo(id)} className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors">
+              {label}
+            </button>
+          ))}
+          <a
+            href="https://www.instagram.com/mtrs_bjj"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full text-sm font-bold transition-all transform hover:scale-105"
+          >
+            <Instagram size={15} />
+            Follow Us
+          </a>
+        </div>
+
+        {/* Mobile Hamburger */}
+        <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden text-white p-2">
+          <div className={`w-6 h-0.5 bg-white mb-1.5 transition-all ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
+          <div className={`w-6 h-0.5 bg-white mb-1.5 transition-all ${menuOpen ? "opacity-0" : ""}`} />
+          <div className={`w-6 h-0.5 bg-white transition-all ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      {menuOpen && (
+        <div className="md:hidden bg-black/95 backdrop-blur-md px-4 pb-6 space-y-4">
+          {[["about", "About"], ["journey", "Our Journey"], ["coach", "Coach"], ["contact", "Contact"]].map(([id, label]) => (
+            <button key={id} onClick={() => scrollTo(id)} className="block w-full text-left text-gray-300 hover:text-white text-sm font-semibold py-2 border-b border-white/10">
+              {label}
+            </button>
+          ))}
+          <a
+            href="https://www.instagram.com/mtrs_bjj"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 bg-red-600 text-white px-4 py-3 rounded-xl text-sm font-bold w-full justify-center"
+          >
+            <Instagram size={15} /> Follow on Instagram
+          </a>
+        </div>
+      )}
+    </nav>
   );
 }
 
 export function LandingPage() {
-  const { data: courses = [] } = useListCourses({ featured: true, status: "published" });
-  const { data: products = [] } = useListProducts({ featured: true, status: "active" });
-
-  const stats = [
-    { value: "500+", label: "Active Members" },
-    { value: "10+", label: "Years of Experience" },
-    { value: "50+", label: "Competition Medals" },
-    { value: "8", label: "Expert Coaches" },
-  ];
-
-  const programs = [
-    {
-      title: "Fundamentals (Gi)",
-      level: "All Levels",
-      desc: "Core positions, escapes, submissions. The perfect foundation for every grappler.",
-      schedule: "Mon / Wed / Fri",
-      color: "#101828",
-    },
-    {
-      title: "No-Gi / Grappling",
-      level: "Intermediate",
-      desc: "Faster-paced grip-free training ideal for competition and MMA crossover.",
-      schedule: "Tue / Thu / Sat",
-      color: "#E7000B",
-    },
-    {
-      title: "Competition Team",
-      level: "Advanced",
-      desc: "Structured drilling, live sparring, and tournament prep for serious competitors.",
-      schedule: "Mon–Sat",
-      color: "#101828",
-    },
-  ];
-
-  const testimonials = [
-    {
-      name: "Ahmed Al-Rashid",
-      belt: "Blue Belt · 2 years",
-      text: "Joining MTRS was the best decision I've made. The coaching is world-class and the community keeps you accountable every single day.",
-    },
-    {
-      name: "Sara Khalid",
-      belt: "Purple Belt · 4 years",
-      text: "I came in as a complete beginner. Two years later I competed at nationals. MTRS gave me the tools and the belief to do it.",
-    },
-    {
-      name: "Omar Mansour",
-      belt: "White Belt · 6 months",
-      text: "The structure here is incredible. You can feel the progression week by week. Best investment I've ever made in myself.",
-    },
-  ];
-
-  const instagramPosts = [
-    { likes: "1.2k", comments: "48" },
-    { likes: "890", comments: "32" },
-    { likes: "2.1k", comments: "76" },
-    { likes: "654", comments: "21" },
-    { likes: "1.8k", comments: "55" },
-    { likes: "977", comments: "38" },
-  ];
-
   return (
-    <Layout>
-      {/* ─────────────── HERO ─────────────── */}
-      <section className="relative min-h-[100vh] flex items-center overflow-hidden bg-[#101828]">
-        {/* Background image with overlay */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src="/hero-bg.png"
-            alt="MTRS BJJ Training"
-            className="w-full h-full object-cover opacity-30"
+    <div className="min-h-screen bg-black text-white">
+      <Navbar />
+
+      {/* ──────────────── HERO ──────────────── */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        {/* Background image */}
+        <div className="absolute inset-0">
+          <img src={TEAM_BG} alt="Team Momen Tarek" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-br from-black/90 via-black/80 to-red-900/80" />
+          {/* Grid pattern */}
+          <div
+            className="absolute inset-0 opacity-10"
+            style={{
+              backgroundImage: "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
+              backgroundSize: "50px 50px",
+            }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#101828] via-[#101828]/80 to-transparent" />
+          {/* Animated red lines */}
+          <div className="absolute top-0 left-1/4 w-px h-full bg-red-600 opacity-30 animate-pulse" />
+          <div className="absolute top-0 right-1/4 w-px h-full bg-red-600 opacity-30 animate-pulse" />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 w-full">
-          <div className="max-w-2xl">
-            {/* Label */}
-            <div className="inline-flex items-center gap-2 bg-[#E7000B]/10 border border-[#E7000B]/30 px-4 py-1.5 rounded-full text-[#E7000B] text-xs font-bold uppercase tracking-widest mb-8">
-              <span className="w-2 h-2 rounded-full bg-[#E7000B] animate-pulse" />
-              MTRS Brazilian Jiu-Jitsu
-            </div>
-
-            <h1 className="text-5xl sm:text-6xl md:text-7xl font-black text-white leading-tight mb-6">
-              Train Hard.<br />
-              <span className="text-[#E7000B]">Compete.</span><br />
-              Represent.
-            </h1>
-
-            <p className="text-lg text-gray-300 mb-10 max-w-xl leading-relaxed">
-              A community of grapplers committed to growth — from white belt to black belt, gi and no-gi. Join MTRS and become who you're meant to be.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link
-                href="/courses"
-                className="flex items-center justify-center gap-2 bg-[#E7000B] text-white px-8 py-4 font-bold uppercase tracking-wide rounded-lg hover:bg-[#c5000a] transition-all duration-200 shadow-lg shadow-[#E7000B]/30 text-base"
-                data-testid="button-start-training"
-              >
-                Our Legacy
-                <ChevronRight size={18} />
-              </Link>
-              <Link
-                href="/store"
-                className="flex items-center justify-center gap-2 bg-white/10 border border-white/20 text-white px-8 py-4 font-bold uppercase tracking-wide rounded-lg hover:bg-white/20 transition-all duration-200 text-base"
-                data-testid="button-gear-up"
-              >
-                <Play size={16} className="fill-white" />
-                Team Shop
-              </Link>
+        {/* Hero Content */}
+        <div className="relative z-10 text-center px-4 max-w-6xl mx-auto py-12 pt-28">
+          {/* Logo */}
+          <div className="mb-8 md:mb-10 flex justify-center">
+            <div className="relative group">
+              <div className="absolute inset-0 bg-red-600 rounded-full blur-2xl opacity-40 group-hover:opacity-60 transition-opacity duration-300" />
+              <div className="relative bg-black/80 backdrop-blur-sm rounded-3xl p-6 md:p-8 border-4 border-red-600 shadow-2xl transform group-hover:scale-105 transition-transform duration-300">
+                <img src={TEAM_LOGO} alt="Team Momen Tarek Logo" className="w-24 h-24 md:w-32 md:h-32 object-contain" />
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10">
-          <div className="w-[1px] h-12 bg-gradient-to-b from-white/0 to-white/40" />
-          <span className="text-white/40 text-xs uppercase tracking-widest">Scroll</span>
+          {/* Title */}
+          <h1 className="mb-4 md:mb-6">
+            <span className="block text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-wider drop-shadow-2xl">
+              TEAM MOMEN
+            </span>
+            <span className="block text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black text-red-600 tracking-wider mt-2 md:mt-3 drop-shadow-2xl animate-pulse">
+              TAREK
+            </span>
+          </h1>
+
+          {/* Badge */}
+          <div className="flex justify-center mb-6">
+            <div className="inline-block bg-red-600/20 backdrop-blur-sm border border-red-600/50 rounded-full px-6 py-3 md:px-8 md:py-4">
+              <span className="text-white text-sm sm:text-base md:text-xl tracking-wide">
+                Elite Brazilian Jiu-Jitsu Training | Mixed Martial Arts Excellence
+              </span>
+            </div>
+          </div>
+
+          {/* Tagline */}
+          <p className="text-gray-300 text-base sm:text-lg md:text-2xl mb-10 md:mb-14 px-2 tracking-wide">
+            Champions Rise. Legends Are Made. Victory Is Ours.
+          </p>
+
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center px-4 mb-8">
+            <button
+              onClick={() => document.getElementById("journey")?.scrollIntoView({ behavior: "smooth" })}
+              className="bg-red-600 hover:bg-red-700 text-white border-2 border-red-600 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 w-full sm:w-auto min-w-[200px] px-8 py-4 rounded-full text-lg font-bold"
+            >
+              Our Legacy
+            </button>
+            <a
+              href="https://www.instagram.com/mtrs_bjj"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-black text-white hover:bg-gray-900 border-2 border-white shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 w-full sm:w-auto min-w-[200px] px-8 py-4 rounded-full text-lg font-bold flex items-center justify-center gap-2"
+            >
+              <Instagram size={20} /> Follow Us
+            </a>
+          </div>
+
+          {/* Scroll arrow */}
+          <div className="hidden sm:block">
+            <ChevronDown size={32} className="text-red-600 mx-auto animate-bounce drop-shadow-lg" />
+          </div>
         </div>
       </section>
 
-      {/* ─────────────── STATS BAR ─────────────── */}
-      <section className="bg-[#E7000B] py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, i) => (
-              <RevealSection key={i} delay={i * 100}>
-                <div className="text-center">
-                  <div className="text-4xl md:text-5xl font-black text-white mb-1">{stat.value}</div>
-                  <div className="text-white/80 text-sm font-semibold uppercase tracking-wide">{stat.label}</div>
+      {/* ──────────────── ABOUT ──────────────── */}
+      <section id="about" className="py-16 md:py-24 px-4 bg-white">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12 md:mb-16">
+            <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4 md:mb-6 px-2">
+              About <span className="underline decoration-red-600 decoration-4 underline-offset-8">Us</span>
+            </h2>
+            <p className="text-gray-600 text-base md:text-lg max-w-3xl mx-auto px-4">
+              Team Momen Tarek is a community of dedicated athletes committed to pushing boundaries and achieving greatness together.
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-8">
+            {[
+              {
+                icon: Target,
+                title: "Our Mission",
+                desc: "To inspire and empower athletes to reach their full potential through dedication, teamwork, and relentless pursuit of excellence.",
+              },
+              {
+                icon: Trophy,
+                title: "Excellence",
+                desc: "We strive for excellence in every training session, every competition, and every moment. Success is built on consistent effort.",
+              },
+              {
+                icon: Users,
+                title: "Brotherhood",
+                desc: "More than a team, we're a family. We support, motivate, and push each other to become the best versions of ourselves.",
+              },
+            ].map((item, i) => {
+              const Icon = item.icon;
+              return (
+                <div key={i} className="text-center group px-2">
+                  <div className="mb-4 md:mb-6 flex justify-center">
+                    <div className="bg-gray-800 group-hover:bg-red-600 transition-colors duration-300 rounded-xl md:rounded-2xl p-4 md:p-6 inline-block">
+                      <Icon className="h-8 w-8 md:h-10 md:w-10 text-white" />
+                    </div>
+                  </div>
+                  <h3 className="text-xl md:text-2xl font-black text-gray-900 mb-3 md:mb-4">{item.title}</h3>
+                  <p className="text-gray-600 leading-relaxed text-sm md:text-base">{item.desc}</p>
                 </div>
-              </RevealSection>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ──────────────── STATS ──────────────── */}
+      <section className="py-12 md:py-16 px-4 bg-red-600">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 md:gap-8 text-center">
+            {[
+              { value: "200+", label: "Medals Won", desc: "in national and international competitions since 2021" },
+              { value: "#1", label: "Egypt's Top Ranked", desc: "champion in the Middle East" },
+              { value: "300+", label: "Athletes Trained", desc: "with world-class coaching and programs" },
+            ].map((stat, i) => (
+              <div key={i} className="col-span-1">
+                <div className="text-4xl md:text-6xl font-black text-white mb-2">{stat.value}</div>
+                <div className="text-white text-lg md:text-xl font-bold mb-1">{stat.label}</div>
+                <div className="text-red-200 text-xs md:text-sm">{stat.desc}</div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ─────────────── ABOUT / OUR STORY ─────────────── */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <RevealSection>
-              <div>
-                <p className="text-[#E7000B] text-sm font-bold uppercase tracking-widest mb-4">Who We Are</p>
-                <h2 className="text-4xl md:text-5xl font-black text-[#101828] leading-tight mb-6">
-                  More Than a Gym.<br />
-                  <span className="text-[#E7000B]">A Brotherhood.</span>
-                </h2>
-                <p className="text-gray-600 text-lg leading-relaxed mb-6">
-                  MTRS was built on one belief: the mat is the great equalizer. Whether you're a complete beginner looking for confidence or a seasoned competitor chasing gold, you belong here.
-                </p>
-                <p className="text-gray-600 text-lg leading-relaxed mb-10">
-                  We train Gi, No-Gi, and self-defense — because real jiu-jitsu prepares you for every situation. On the mats, belts earn respect. Off them, character does.
-                </p>
-                <blockquote className="border-l-4 border-[#E7000B] pl-5 mb-10">
-                  <p className="text-xl font-bold italic text-[#101828]">
-                    "On the mats, belts earn respect. Off them, character does."
-                  </p>
-                </blockquote>
-                <Link
-                  href="/courses"
-                  className="inline-flex items-center gap-2 bg-[#101828] text-white px-8 py-4 font-bold uppercase tracking-wide rounded-lg hover:bg-[#1d2939] transition-colors"
-                  data-testid="button-our-story"
-                >
-                  Join The Team
-                  <ArrowRight size={18} />
-                </Link>
+      {/* ──────────────── JOURNEY / TIMELINE ──────────────── */}
+      <section id="journey" className="py-16 md:py-24 px-4 bg-gray-50">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-12 md:mb-16">
+            <div className="flex justify-center mb-4 md:mb-6">
+              <div className="bg-red-600 rounded-xl md:rounded-2xl p-3 md:p-4">
+                <Trophy className="h-6 w-6 md:h-8 md:w-8 text-white" />
               </div>
-            </RevealSection>
+            </div>
+            <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-3 md:mb-4 px-2">
+              <span className="text-red-600">CHAMPIONSHIP</span> JOURNEY
+            </h2>
+            <p className="text-gray-600 text-sm md:text-lg px-4">
+              A legacy built on victories, dedication, and unwavering pursuit of excellence
+            </p>
+            <p className="text-gray-500 text-sm md:text-base mt-2 px-4">
+              From humble beginnings to championship glory — the journey of Team Momen Tarek
+            </p>
+          </div>
 
-            <RevealSection delay={150}>
-              <div className="relative">
-                <div className="aspect-[4/5] rounded-2xl overflow-hidden">
-                  <img
-                    src="/team.png"
-                    alt="MTRS Team"
-                    className="w-full h-full object-cover"
-                  />
+          <div className="relative">
+            {/* Timeline line - desktop */}
+            <div className="hidden md:block absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-red-600" />
+            {/* Timeline line - mobile */}
+            <div className="md:hidden absolute left-4 top-0 bottom-0 w-0.5 bg-red-600" />
+
+            <div className="space-y-10 md:space-y-16">
+              {[
+                {
+                  year: "2021",
+                  title: "The Beginning",
+                  desc: "Team Momen Tarek was founded with a vision to create champions and inspire excellence in athletic performance.",
+                },
+                {
+                  year: "2022",
+                  title: "Building Champions",
+                  desc: "Rapid growth with athletes winning medals in local and regional competitions. Our training methods prove successful.",
+                },
+                {
+                  year: "2023",
+                  title: "International Recognition",
+                  desc: "Breaking into international competitions with athletes representing Egypt on the world stage. Training over 200 people.",
+                },
+                {
+                  year: "2024",
+                  title: "Elite Status",
+                  desc: "Over 200 medals won, 10+ international athletes, 30+ local champions. Training 300+ people with Egypt's #1 ranked champion.",
+                },
+                {
+                  year: "2025",
+                  title: "Championship Glory",
+                  desc: "Dominating the competition with victories at AJP and National Championships. Our athletes continue to set new standards of excellence.",
+                },
+              ].map((item, i) => (
+                <div key={i} className={`relative flex items-center gap-4 md:gap-0 ${i % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"}`}>
+                  {/* Content */}
+                  <div className={`pl-10 md:pl-0 flex-1 md:max-w-[45%] ${i % 2 === 0 ? "md:pr-16 md:text-right" : "md:pl-16 md:text-left"}`}>
+                    <div className="bg-white rounded-2xl p-5 md:p-6 shadow-lg border border-gray-100 hover:border-red-200 transition-colors">
+                      <div className="text-red-600 font-black text-2xl md:text-3xl mb-1">{item.year}</div>
+                      <h3 className="text-lg md:text-xl font-black text-gray-900 mb-2">{item.title}</h3>
+                      <p className="text-gray-600 text-sm md:text-base leading-relaxed">{item.desc}</p>
+                    </div>
+                  </div>
+
+                  {/* Center dot */}
+                  <div className="absolute left-4 md:left-1/2 md:-translate-x-1/2 w-4 h-4 rounded-full bg-red-600 border-4 border-white shadow-lg z-10" />
                 </div>
-                {/* Badge */}
-                <div className="absolute -bottom-6 -left-6 bg-[#E7000B] text-white p-6 rounded-2xl shadow-xl">
-                  <div className="text-4xl font-black">10+</div>
-                  <div className="text-sm font-semibold text-white/90 uppercase tracking-wide">Years on the mats</div>
-                </div>
-              </div>
-            </RevealSection>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ─────────────── PROGRAMS ─────────────── */}
-      <section className="py-24 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <RevealSection>
-            <div className="text-center mb-16">
-              <p className="text-[#E7000B] text-sm font-bold uppercase tracking-widest mb-4">What We Offer</p>
-              <h2 className="text-4xl md:text-5xl font-black text-[#101828] mb-4">Find Your Game</h2>
-              <p className="text-gray-500 text-lg max-w-2xl mx-auto">
-                Professional programs for every level — from complete beginners to elite competitors.
+      {/* ──────────────── COACH ──────────────── */}
+      <section id="coach" className="py-16 md:py-24 px-4 bg-white">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-10 md:gap-16 items-center">
+            {/* Photo */}
+            <div className="relative">
+              <div className="absolute -inset-4 bg-red-600/20 rounded-3xl blur-xl" />
+              <img
+                src={TEAM_FULL}
+                alt="Coach Momen Tarek"
+                className="relative rounded-2xl shadow-2xl w-full object-cover aspect-[4/3]"
+              />
+              <div className="absolute bottom-4 left-4 right-4 bg-black/70 backdrop-blur-sm rounded-xl px-4 py-3 text-center">
+                <div className="text-white font-black text-lg">Coach Momen Tarek</div>
+                <div className="text-red-400 text-sm font-semibold">Master Trainer & Champion Builder</div>
+              </div>
+            </div>
+
+            {/* Bio */}
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="bg-red-600 rounded-xl p-2">
+                  <Award className="h-6 w-6 text-white" />
+                </div>
+                <span className="text-red-600 font-bold text-sm uppercase tracking-widest">The Visionary Leader</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-6">
+                The visionary leader behind<br />
+                <span className="text-red-600">Team Momen Tarek</span>
+              </h2>
+
+              <div className="space-y-4 md:space-y-6 mb-8 md:mb-12">
+                {[
+                  {
+                    icon: Star,
+                    title: "Competitive Excellence",
+                    desc: "Won double gold medals consistently, competing in over 150 fights across Egypt's top BJJ competitions.",
+                  },
+                  {
+                    icon: Users,
+                    title: "Coaching Path",
+                    desc: "Began training career as assistant coach, sharing knowledge and experience with the next generation.",
+                  },
+                  {
+                    icon: Trophy,
+                    title: "Team Founder",
+                    desc: "Founded Team Momen Tarek, building one of Egypt's most successful athletic programs.",
+                  },
+                  {
+                    icon: Award,
+                    title: "Championship Titles",
+                    desc: "Won AJP championships in both Gi and No-Gi divisions, plus SSBJJ victory.",
+                  },
+                ].map((item, i) => {
+                  const Icon = item.icon;
+                  return (
+                    <div key={i} className="flex gap-4">
+                      <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
+                        <Icon className="h-5 w-5 text-red-600" />
+                      </div>
+                      <div>
+                        <div className="font-black text-gray-900 mb-0.5">{item.title}</div>
+                        <div className="text-gray-600 text-sm leading-relaxed">{item.desc}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <blockquote className="border-l-4 border-red-600 pl-5 italic text-gray-700 text-base md:text-lg">
+                "Champions are not born, they are made through dedication, discipline, and the relentless pursuit of excellence."
+              </blockquote>
+
+              <p className="text-gray-500 text-xs mt-3">
+                Over 200 medals won, 300+ athletes trained, 40+ champions developed including 10+ international athletes and Egypt's #1 ranked champion.
               </p>
             </div>
-          </RevealSection>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {programs.map((prog, i) => (
-              <RevealSection key={i} delay={i * 120}>
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-md transition-shadow group">
-                  <div
-                    className="w-12 h-1.5 rounded-full mb-6"
-                    style={{ backgroundColor: prog.color }}
-                  />
-                  <span className="inline-block bg-gray-100 text-gray-600 text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full mb-4">
-                    {prog.level}
-                  </span>
-                  <h3 className="text-xl font-black text-[#101828] mb-3">{prog.title}</h3>
-                  <p className="text-gray-500 text-sm leading-relaxed mb-6">{prog.desc}</p>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-400 font-medium">{prog.schedule}</span>
-                    <Link
-                      href="/courses"
-                      className="text-[#E7000B] font-bold flex items-center gap-1 group-hover:gap-2 transition-all"
-                      data-testid={`link-program-${i}`}
-                    >
-                      View <ArrowRight size={14} />
-                    </Link>
-                  </div>
-                </div>
-              </RevealSection>
-            ))}
           </div>
-
-          <RevealSection delay={400}>
-            <div className="text-center mt-10">
-              <Link
-                href="/courses"
-                className="inline-flex items-center gap-2 border-2 border-[#101828] text-[#101828] px-8 py-4 font-bold uppercase tracking-wide rounded-lg hover:bg-[#101828] hover:text-white transition-all"
-                data-testid="button-all-programs"
-              >
-                View All Programs
-                <ChevronRight size={18} />
-              </Link>
-            </div>
-          </RevealSection>
         </div>
       </section>
 
-      {/* ─────────────── FEATURED COURSES ─────────────── */}
-      {courses.length > 0 && (
-        <section className="py-24 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <RevealSection>
-              <div className="flex flex-col md:flex-row justify-between items-end mb-12">
-                <div>
-                  <p className="text-[#E7000B] text-sm font-bold uppercase tracking-widest mb-4">Online Courses</p>
-                  <h2 className="text-4xl md:text-5xl font-black text-[#101828]">Elite Programs</h2>
-                </div>
-                <Link
-                  href="/courses"
-                  className="flex items-center gap-2 text-[#E7000B] font-bold uppercase tracking-wide text-sm hover:gap-3 transition-all mt-6 md:mt-0"
-                  data-testid="link-all-courses"
-                >
-                  All Courses <ArrowRight size={16} />
-                </Link>
+      {/* ──────────────── INSTAGRAM / GALLERY ──────────────── */}
+      <section className="py-16 md:py-24 px-4 bg-gray-900">
+        <div className="max-w-6xl mx-auto text-center">
+          <div className="flex justify-center mb-4">
+            <div className="bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600 p-3 rounded-2xl">
+              <Instagram className="h-8 w-8 text-white" />
+            </div>
+          </div>
+          <h2 className="text-3xl md:text-5xl font-black text-white mb-4">
+            Follow Our <span className="text-red-600">Journey</span>
+          </h2>
+          <p className="text-gray-400 text-base md:text-lg mb-10 max-w-2xl mx-auto">
+            Follow us on Instagram to see our latest training sessions, achievements, and team moments.
+          </p>
+
+          {/* Team Photo */}
+          <div className="relative rounded-3xl overflow-hidden shadow-2xl mb-10 max-w-3xl mx-auto">
+            <img
+              src={TEAM_BG}
+              alt="Team Momen Tarek - Complete Team"
+              className="w-full object-cover aspect-video"
+            />
+            <div className="absolute inset-0 bg-black/30 flex items-end">
+              <div className="p-6 text-left">
+                <div className="text-white font-black text-xl mb-1">Team Momen Tarek</div>
+                <div className="text-gray-300 text-sm">United by passion, driven by excellence. Together we train, together we win, together we rise.</div>
               </div>
-            </RevealSection>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {courses.slice(0, 3).map((course, i) => (
-                <RevealSection key={course.id} delay={i * 100}>
-                  <Link href={`/courses/${course.id}`} data-testid={`card-course-${course.id}`}>
-                    <div className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-lg transition-all group cursor-pointer">
-                      <div className="aspect-video bg-gray-100 overflow-hidden relative">
-                        {course.thumbnailUrl ? (
-                          <img
-                            src={course.thumbnailUrl}
-                            alt={course.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
-                            <span className="text-gray-400 text-4xl font-black">BJJ</span>
-                          </div>
-                        )}
-                        {course.featured && (
-                          <span className="absolute top-3 left-3 bg-[#E7000B] text-white text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full">
-                            Featured
-                          </span>
-                        )}
-                      </div>
-                      <div className="p-6">
-                        <div className="flex items-center gap-2 mb-3">
-                          <span className="bg-gray-100 text-gray-600 text-xs font-semibold uppercase px-2 py-0.5 rounded">{course.level}</span>
-                          {course.rating && (
-                            <div className="flex items-center gap-1">
-                              <Star size={12} className="fill-[#E7000B] text-[#E7000B]" />
-                              <span className="text-xs font-bold text-[#101828]">{course.rating}</span>
-                            </div>
-                          )}
-                        </div>
-                        <h3 className="font-black text-[#101828] text-lg mb-2 leading-tight">{course.title}</h3>
-                        <p className="text-gray-500 text-sm mb-4 line-clamp-2">{course.shortDescription || course.description}</p>
-                        <div className="flex items-center justify-between">
-                          <div>
-                            {course.discountPrice ? (
-                              <div className="flex items-center gap-2">
-                                <span className="text-xl font-black text-[#E7000B]">{course.discountPrice} SAR</span>
-                                <span className="text-sm text-gray-400 line-through">{course.price} SAR</span>
-                              </div>
-                            ) : (
-                              <span className="text-xl font-black text-[#101828]">{course.price} SAR</span>
-                            )}
-                          </div>
-                          <span className="text-[#E7000B] font-bold text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
-                            Enroll <ArrowRight size={14} />
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                </RevealSection>
-              ))}
             </div>
           </div>
-        </section>
-      )}
 
-      {/* ─────────────── WHY MTRS ─────────────── */}
-      <section className="py-24 bg-[#101828]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <RevealSection>
-              <div>
-                <p className="text-[#E7000B] text-sm font-bold uppercase tracking-widest mb-4">Why MTRS</p>
-                <h2 className="text-4xl md:text-5xl font-black text-white leading-tight mb-8">
-                  We Show Up.<br />We Perform.
-                </h2>
-                <div className="space-y-4">
-                  {[
-                    "World-class instructors with proven competition records",
-                    "Structured curriculum for all skill levels",
-                    "Gi, No-Gi, and self-defense classes every week",
-                    "Competition team with dedicated tournament prep",
-                    "Strong community — teammates become brothers",
-                    "Free trial for all new members",
-                  ].map((item, i) => (
-                    <div key={i} className="flex items-start gap-3">
-                      <div className="flex-shrink-0 w-5 h-5 rounded-full bg-[#E7000B] flex items-center justify-center mt-0.5">
-                        <Check size={11} className="text-white" strokeWidth={3} />
-                      </div>
-                      <p className="text-gray-300 text-sm leading-relaxed">{item}</p>
-                    </div>
-                  ))}
-                </div>
-                <Link
-                  href="/courses"
-                  className="inline-flex items-center gap-2 mt-10 bg-[#E7000B] text-white px-8 py-4 font-bold uppercase tracking-wide rounded-lg hover:bg-[#c5000a] transition-colors"
-                  data-testid="button-start-free-trial"
-                >
-                  Start Free Trial
-                  <ChevronRight size={18} />
-                </Link>
-              </div>
-            </RevealSection>
+          <a
+            href="https://www.instagram.com/mtrs_bjj"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 bg-gradient-to-r from-red-600 to-red-700 text-white px-8 py-4 rounded-full font-bold text-lg hover:from-red-700 hover:to-red-800 transition-all transform hover:scale-105 shadow-xl"
+          >
+            <Instagram size={20} /> View More on Instagram
+          </a>
+        </div>
+      </section>
 
-            <RevealSection delay={150}>
-              <div className="grid grid-cols-2 gap-4">
-                {[
-                  { num: "500+", label: "Active Members" },
-                  { num: "50+", label: "Competition Medals" },
-                  { num: "10+", label: "Years of Training" },
-                  { num: "8", label: "Expert Coaches" },
-                ].map((item, i) => (
-                  <div
-                    key={i}
-                    className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center hover:bg-white/10 transition-colors"
-                  >
-                    <div className="text-4xl font-black text-[#E7000B] mb-2">{item.num}</div>
-                    <div className="text-gray-400 text-sm font-semibold uppercase tracking-wide">{item.label}</div>
-                  </div>
-                ))}
-              </div>
-            </RevealSection>
+      {/* ──────────────── CONTACT / CTA ──────────────── */}
+      <section id="contact" className="py-16 md:py-24 px-4 bg-black relative overflow-hidden">
+        {/* Background */}
+        <div className="absolute inset-0">
+          <img src={TEAM_BG} alt="" className="w-full h-full object-cover opacity-10" />
+          <div className="absolute inset-0 bg-black/90" />
+        </div>
+
+        <div className="relative max-w-4xl mx-auto text-center">
+          <div className="inline-flex items-center gap-2 bg-red-600/20 border border-red-600/40 rounded-full px-5 py-2 text-red-400 text-sm font-semibold mb-6">
+            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+            Get In Touch
+          </div>
+          <h2 className="text-3xl md:text-5xl font-black text-white mb-4">
+            Ready to push your <span className="text-red-600">limits?</span>
+          </h2>
+          <p className="text-gray-400 text-base md:text-lg mb-10 max-w-2xl mx-auto">
+            Join our community of dedicated athletes and take your training to the next level. Get in touch with us today.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <a
+              href="https://www.instagram.com/mtrs_bjj"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-full font-bold text-lg transition-all transform hover:scale-105 shadow-xl"
+            >
+              <Instagram size={20} /> Follow Us on Instagram
+            </a>
           </div>
         </div>
       </section>
 
-      {/* ─────────────── TEAM STORE ─────────────── */}
-      {products.length > 0 && (
-        <section className="py-24 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <RevealSection>
-              <div className="flex flex-col md:flex-row justify-between items-end mb-12">
-                <div>
-                  <p className="text-[#E7000B] text-sm font-bold uppercase tracking-widest mb-4">Official Merchandise</p>
-                  <h2 className="text-4xl md:text-5xl font-black text-[#101828]">Team Store</h2>
-                </div>
-                <Link
-                  href="/store"
-                  className="flex items-center gap-2 text-[#E7000B] font-bold uppercase tracking-wide text-sm hover:gap-3 transition-all mt-6 md:mt-0"
-                  data-testid="link-full-store"
-                >
-                  Full Store <ArrowRight size={16} />
-                </Link>
-              </div>
-            </RevealSection>
-
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-              {products.slice(0, 4).map((product, i) => (
-                <RevealSection key={product.id} delay={i * 80}>
-                  <Link href={`/store/${product.id}`} data-testid={`card-product-${product.id}`}>
-                    <div className="group cursor-pointer">
-                      <div className="aspect-square bg-gray-100 rounded-xl overflow-hidden mb-4">
-                        {product.imageUrl ? (
-                          <img
-                            src={product.imageUrl}
-                            alt={product.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
-                            <span className="text-gray-400 font-black text-2xl">MTRS</span>
-                          </div>
-                        )}
-                      </div>
-                      <h3 className="font-bold text-[#101828] text-sm mb-1 leading-tight">{product.name}</h3>
-                      <div className="flex items-center gap-2">
-                        {product.discountPrice ? (
-                          <>
-                            <span className="font-black text-[#E7000B]">{product.discountPrice} SAR</span>
-                            <span className="text-xs text-gray-400 line-through">{product.price} SAR</span>
-                          </>
-                        ) : (
-                          <span className="font-black text-[#101828]">{product.price} SAR</span>
-                        )}
-                      </div>
-                    </div>
-                  </Link>
-                </RevealSection>
-              ))}
+      {/* ──────────────── FOOTER ──────────────── */}
+      <footer className="bg-black border-t border-white/10 py-8 px-4">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <img src={TEAM_LOGO} alt="MTRS" className="w-10 h-10 rounded-xl object-contain" />
+            <div>
+              <div className="text-white font-black tracking-tight">TEAM MOMEN <span className="text-red-600">TAREK</span></div>
+              <div className="text-gray-500 text-xs">Elite Brazilian Jiu-Jitsu</div>
             </div>
           </div>
-        </section>
-      )}
-
-      {/* ─────────────── TESTIMONIALS ─────────────── */}
-      <section className="py-24 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <RevealSection>
-            <div className="text-center mb-16">
-              <p className="text-[#E7000B] text-sm font-bold uppercase tracking-widest mb-4">Our Community</p>
-              <h2 className="text-4xl md:text-5xl font-black text-[#101828]">What Our Team Says</h2>
-            </div>
-          </RevealSection>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {testimonials.map((t, i) => (
-              <RevealSection key={i} delay={i * 100}>
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-                  <div className="flex gap-1 mb-5">
-                    {[...Array(5)].map((_, s) => (
-                      <Star key={s} size={16} className="fill-[#E7000B] text-[#E7000B]" />
-                    ))}
-                  </div>
-                  <p className="text-gray-600 text-sm leading-relaxed mb-6 italic">"{t.text}"</p>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#E7000B] flex items-center justify-center text-white font-black text-sm">
-                      {t.name[0]}
-                    </div>
-                    <div>
-                      <div className="font-bold text-[#101828] text-sm">{t.name}</div>
-                      <div className="text-gray-400 text-xs">{t.belt}</div>
-                    </div>
-                  </div>
-                </div>
-              </RevealSection>
-            ))}
+          <div className="text-gray-500 text-sm">
+            © {new Date().getFullYear()} Team Momen Tarek. All rights reserved.
           </div>
+          <a
+            href="https://www.instagram.com/mtrs_bjj"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gray-400 hover:text-white transition-colors"
+          >
+            <Instagram size={22} />
+          </a>
         </div>
-      </section>
-
-      {/* ─────────────── INSTAGRAM ─────────────── */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <RevealSection>
-            <div className="text-center mb-12">
-              <p className="text-[#E7000B] text-sm font-bold uppercase tracking-widest mb-4">Follow Our Journey</p>
-              <h2 className="text-4xl md:text-5xl font-black text-[#101828] mb-4">Life on the Mats</h2>
-              <p className="text-gray-500 text-lg">See what we're up to on and off the mats.</p>
-            </div>
-          </RevealSection>
-
-          {/* Instagram grid placeholder */}
-          <div className="grid grid-cols-3 md:grid-cols-6 gap-2 mb-10">
-            {instagramPosts.map((post, i) => (
-              <RevealSection key={i} delay={i * 60}>
-                <a
-                  href="https://www.instagram.com/mtrs_bjj"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="aspect-square bg-gray-100 rounded-lg overflow-hidden relative group block"
-                  data-testid={`link-instagram-${i}`}
-                >
-                  <div className="w-full h-full bg-gradient-to-br from-gray-200 to-gray-300" />
-                  <div className="absolute inset-0 bg-[#101828]/0 group-hover:bg-[#101828]/60 transition-all flex items-center justify-center opacity-0 group-hover:opacity-100">
-                    <div className="text-white text-center text-xs font-bold">
-                      <div className="flex items-center gap-1 justify-center">
-                        <Star size={10} className="fill-white" />
-                        {post.likes}
-                      </div>
-                    </div>
-                  </div>
-                </a>
-              </RevealSection>
-            ))}
-          </div>
-
-          <RevealSection delay={400}>
-            <div className="text-center">
-              <a
-                href="https://www.instagram.com/mtrs_bjj"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 border-2 border-[#101828] text-[#101828] px-8 py-4 font-bold uppercase tracking-wide rounded-lg hover:bg-[#101828] hover:text-white transition-all"
-                data-testid="button-instagram"
-              >
-                <Instagram size={20} />
-                View More on Instagram
-              </a>
-            </div>
-          </RevealSection>
-        </div>
-      </section>
-
-      {/* ─────────────── FINAL CTA ─────────────── */}
-      <section className="py-28 bg-[#E7000B] relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: "repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.1) 10px, rgba(255,255,255,.1) 11px)",
-          }}
-        />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <RevealSection>
-            <h2 className="text-5xl md:text-6xl font-black text-white mb-6">
-              Ready to Roll?
-            </h2>
-            <p className="text-white/80 text-xl max-w-xl mx-auto mb-10 font-medium leading-relaxed">
-              Your first class is on us. Come feel the difference that elite coaching makes.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link
-                href="/courses"
-                className="inline-flex items-center justify-center gap-2 bg-white text-[#E7000B] px-10 py-4 font-black uppercase tracking-wide rounded-lg hover:bg-gray-100 transition-all text-lg shadow-xl"
-                data-testid="button-free-trial"
-              >
-                Start Free Trial
-                <ChevronRight size={20} />
-              </Link>
-              <Link
-                href="/store"
-                className="inline-flex items-center justify-center gap-2 bg-transparent border-2 border-white text-white px-10 py-4 font-bold uppercase tracking-wide rounded-lg hover:bg-white/10 transition-all text-lg"
-                data-testid="button-team-store"
-              >
-                Team Store
-              </Link>
-            </div>
-          </RevealSection>
-        </div>
-      </section>
-    </Layout>
+      </footer>
+    </div>
   );
 }
