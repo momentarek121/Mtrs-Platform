@@ -41,6 +41,10 @@ function Navbar() {
               {label}
             </button>
           ))}
+          <Link href="/admin" className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors flex items-center gap-1.5">
+            <LayoutDashboard size={14} />
+            Admin
+          </Link>
           <a
             href="https://www.instagram.com/mtrs_bjj"
             target="_blank"
@@ -50,12 +54,6 @@ function Navbar() {
             <Instagram size={15} />
             Follow Us
           </a>
-          <Link href="/admin"
-            className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2 rounded-full text-sm font-bold transition-all backdrop-blur-sm"
-          >
-            <LayoutDashboard size={15} />
-            Admin
-          </Link>
         </div>
 
         {/* Mobile Hamburger */}
