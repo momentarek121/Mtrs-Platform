@@ -1,0 +1,38 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "72j7xviMMcecV0kdyHIPh"
+uri = "file://artifacts/mtrs-platform/public/hero-bg.png"
+type = "image"
+title = "Elite training academy hero background"
+
+[[generated]]
+id = "Cw5ce4M3l2ycOdp4eMzG2"
+uri = "file://artifacts/mtrs-platform/public/team.png"
+type = "image"
+title = "Professional coaching team photo"
+
+[[generated]]
+id = "QnSD8t3_z3qbwDjDbVfhG"
+uri = "file://artifacts/mtrs-platform/public/course-strength.png"
+type = "image"
+title = "Strength training course thumbnail"
+
+[[generated]]
+id = "2dGcDvXgMB4AOXoktdKBi"
+uri = "file://artifacts/mtrs-platform/public/course-agility.png"
+type = "image"
+title = "Agility training course thumbnail"
+
+[[generated]]
+id = "nZhTd8_qKeC8OjQ-kZ3M8"
+uri = "file://artifacts/mtrs-platform/public/product-shirt.png"
+type = "image"
+title = "Black athletic t-shirt product"
+
+[[generated]]
+id = "OpQ9t0YDVFdZxpgsnuMf2"
+uri = "file://artifacts/mtrs-platform/public/product-bottle.png"
+type = "image"
+title = "Black athletic water bottle"

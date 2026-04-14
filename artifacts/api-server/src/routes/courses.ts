@@ -1,0 +1,164 @@
+import { Router, type IRouter } from "express";
+import { db, coursesTable, lessonsTable } from "@workspace/db";
+import { eq, and } from "drizzle-orm";
+import {
+  ListCoursesResponse,
+  ListCoursesQueryParams,
+  CreateCourseBody,
+  GetCourseParams,
+  GetCourseResponse,
+  UpdateCourseParams,
+  UpdateCourseBody,
+  UpdateCourseResponse,
+  DeleteCourseParams,
+  ListLessonsParams,
+  ListLessonsResponse,
+  CreateLessonParams,
+  CreateLessonBody,
+  UpdateLessonParams,
+  UpdateLessonBody,
+  UpdateLessonResponse,
+  DeleteLessonParams,
+} from "@workspace/api-zod";
+
+const router: IRouter = Router();
+
+router.get("/courses", async (req, res): Promise<void> => {
+  const query = ListCoursesQueryParams.safeParse(req.query);
+  if (!query.success) {
+    res.status(400).json({ error: query.error.message });
+    return;
+  }
+
+  let courses = await db.select().from(coursesTable).orderBy(coursesTable.createdAt);
+
+  if (query.data.categoryId != null) {
+    courses = courses.filter((c) => c.categoryId === query.data.categoryId);
+  }
+  if (query.data.status != null) {
+    courses = courses.filter((c) => c.status === query.data.status);
+  }
+  if (query.data.featured != null) {
+    courses = courses.filter((c) => c.featured === query.data.featured);
+  }
+
+  res.json(ListCoursesResponse.parse(courses));
+});
+
+router.post("/courses", async (req, res): Promise<void> => {
+  const parsed = CreateCourseBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const [course] = await db.insert(coursesTable).values(parsed.data).returning();
+  res.status(201).json(course);
+});
+
+router.get("/courses/:id", async (req, res): Promise<void> => {
+  const params = GetCourseParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [course] = await db.select().from(coursesTable).where(eq(coursesTable.id, params.data.id));
+  if (!course) {
+    res.status(404).json({ error: "Course not found" });
+    return;
+  }
+  const lessons = await db.select().from(lessonsTable).where(eq(lessonsTable.courseId, course.id)).orderBy(lessonsTable.sortOrder);
+  res.json(GetCourseResponse.parse({ ...course, lessons }));
+});
+
+router.patch("/courses/:id", async (req, res): Promise<void> => {
+  const params = UpdateCourseParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const parsed = UpdateCourseBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const [course] = await db.update(coursesTable).set(parsed.data).where(eq(coursesTable.id, params.data.id)).returning();
+  if (!course) {
+    res.status(404).json({ error: "Course not found" });
+    return;
+  }
+  res.json(UpdateCourseResponse.parse(course));
+});
+
+router.delete("/courses/:id", async (req, res): Promise<void> => {
+  const params = DeleteCourseParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [course] = await db.delete(coursesTable).where(eq(coursesTable.id, params.data.id)).returning();
+  if (!course) {
+    res.status(404).json({ error: "Course not found" });
+    return;
+  }
+  res.sendStatus(204);
+});
+
+router.get("/courses/:courseId/lessons", async (req, res): Promise<void> => {
+  const params = ListLessonsParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const lessons = await db.select().from(lessonsTable).where(eq(lessonsTable.courseId, params.data.courseId)).orderBy(lessonsTable.sortOrder);
+  res.json(ListLessonsResponse.parse(lessons));
+});
+
+router.post("/courses/:courseId/lessons", async (req, res): Promise<void> => {
+  const params = CreateLessonParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const parsed = CreateLessonBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const [lesson] = await db.insert(lessonsTable).values({ ...parsed.data, courseId: params.data.courseId }).returning();
+  res.status(201).json(lesson);
+});
+
+router.patch("/courses/:courseId/lessons/:id", async (req, res): Promise<void> => {
+  const params = UpdateLessonParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const parsed = UpdateLessonBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const [lesson] = await db.update(lessonsTable).set(parsed.data).where(and(eq(lessonsTable.id, params.data.id), eq(lessonsTable.courseId, params.data.courseId))).returning();
+  if (!lesson) {
+    res.status(404).json({ error: "Lesson not found" });
+    return;
+  }
+  res.json(UpdateLessonResponse.parse(lesson));
+});
+
+router.delete("/courses/:courseId/lessons/:id", async (req, res): Promise<void> => {
+  const params = DeleteLessonParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [lesson] = await db.delete(lessonsTable).where(and(eq(lessonsTable.id, params.data.id), eq(lessonsTable.courseId, params.data.courseId))).returning();
+  if (!lesson) {
+    res.status(404).json({ error: "Lesson not found" });
+    return;
+  }
+  res.sendStatus(204);
+});
+
+export default router;
