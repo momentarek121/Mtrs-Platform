@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Instagram, ChevronDown, Target, Users, Trophy, Star, Award } from "lucide-react";
+import { Link } from "wouter";
+import { Instagram, ChevronDown, Target, Users, Trophy, Star, Award, LayoutDashboard } from "lucide-react";
 import { useSiteSettings } from "@/lib/site-settings";
 
 const DEFAULT_TEAM_BG = "https://i.postimg.cc/CKzXPXd9/2.jpg";
@@ -49,6 +50,12 @@ function Navbar() {
             <Instagram size={15} />
             Follow Us
           </a>
+          <Link href="/admin"
+            className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2 rounded-full text-sm font-bold transition-all backdrop-blur-sm"
+          >
+            <LayoutDashboard size={15} />
+            Admin
+          </Link>
         </div>
 
         {/* Mobile Hamburger */}
