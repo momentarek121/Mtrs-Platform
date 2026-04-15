@@ -7,6 +7,9 @@ import path from "path";
 import { pool } from "@workspace/db";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { isVercel, isProduction, UPLOADS_DIR } from "./lib/config";
+
+export { UPLOADS_DIR };
 
 const PgSession = connectPgSimple(session);
 
@@ -32,6 +35,8 @@ app.use(
   }),
 );
 
+app.set("trust proxy", 1);
+
 app.use(cors({
   origin: true,
   credentials: true,
@@ -47,19 +52,21 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: false,
+    secure: isProduction,
     httpOnly: true,
     maxAge: 7 * 24 * 60 * 60 * 1000,
-    sameSite: "lax",
+    sameSite: isProduction ? "none" : "lax",
   },
 }));
 
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
-const uploadsDir = path.join(process.cwd(), "public", "uploads");
-app.use("/uploads", express.static(uploadsDir));
-app.use(express.static(path.join(process.cwd(), "public")));
+app.use("/uploads", express.static(UPLOADS_DIR));
+
+if (!isVercel) {
+  app.use(express.static(path.join(process.cwd(), "public")));
+}
 
 app.use("/api", router);
 
