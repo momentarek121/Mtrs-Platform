@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { ImageUpload } from "@/components/admin/ImageUpload";
 import { toast } from "sonner";
 import { ArrowLeft, Save } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -259,8 +260,14 @@ export function ProductForm() {
               name="imageUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Image URL</FormLabel>
-                  <FormControl><Input {...field} value={field.value || ''} /></FormControl>
+                  <FormLabel>Product Image</FormLabel>
+                  <FormControl>
+                    <ImageUpload
+                      value={field.value || ""}
+                      onChange={field.onChange}
+                      label="Upload Product Image"
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

@@ -7,6 +7,8 @@ import { useCart } from "@/lib/cart";
 import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useCurrency } from "@/lib/currency";
+import { useLang } from "@/lib/language";
 
 interface ProductCardProps {
   product: Product;
@@ -15,12 +17,14 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const isDiscounted = product.discountPrice !== null && product.discountPrice !== undefined && product.discountPrice < product.price;
   const { addToCart } = useCart();
+  const { formatPrice } = useCurrency();
+  const { t } = useLang();
 
   const handleAddToCart = (e: React.MouseEvent) => {
-    e.preventDefault(); // prevent navigation
+    e.preventDefault();
     addToCart(product);
-    toast.success("Added to cart", {
-      description: `${product.name} has been added to your cart.`
+    toast.success(t("store.add_cart"), {
+      description: `${product.name} — ${t("store.add_cart")}`
     });
   };
 
@@ -28,12 +32,11 @@ export function ProductCard({ product }: ProductCardProps) {
     <Link href={`/store/${product.id}`} className="group block" data-testid={`card-product-${product.id}`}>
       <Card className="h-full overflow-hidden bg-card hover:border-primary/50 transition-all duration-300 hover:-translate-y-1 flex flex-col hover:shadow-xl hover:shadow-primary/10">
         <div className="relative aspect-square overflow-hidden bg-muted flex items-center justify-center p-6">
-          <img 
-            src={product.imageUrl || "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80"} 
+          <img
+            src={product.imageUrl || "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80"}
             alt={product.name}
             className="object-contain w-full h-full transition-transform duration-500 group-hover:scale-110 drop-shadow-2xl"
           />
-          
           <div className="absolute top-4 left-4 flex flex-col gap-2">
             {product.category && (
               <Badge variant="secondary" className="bg-background/80 backdrop-blur text-foreground font-bold uppercase shadow-sm">
@@ -42,19 +45,18 @@ export function ProductCard({ product }: ProductCardProps) {
             )}
             {product.featured && (
               <Badge variant="default" className="bg-primary text-primary-foreground font-bold uppercase shadow-lg">
-                Exclusive
+                {t("store.exclusive")}
               </Badge>
             )}
             {product.stock === 0 && (
               <Badge variant="destructive" className="font-bold uppercase shadow-lg">
-                Sold Out
+                {t("store.sold_out")}
               </Badge>
             )}
           </div>
-          
           {isDiscounted && (
             <div className="absolute top-4 right-4 bg-destructive text-destructive-foreground px-2 py-1 font-black text-sm uppercase transform rotate-3 shadow-lg">
-              Sale
+              {t("store.sale")}
             </div>
           )}
         </div>
@@ -72,16 +74,16 @@ export function ProductCard({ product }: ProductCardProps) {
           <div className="flex flex-col">
             {isDiscounted ? (
               <>
-                <span className="text-muted-foreground text-sm line-through">${product.price.toFixed(2)}</span>
-                <span className="text-2xl font-black text-primary">${product.discountPrice?.toFixed(2)}</span>
+                <span className="text-muted-foreground text-sm line-through">{formatPrice(product.price)}</span>
+                <span className="text-2xl font-black text-primary">{formatPrice(product.discountPrice!)}</span>
               </>
             ) : (
-              <span className="text-2xl font-black text-foreground">${product.price.toFixed(2)}</span>
+              <span className="text-2xl font-black text-foreground">{formatPrice(product.price)}</span>
             )}
           </div>
-          <Button 
+          <Button
             onClick={handleAddToCart}
-            variant="outline" 
+            variant="outline"
             size="icon"
             className="rounded-full w-10 h-10 border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all group-hover:scale-110"
             disabled={product.stock === 0}

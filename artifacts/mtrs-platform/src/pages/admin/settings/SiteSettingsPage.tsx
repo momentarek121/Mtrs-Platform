@@ -3,7 +3,7 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { adminApi } from "@/lib/admin-api";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { useAdminAuth } from "@/lib/admin-auth";
-import { Save, Settings, Palette, Globe, MessageCircle, Phone, Link, Loader2, Check, Eye, RefreshCw } from "lucide-react";
+import { Save, Settings, Palette, Globe, MessageCircle, Phone, Link, Loader2, Check, Eye, RefreshCw, DollarSign } from "lucide-react";
 
 const GROUPS = [
   { key: "general", label: "General", icon: Globe },
@@ -11,6 +11,7 @@ const GROUPS = [
   { key: "landing", label: "Landing Page", icon: Eye },
   { key: "contact", label: "Contact Info", icon: Phone },
   { key: "social", label: "Social Media", icon: Link },
+  { key: "payments", label: "Payments & Currency", icon: DollarSign },
   { key: "integrations", label: "Integrations", icon: MessageCircle },
 ];
 
@@ -133,11 +134,29 @@ export function SiteSettingsPage() {
         />
       );
     }
-    if (setting.type === "select" && key === "whatsapp_provider") {
-      return (
+    if (setting.type === "select") {
+      if (key === "whatsapp_provider") return (
         <select value={value} onChange={e => update(key, e.target.value)} className={commonClass}>
           <option value="ultramsg">UltraMsg (Recommended for MENA)</option>
           <option value="callmebot">CallMeBot</option>
+        </select>
+      );
+      if (key === "currency") return (
+        <select value={value} onChange={e => update(key, e.target.value)} className={commonClass}>
+          <option value="USD">USD — US Dollar</option>
+          <option value="EGP">EGP — Egyptian Pound</option>
+          <option value="EUR">EUR — Euro</option>
+          <option value="SAR">SAR — Saudi Riyal</option>
+          <option value="AED">AED — UAE Dirham</option>
+          <option value="GBP">GBP — British Pound</option>
+          <option value="KWD">KWD — Kuwaiti Dinar</option>
+          <option value="QAR">QAR — Qatari Riyal</option>
+        </select>
+      );
+      if (key === "payment_cod_enabled" || key === "payment_bank_enabled") return (
+        <select value={value} onChange={e => update(key, e.target.value)} className={commonClass}>
+          <option value="true">Enabled</option>
+          <option value="false">Disabled</option>
         </select>
       );
     }
@@ -247,6 +266,21 @@ export function SiteSettingsPage() {
                         Webhook URL: <span className="font-bold">{window.location.origin}/api/gym-webhook</span>
                       </div>
                     </div>
+                  </div>
+                )}
+
+                {/* Payments Info */}
+                {activeGroup === "payments" && (
+                  <div className="mb-6 bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <h4 className="font-bold text-blue-800 text-sm mb-2 flex items-center gap-2">
+                      <DollarSign size={16} /> Payments & Currency Setup
+                    </h4>
+                    <ul className="text-xs text-blue-700 space-y-1.5 list-disc list-inside">
+                      <li>Select your currency and enter the correct symbol (e.g. ج.م for EGP, $ for USD)</li>
+                      <li>Set shipping cost (set to 0 for free shipping)</li>
+                      <li>Enable/disable Cash on Delivery and Bank Transfer</li>
+                      <li>If Bank Transfer is enabled, enter your bank details — they'll be shown to customers at checkout</li>
+                    </ul>
                   </div>
                 )}
 

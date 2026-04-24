@@ -37,6 +37,12 @@ const DEFAULT_SETTINGS = [
   { key: "gym_system_api_key", value: "", type: "password", label: "Gym System API Key", group: "integrations" },
   { key: "gym_system_webhook_secret", value: "", type: "password", label: "Gym System Webhook Secret", group: "integrations" },
   { key: "footer_text", value: "Elite Brazilian Jiu-Jitsu training. Professional courses, team merchandise, and a community built on dedication and respect.", type: "textarea", label: "Footer Text", group: "general" },
+  { key: "currency", value: "USD", type: "select", label: "Default Currency", group: "payments" },
+  { key: "currency_symbol", value: "$", type: "text", label: "Currency Symbol", group: "payments" },
+  { key: "shipping_cost", value: "0", type: "text", label: "Shipping Cost (0 = free)", group: "payments" },
+  { key: "payment_cod_enabled", value: "true", type: "select", label: "Cash on Delivery", group: "payments" },
+  { key: "payment_bank_enabled", value: "false", type: "select", label: "Bank Transfer", group: "payments" },
+  { key: "payment_bank_details", value: "", type: "textarea", label: "Bank Transfer Details (shown to customer)", group: "payments" },
 ];
 
 async function ensureDefaultSettings() {
