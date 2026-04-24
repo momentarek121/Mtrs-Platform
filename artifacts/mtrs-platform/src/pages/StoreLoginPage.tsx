@@ -60,6 +60,11 @@ export function StoreLoginPage() {
           <ArrowRight size={14} />
         </Link>
 
+        {/* Admin shortcut */}
+        <a href="/admin/login" className="flex items-center justify-center gap-2 text-xs text-gray-600 hover:text-gray-400 mb-3 transition-colors">
+          <span className="border border-gray-700 rounded px-2 py-0.5">مدير الموقع؟ ادخل من هنا</span>
+        </a>
+
         <div className="bg-[#1a2436] rounded-3xl shadow-2xl overflow-hidden border border-white/10">
           {/* Header */}
           <div className="bg-gradient-to-br from-[#0c1525] to-[#1a2436] p-8 text-center border-b border-white/10">

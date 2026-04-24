@@ -58,6 +58,11 @@ export function CoursesLoginPage() {
           العودة للكورسات
         </Link>
 
+        {/* Admin shortcut */}
+        <a href="/admin/login" className="flex items-center justify-center gap-2 text-xs text-gray-600 hover:text-gray-400 mb-3 transition-colors">
+          <span className="border border-gray-700 rounded px-2 py-0.5">مدير الموقع؟ ادخل من هنا</span>
+        </a>
+
         <div className="bg-gray-900 rounded-3xl shadow-2xl overflow-hidden border border-white/10">
           <div className="p-8 text-center border-b border-white/10">
             <img src={logo} alt="MTRS" className="w-16 h-16 rounded-2xl object-contain mx-auto mb-3 border-2 border-[#E7000B]" />
