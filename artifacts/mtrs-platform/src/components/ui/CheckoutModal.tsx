@@ -24,7 +24,7 @@ interface FormData {
 
 export function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const { t, isAr } = useLang();
-  const { symbol, formatPrice, shippingCost, codEnabled, bankEnabled, bankDetails } = useCurrency();
+  const { symbol, currency, formatPrice, shippingCost, codEnabled, bankEnabled, bankDetails } = useCurrency();
   const { items, totalPrice, clearCart } = useCart();
   const [form, setForm] = useState<FormData>({
     name: "", email: "", phone: "", city: "", address: "",
@@ -72,7 +72,7 @@ export function CheckoutModal({ open, onClose }: CheckoutModalProps) {
             shippingCost: items.indexOf(item) === 0 ? shippingCost : 0,
             paymentMethod: form.paymentMethod,
             shippingAddress: shippingAddr,
-            currency: "USD",
+            currency: currency || "EGP",
             notes: form.notes || null,
           }),
         });

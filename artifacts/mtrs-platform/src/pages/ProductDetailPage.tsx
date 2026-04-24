@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useParams, Link } from "wouter";
-import { Layout } from "@/components/layout/Layout";
+import { StoreLayout } from "@/components/layout/StoreLayout";
 import { useGetProduct, getGetProductQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -34,7 +34,7 @@ export function ProductDetailPage() {
 
   if (isLoading) {
     return (
-      <Layout>
+      <StoreLayout>
         <div className="container px-4 py-20">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             <Skeleton className="aspect-square w-full rounded-2xl" />
@@ -46,18 +46,18 @@ export function ProductDetailPage() {
             </div>
           </div>
         </div>
-      </Layout>
+      </StoreLayout>
     );
   }
 
   if (!product) {
     return (
-      <Layout>
+      <StoreLayout>
         <div className="container px-4 py-32 text-center">
           <h1 className="text-4xl font-bold mb-4">{t("store.not_found")}</h1>
           <Button asChild><Link href="/store">{t("store.back")}</Link></Button>
         </div>
-      </Layout>
+      </StoreLayout>
     );
   }
 
@@ -65,7 +65,7 @@ export function ProductDetailPage() {
   const isOutOfStock = product.stock <= 0;
 
   return (
-    <Layout>
+    <StoreLayout>
       <div className="container px-4 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
           {/* Image */}
@@ -158,6 +158,6 @@ export function ProductDetailPage() {
           </div>
         </div>
       </div>
-    </Layout>
+    </StoreLayout>
   );
 }

@@ -1,5 +1,5 @@
 import React from "react";
-import { Layout } from "@/components/layout/Layout";
+import { StoreLayout } from "@/components/layout/StoreLayout";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { useListProducts } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,7 +17,7 @@ export function StorePage() {
   const emptyDesc = settings.store_empty_desc || t("store.empty.desc");
 
   return (
-    <Layout>
+    <StoreLayout>
       <div className="bg-card border-b border-border pt-16 pb-12 relative overflow-hidden">
         <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-30 pointer-events-none hidden md:block">
           <img src="/product-shirt.png" alt="Apparel" className="w-full h-full object-cover object-right" />
@@ -62,6 +62,6 @@ export function StorePage() {
           </div>
         )}
       </div>
-    </Layout>
+    </StoreLayout>
   );
 }

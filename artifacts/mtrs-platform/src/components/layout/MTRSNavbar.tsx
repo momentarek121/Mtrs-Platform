@@ -30,9 +30,7 @@ export function MTRSNavbar() {
   }, []);
 
   const navLinks = [
-    { href: "/", label: "الرئيسية" },
     { href: "/courses", label: "الكورسات", icon: BookOpen },
-    { href: "/store", label: "المتجر", icon: ShoppingBag },
   ];
 
   return (
@@ -98,7 +96,7 @@ export function MTRSNavbar() {
               )}
             </div>
           ) : (
-            <Link href="/login"
+            <Link href="/courses/login"
               className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2 rounded-full text-sm font-bold transition-all">
               <LogIn size={15} /> دخول
             </Link>
@@ -146,7 +144,7 @@ export function MTRSNavbar() {
               </button>
             </>
           ) : (
-            <Link href="/login" onClick={() => setMenuOpen(false)}
+            <Link href="/courses/login" onClick={() => setMenuOpen(false)}
               className="flex items-center justify-center gap-2 bg-[#E7000B] text-white px-4 py-3 rounded-xl text-sm font-bold w-full mt-2">
               <LogIn size={16} /> تسجيل الدخول / إنشاء حساب
             </Link>
