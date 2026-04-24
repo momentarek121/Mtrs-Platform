@@ -14,7 +14,6 @@ import uploadRouter from "./upload";
 import whatsappRouter from "./whatsapp";
 import gymRouter from "./gym";
 import userAuthRouter from "./user-auth";
-import customOrdersRouter from "./custom-orders";
 
 const router: IRouter = Router();
 
@@ -33,6 +32,5 @@ router.use(uploadRouter);
 router.use(whatsappRouter);
 router.use(gymRouter);
 router.use(userAuthRouter);
-router.use(customOrdersRouter);
 
 export default router;

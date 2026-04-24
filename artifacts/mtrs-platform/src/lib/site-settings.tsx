@@ -12,20 +12,6 @@ export interface SiteSettings {
   contact_phone?: string;
   instagram_url?: string;
   facebook_url?: string;
-  contact_whatsapp?: string;
-  store_title?: string;
-  store_subtitle?: string;
-  store_badge_new?: string;
-  store_badge_sale?: string;
-  store_badge_exclusive?: string;
-  store_empty_title?: string;
-  store_empty_desc?: string;
-  currency?: string;
-  currency_symbol?: string;
-  shipping_cost?: string;
-  payment_cod_enabled?: string;
-  payment_bank_enabled?: string;
-  payment_bank_details?: string;
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
@@ -35,11 +21,6 @@ const DEFAULT_SETTINGS: SiteSettings = {
   hero_subtitle: "Champions Rise. Legends Are Made. Victory Is Ours.",
   primary_color: "#E7000B",
   instagram_url: "https://www.instagram.com/mtrs_bjj",
-  currency: "USD",
-  currency_symbol: "$",
-  shipping_cost: "0",
-  payment_cod_enabled: "true",
-  payment_bank_enabled: "false",
 };
 
 const SiteSettingsContext = createContext<SiteSettings>(DEFAULT_SETTINGS);

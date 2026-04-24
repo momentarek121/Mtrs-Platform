@@ -12,7 +12,7 @@ export interface Lesson {
   /** @nullable */
   googleMeetLink?: string | null;
   /** @nullable */
-  liveSessionAt?: Date | null;
+  liveSessionAt?: string | null;
   /** @nullable */
   duration?: number | null;
   sortOrder: number;

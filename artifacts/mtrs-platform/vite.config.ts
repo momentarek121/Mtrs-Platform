@@ -4,10 +4,16 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
-const isBuild = process.env.NODE_ENV === "production" || process.argv.includes("build");
+const isBuild = process.argv.includes("build");
 
 const rawPort = process.env.PORT;
-const port = rawPort ? Number(rawPort) : 5173;
+if (!isBuild && !rawPort) {
+  throw new Error("PORT environment variable is required but was not provided.");
+}
+const port = Number(rawPort || "3000");
+if (!isBuild && (Number.isNaN(port) || port <= 0)) {
+  throw new Error(`Invalid PORT value: "${rawPort}"`);
+}
 
 const basePath = process.env.BASE_PATH || "/";
 
@@ -42,6 +48,16 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ["react", "react-dom"],
+          router: ["wouter"],
+          ui: ["lucide-react", "framer-motion"],
+          query: ["@tanstack/react-query"],
+        },
+      },
+    },
   },
   server: {
     port,
@@ -52,7 +68,6 @@ export default defineConfig({
         target: "http://localhost:8080",
         changeOrigin: true,
         secure: false,
-        cookieDomainRewrite: { "*": "" },
       },
       "/uploads": {
         target: "http://localhost:8080",

@@ -281,7 +281,7 @@ export function AdminCRMPage() {
       const result = await adminApi.whatsapp.sendBulk({
         customerIds: Array.from(selectedIds),
         message: bulkMessage,
-      }) as any;
+      });
       setBulkResult(result.results);
     } catch (err: any) {
       setBulkResult([{ error: err.message }]);

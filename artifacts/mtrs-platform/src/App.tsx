@@ -7,19 +7,14 @@ import { CartProvider } from "@/lib/cart";
 import { AdminAuthProvider, useAdminAuth } from "@/lib/admin-auth";
 import { SiteSettingsProvider } from "@/lib/site-settings";
 import { UserAuthProvider } from "@/lib/user-auth";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { LanguageProvider } from "@/lib/language";
 
 // Public Pages
 import { LandingPage } from "@/pages/LandingPage";
 import { LoginPage } from "@/pages/LoginPage";
-import { StoreLoginPage } from "@/pages/StoreLoginPage";
-import { CoursesLoginPage } from "@/pages/CoursesLoginPage";
 import { CoursesPage } from "@/pages/CoursesPage";
 import { CourseDetailPage } from "@/pages/CourseDetailPage";
 import { StorePage } from "@/pages/StorePage";
 import { ProductDetailPage } from "@/pages/ProductDetailPage";
-import { CustomOrderPage } from "@/pages/CustomOrderPage";
 
 // Admin Pages
 import { AdminLoginPage } from "@/pages/admin/LoginPage";
@@ -72,11 +67,8 @@ function Router() {
       {/* Public Routes */}
       <Route path="/" component={LandingPage} />
       <Route path="/courses" component={CoursesPage} />
-      <Route path="/courses/login" component={CoursesLoginPage} />
       <Route path="/courses/:id" component={CourseDetailPage} />
       <Route path="/store" component={StorePage} />
-      <Route path="/store/login" component={StoreLoginPage} />
-      <Route path="/store/custom-order" component={CustomOrderPage} />
       <Route path="/store/:id" component={ProductDetailPage} />
       <Route path="/login" component={LoginPage} />
       <Route path="/register" component={LoginPage} />
@@ -151,26 +143,22 @@ function Router() {
 
 function App() {
   return (
-    <ErrorBoundary>
-      <LanguageProvider>
-      <QueryClientProvider client={queryClient}>
-        <SiteSettingsProvider>
-          <UserAuthProvider>
-            <AdminAuthProvider>
-              <CartProvider>
-                <TooltipProvider>
-                  <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-                    <Router />
-                  </WouterRouter>
-                  <Toaster />
-                </TooltipProvider>
-              </CartProvider>
-            </AdminAuthProvider>
-          </UserAuthProvider>
-        </SiteSettingsProvider>
-      </QueryClientProvider>
-      </LanguageProvider>
-    </ErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <SiteSettingsProvider>
+        <UserAuthProvider>
+          <AdminAuthProvider>
+            <CartProvider>
+              <TooltipProvider>
+                <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                  <Router />
+                </WouterRouter>
+                <Toaster />
+              </TooltipProvider>
+            </CartProvider>
+          </AdminAuthProvider>
+        </UserAuthProvider>
+      </SiteSettingsProvider>
+    </QueryClientProvider>
   );
 }
 
