@@ -1,0 +1,44 @@
+{
+  "name": "MTRS BJJ — Team Momen Tarek",
+  "short_name": "MTRS BJJ",
+  "description": "Egypt's premier Brazilian Jiu-Jitsu academy. Online courses, live sessions, and merchandise.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101828",
+  "theme_color": "#E7000B",
+  "orientation": "portrait-primary",
+  "lang": "ar",
+  "categories": ["sports", "education", "fitness"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/opengraph.jpg",
+      "sizes": "1200x630",
+      "type": "image/jpeg",
+      "label": "MTRS BJJ Platform"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "الكورسات",
+      "short_name": "Courses",
+      "description": "Browse BJJ courses",
+      "url": "/courses",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "المتجر",
+      "short_name": "Store",
+      "description": "MTRS merchandise store",
+      "url": "/store",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any" }]
+    }
+  ]
+}

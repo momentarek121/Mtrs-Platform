@@ -7,6 +7,7 @@ import { CartProvider } from "@/lib/cart";
 import { AdminAuthProvider, useAdminAuth } from "@/lib/admin-auth";
 import { SiteSettingsProvider } from "@/lib/site-settings";
 import { UserAuthProvider } from "@/lib/user-auth";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 // Public Pages
 import { LandingPage } from "@/pages/LandingPage";
@@ -143,22 +144,24 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <SiteSettingsProvider>
-        <UserAuthProvider>
-          <AdminAuthProvider>
-            <CartProvider>
-              <TooltipProvider>
-                <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-                  <Router />
-                </WouterRouter>
-                <Toaster />
-              </TooltipProvider>
-            </CartProvider>
-          </AdminAuthProvider>
-        </UserAuthProvider>
-      </SiteSettingsProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <SiteSettingsProvider>
+          <UserAuthProvider>
+            <AdminAuthProvider>
+              <CartProvider>
+                <TooltipProvider>
+                  <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                    <Router />
+                  </WouterRouter>
+                  <Toaster />
+                </TooltipProvider>
+              </CartProvider>
+            </AdminAuthProvider>
+          </UserAuthProvider>
+        </SiteSettingsProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 
