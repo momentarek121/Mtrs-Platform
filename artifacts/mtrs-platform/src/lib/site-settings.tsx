@@ -12,6 +12,7 @@ export interface SiteSettings {
   contact_phone?: string;
   instagram_url?: string;
   facebook_url?: string;
+  contact_whatsapp?: string;
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {

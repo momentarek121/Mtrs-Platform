@@ -8,6 +8,7 @@ import { AdminAuthProvider, useAdminAuth } from "@/lib/admin-auth";
 import { SiteSettingsProvider } from "@/lib/site-settings";
 import { UserAuthProvider } from "@/lib/user-auth";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { LanguageProvider } from "@/lib/language";
 
 // Public Pages
 import { LandingPage } from "@/pages/LandingPage";
@@ -145,6 +146,7 @@ function Router() {
 function App() {
   return (
     <ErrorBoundary>
+      <LanguageProvider>
       <QueryClientProvider client={queryClient}>
         <SiteSettingsProvider>
           <UserAuthProvider>
@@ -161,6 +163,7 @@ function App() {
           </UserAuthProvider>
         </SiteSettingsProvider>
       </QueryClientProvider>
+      </LanguageProvider>
     </ErrorBoundary>
   );
 }
