@@ -13,6 +13,13 @@ export interface SiteSettings {
   instagram_url?: string;
   facebook_url?: string;
   contact_whatsapp?: string;
+  store_title?: string;
+  store_subtitle?: string;
+  store_badge_new?: string;
+  store_badge_sale?: string;
+  store_badge_exclusive?: string;
+  store_empty_title?: string;
+  store_empty_desc?: string;
   currency?: string;
   currency_symbol?: string;
   shipping_cost?: string;

@@ -11,6 +11,7 @@ const GROUPS = [
   { key: "landing", label: "Landing Page", icon: Eye },
   { key: "contact", label: "Contact Info", icon: Phone },
   { key: "social", label: "Social Media", icon: Link },
+  { key: "store", label: "Store Content", icon: Settings },
   { key: "payments", label: "Payments & Currency", icon: DollarSign },
   { key: "integrations", label: "Integrations", icon: MessageCircle },
 ];
@@ -266,6 +267,18 @@ export function SiteSettingsPage() {
                         Webhook URL: <span className="font-bold">{window.location.origin}/api/gym-webhook</span>
                       </div>
                     </div>
+                  </div>
+                )}
+
+                {/* Store Info */}
+                {activeGroup === "store" && (
+                  <div className="mb-6 bg-orange-50 border border-orange-200 rounded-xl p-4">
+                    <h4 className="font-bold text-orange-800 text-sm mb-2 flex items-center gap-2">
+                      <Settings size={16} /> Store Content Customization
+                    </h4>
+                    <p className="text-xs text-orange-700">
+                      Customize the store page title, subtitle, and badge labels. Changes appear immediately on the store page.
+                    </p>
                   </div>
                 )}
 

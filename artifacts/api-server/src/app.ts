@@ -114,10 +114,10 @@ app.use(
     saveUninitialized: false,
     name: "mtrs.sid",
     cookie: {
-      secure: isProduction,
+      secure: false,
       httpOnly: true,
       maxAge: 7 * 24 * 60 * 60 * 1000,
-      sameSite: isProduction ? "none" : "lax",
+      sameSite: "lax" as const,
     },
   }),
 );

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useCurrency } from "@/lib/currency";
 import { useLang } from "@/lib/language";
+import { useSiteSettings } from "@/lib/site-settings";
 
 interface ProductCardProps {
   product: Product;
@@ -19,6 +20,10 @@ export function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const { t } = useLang();
+  const settings = useSiteSettings();
+  const badgeSale = settings.store_badge_sale || t("store.sale");
+  const badgeExclusive = settings.store_badge_exclusive || t("store.exclusive");
+  const badgeSoldOut = t("store.sold_out");
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -45,18 +50,18 @@ export function ProductCard({ product }: ProductCardProps) {
             )}
             {product.featured && (
               <Badge variant="default" className="bg-primary text-primary-foreground font-bold uppercase shadow-lg">
-                {t("store.exclusive")}
+                {badgeExclusive}
               </Badge>
             )}
             {product.stock === 0 && (
               <Badge variant="destructive" className="font-bold uppercase shadow-lg">
-                {t("store.sold_out")}
+                {badgeSoldOut}
               </Badge>
             )}
           </div>
           {isDiscounted && (
             <div className="absolute top-4 right-4 bg-destructive text-destructive-foreground px-2 py-1 font-black text-sm uppercase transform rotate-3 shadow-lg">
-              {t("store.sale")}
+              {badgeSale}
             </div>
           )}
         </div>

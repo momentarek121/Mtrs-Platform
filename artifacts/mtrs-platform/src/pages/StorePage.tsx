@@ -1,11 +1,20 @@
 import React from "react";
 import { Layout } from "@/components/layout/Layout";
 import { ProductCard } from "@/components/ui/ProductCard";
-import { useListProducts, useListCategories } from "@workspace/api-client-react";
+import { useListProducts } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSiteSettings } from "@/lib/site-settings";
+import { useLang } from "@/lib/language";
 
 export function StorePage() {
   const { data: products = [], isLoading: productsLoading } = useListProducts({ status: "active" });
+  const settings = useSiteSettings();
+  const { t } = useLang();
+
+  const storeTitle = settings.store_title || t("store.title");
+  const storeSubtitle = settings.store_subtitle || t("store.subtitle");
+  const emptyTitle = settings.store_empty_title || t("store.empty");
+  const emptyDesc = settings.store_empty_desc || t("store.empty.desc");
 
   return (
     <Layout>
@@ -15,10 +24,17 @@ export function StorePage() {
           <div className="absolute inset-0 bg-gradient-to-r from-card to-transparent" />
         </div>
         <div className="container px-4 relative z-10">
-          <h1 className="text-5xl md:text-7xl font-black uppercase tracking-tighter mb-6">Official <span className="text-primary">Gear</span></h1>
-          <p className="text-xl text-muted-foreground max-w-2xl">
-            Premium athletic apparel and equipment. Built for performance, designed for champions.
-          </p>
+          <h1 className="text-5xl md:text-7xl font-black uppercase tracking-tighter mb-6">
+            {storeTitle.includes(" ") ? (
+              <>
+                {storeTitle.split(" ").slice(0, -1).join(" ")}{" "}
+                <span className="text-primary">{storeTitle.split(" ").pop()}</span>
+              </>
+            ) : (
+              <span className="text-primary">{storeTitle}</span>
+            )}
+          </h1>
+          <p className="text-xl text-muted-foreground max-w-2xl">{storeSubtitle}</p>
         </div>
       </div>
 
@@ -41,8 +57,8 @@ export function StorePage() {
           </div>
         ) : (
           <div className="text-center py-32 bg-card rounded-xl border border-border border-dashed">
-            <h3 className="text-2xl font-bold mb-2">Store is empty</h3>
-            <p className="text-muted-foreground">New gear drops coming soon. Check back later.</p>
+            <h3 className="text-2xl font-bold mb-2">{emptyTitle}</h3>
+            <p className="text-muted-foreground">{emptyDesc}</p>
           </div>
         )}
       </div>
