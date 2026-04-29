@@ -1,10 +1,12 @@
 import React from "react";
 import { Link } from "wouter";
 import { useCart } from "@/lib/cart";
-import { ShoppingCart, Menu, X } from "lucide-react";
+import { useUserAuth } from "@/lib/user-auth";
+import { ShoppingCart, Menu, X, LogIn, User } from "lucide-react";
 
 export function Navbar() {
   const { totalItems, openCart } = useCart();
+  const { user } = useUserAuth();
   const [isOpen, setIsOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
 
@@ -43,7 +45,24 @@ export function Navbar() {
           </div>
 
           {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-3">
+            {user ? (
+              <Link
+                href="/courses"
+                className="flex items-center gap-2 text-sm font-bold text-[#101828] hover:text-[#E7000B] transition-colors border border-gray-200 hover:border-[#E7000B]/40 rounded-full px-4 py-2"
+              >
+                <User size={15} />
+                {user.name.split(" ")[0]}
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="flex items-center gap-2 bg-[#E7000B] hover:bg-red-700 text-white text-sm font-black rounded-full px-5 py-2 transition-all shadow-md shadow-[#E7000B]/20 active:scale-95"
+              >
+                <LogIn size={15} />
+                تسجيل الدخول
+              </Link>
+            )}
             <button
               onClick={openCart}
               className="relative p-2 hover:text-[#E7000B] transition-colors"
@@ -96,7 +115,7 @@ export function Navbar() {
           </Link>
           <button
             onClick={() => { openCart(); setIsOpen(false); }}
-            className="flex items-center gap-2 text-base font-semibold text-[#101828] py-2"
+            className="flex items-center gap-2 text-base font-semibold text-[#101828] py-2 border-b border-gray-100"
           >
             <ShoppingCart size={18} />
             سلة التسوق
@@ -104,6 +123,25 @@ export function Navbar() {
               <span className="bg-[#E7000B] text-white text-xs font-bold px-2 py-0.5 rounded-full">{totalItems}</span>
             )}
           </button>
+          {user ? (
+            <Link
+              href="/courses"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-2 text-base font-semibold text-[#101828] py-2"
+            >
+              <User size={18} />
+              {user.name}
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              onClick={() => setIsOpen(false)}
+              className="flex items-center justify-center gap-2 bg-[#E7000B] text-white text-base font-black rounded-2xl py-3 mt-1 shadow-md"
+            >
+              <LogIn size={18} />
+              تسجيل الدخول
+            </Link>
+          )}
         </div>
       )}
     </nav>

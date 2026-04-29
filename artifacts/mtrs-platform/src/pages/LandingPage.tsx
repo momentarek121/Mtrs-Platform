@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "wouter";
-import { Instagram, ChevronDown, Target, Users, Trophy, Star, Award, LayoutDashboard } from "lucide-react";
+import { Instagram, ChevronDown, Target, Users, Trophy, Star, Award, LayoutDashboard, LogIn } from "lucide-react";
 import { useSiteSettings } from "@/lib/site-settings";
 
 const DEFAULT_TEAM_BG = "https://i.postimg.cc/CKzXPXd9/2.jpg";
@@ -47,6 +47,13 @@ function Navbar() {
           <Link href="/store" className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors">
             المتجر
           </Link>
+          <Link
+            href="/login"
+            className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2 rounded-full text-sm font-bold transition-all backdrop-blur-sm"
+          >
+            <LogIn size={15} />
+            تسجيل الدخول
+          </Link>
           <a
             href="https://www.instagram.com/mtrs_bjj"
             target="_blank"
@@ -74,6 +81,13 @@ function Navbar() {
               {label}
             </button>
           ))}
+          <Link
+            href="/login"
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center gap-2 bg-white/10 border border-white/20 text-white px-4 py-3 rounded-xl text-sm font-bold w-full justify-center"
+          >
+            <LogIn size={15} /> تسجيل الدخول
+          </Link>
           <a
             href="https://www.instagram.com/mtrs_bjj"
             target="_blank"
@@ -318,82 +332,96 @@ export function LandingPage() {
 
       {/* ──────────────── COACH ──────────────── */}
       <section id="coach" className="py-16 md:py-24 px-4 bg-white">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-10 md:gap-16 items-center">
-            {/* Photo */}
-            <div className="relative">
-              <div className="absolute -inset-4 bg-red-600/20 rounded-3xl blur-xl" />
+        <div className="max-w-5xl mx-auto">
+
+          {/* Section header */}
+          <div className="text-center mb-10 md:mb-14">
+            <div className="inline-flex items-center gap-2 bg-red-50 border border-red-100 rounded-full px-5 py-2 text-red-600 text-sm font-bold mb-4">
+              <Award className="h-4 w-4" /> The Visionary Leader
+            </div>
+            <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-3">
+              The leader behind <span className="text-red-600">MTR</span>
+            </h2>
+            <p className="text-gray-500 text-base max-w-xl mx-auto">
+              Over 200 medals · 300+ athletes trained · 40+ champions · Egypt's #1 ranked coach
+            </p>
+          </div>
+
+          {/* Photo — centered */}
+          <div className="flex justify-center mb-10 md:mb-14">
+            <div className="relative w-full max-w-lg">
+              <div className="absolute -inset-4 bg-red-600/15 rounded-3xl blur-2xl" />
               <img
                 src={TEAM_FULL}
                 alt="Coach Momen Tarek"
-                className="relative rounded-2xl shadow-2xl w-full object-cover aspect-[4/3]"
+                className="relative rounded-3xl shadow-2xl w-full object-cover object-top aspect-[3/4] md:aspect-[4/3]"
               />
-              <div className="absolute bottom-4 left-4 right-4 bg-black/70 backdrop-blur-sm rounded-xl px-4 py-3 text-center">
-                <div className="text-white font-black text-lg">Coach Momen Tarek</div>
-                <div className="text-red-400 text-sm font-semibold">Master Trainer & Champion Builder</div>
+              <div className="absolute bottom-4 left-4 right-4 bg-black/70 backdrop-blur-sm rounded-2xl px-5 py-4 text-center">
+                <div className="text-white font-black text-xl">مؤمن طارق</div>
+                <div className="text-red-400 text-sm font-semibold mt-0.5">Coach Momen Tarek · Master Trainer</div>
               </div>
-            </div>
-
-            {/* Bio */}
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="bg-red-600 rounded-xl p-2">
-                  <Award className="h-6 w-6 text-white" />
-                </div>
-                <span className="text-red-600 font-bold text-sm uppercase tracking-widest">The Visionary Leader</span>
-              </div>
-              <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-6">
-                The visionary leader behind<br />
-                <span className="text-red-600">MTR</span>
-              </h2>
-
-              <div className="space-y-4 md:space-y-6 mb-8 md:mb-12">
-                {[
-                  {
-                    icon: Star,
-                    title: "Competitive Excellence",
-                    desc: "Won double gold medals consistently, competing in over 150 fights across Egypt's top BJJ competitions.",
-                  },
-                  {
-                    icon: Users,
-                    title: "Coaching Path",
-                    desc: "Began training career as assistant coach, sharing knowledge and experience with the next generation.",
-                  },
-                  {
-                    icon: Trophy,
-                    title: "Team Founder",
-                    desc: "Founded MTR, building one of Egypt's most successful athletic programs.",
-                  },
-                  {
-                    icon: Award,
-                    title: "Championship Titles",
-                    desc: "Won AJP championships in both Gi and No-Gi divisions, plus SSBJJ victory.",
-                  },
-                ].map((item, i) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={i} className="flex gap-4">
-                      <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
-                        <Icon className="h-5 w-5 text-red-600" />
-                      </div>
-                      <div>
-                        <div className="font-black text-gray-900 mb-0.5">{item.title}</div>
-                        <div className="text-gray-600 text-sm leading-relaxed">{item.desc}</div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <blockquote className="border-l-4 border-red-600 pl-5 italic text-gray-700 text-base md:text-lg">
-                "Champions are not born, they are made through dedication, discipline, and the relentless pursuit of excellence."
-              </blockquote>
-
-              <p className="text-gray-500 text-xs mt-3">
-                Over 200 medals won, 300+ athletes trained, 40+ champions developed including 10+ international athletes and Egypt's #1 ranked champion.
-              </p>
             </div>
           </div>
+
+          {/* Stats row */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+            {[
+              { n: "200+", label: "ميدالية" },
+              { n: "150+", label: "منافسة" },
+              { n: "300+", label: "لاعب تدرب" },
+              { n: "40+", label: "بطل" },
+            ].map((s) => (
+              <div key={s.label} className="bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
+                <div className="text-2xl font-black text-[#E7000B]">{s.n}</div>
+                <div className="text-gray-500 text-sm mt-0.5 font-semibold">{s.label}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Achievements grid */}
+          <div className="grid md:grid-cols-2 gap-4 md:gap-6">
+            {[
+              {
+                icon: Star,
+                title: "Competitive Excellence",
+                desc: "Won double gold medals consistently, competing in over 150 fights across Egypt's top BJJ competitions.",
+              },
+              {
+                icon: Users,
+                title: "Coaching Path",
+                desc: "Began training career as assistant coach, sharing knowledge and experience with the next generation.",
+              },
+              {
+                icon: Trophy,
+                title: "Team Founder",
+                desc: "Founded MTR, building one of Egypt's most successful athletic programs.",
+              },
+              {
+                icon: Award,
+                title: "Championship Titles",
+                desc: "Won AJP championships in both Gi and No-Gi divisions, plus SSBJJ victory.",
+              },
+            ].map((item, i) => {
+              const Icon = item.icon;
+              return (
+                <div key={i} className="flex gap-4 bg-gray-50 border border-gray-100 rounded-2xl p-5">
+                  <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
+                    <Icon className="h-5 w-5 text-red-600" />
+                  </div>
+                  <div>
+                    <div className="font-black text-gray-900 mb-0.5">{item.title}</div>
+                    <div className="text-gray-600 text-sm leading-relaxed">{item.desc}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Quote */}
+          <div className="mt-10 border-l-4 border-red-600 pl-5 italic text-gray-700 text-base md:text-lg max-w-2xl mx-auto text-center">
+            "Champions are not born, they are made through dedication, discipline, and the relentless pursuit of excellence."
+          </div>
+
         </div>
       </section>
 
