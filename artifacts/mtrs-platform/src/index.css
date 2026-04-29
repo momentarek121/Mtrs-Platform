@@ -280,3 +280,10 @@
     inset: -1px;
   }
 }
+
+/* Hide default cursor on non-touch devices (custom cursor active) */
+@media (pointer: fine) {
+  *, *::before, *::after {
+    cursor: none !important;
+  }
+}

@@ -105,10 +105,10 @@ export function StorePage() {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <div className="w-1 h-6 bg-[#E7000B] rounded-full" />
-                  <span className="text-[#E7000B] text-xs font-black uppercase tracking-widest">Featured Collection</span>
+                  <span className="text-[#E7000B] text-xs font-black uppercase tracking-widest">كولكشن مميز</span>
                 </div>
                 <h2 className="text-2xl md:text-4xl font-black text-white">
-                  Rash Guard <span className="text-[#E7000B]">Jiu-Jitsu</span>
+                  راش جارد <span className="text-[#E7000B]">الجوجيتسو</span>
                 </h2>
                 <p className="text-gray-500 text-sm mt-1">ملابس ضغط احترافية لتدريب الجوجيتسو والغراپلينج</p>
               </div>
@@ -124,8 +124,8 @@ export function StorePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {rashGuards.map(product => (
                 <div key={product.id} className="relative">
-                  <div className="absolute top-3 left-3 z-10 bg-[#E7000B] text-white text-[11px] font-black px-2.5 py-1 rounded-full uppercase tracking-wide">
-                    Rash Guard
+                  <div className="absolute top-3 left-3 z-10 bg-[#E7000B] text-white text-[11px] font-black px-2.5 py-1 rounded-full tracking-wide">
+                    راش جارد
                   </div>
                   <ProductCard product={product} />
                 </div>
@@ -187,7 +187,7 @@ export function StorePage() {
             <img src={TEAM_LOGO} alt="MTR" className="w-9 h-9 rounded-xl object-contain border border-[#E7000B]/40" />
             <div>
               <div className="text-white font-black text-sm">MTR Store</div>
-              <div className="text-gray-500 text-xs">Official Gear</div>
+              <div className="text-gray-500 text-xs">المعدات الرسمية</div>
             </div>
           </div>
           <div className="text-gray-600 text-xs">© {new Date().getFullYear()} MTR. All rights reserved.</div>

@@ -244,6 +244,7 @@ export interface Product {
   shortDescription?: string | null;
   /** @nullable */
   imageUrl?: string | null;
+  galleryImages?: string[] | null;
   price: number;
   /** @nullable */
   discountPrice?: number | null;
@@ -275,6 +276,7 @@ export interface CreateProductBody {
   shortDescription?: string | null;
   /** @nullable */
   imageUrl?: string | null;
+  galleryImages?: string[] | null;
   price: number;
   /** @nullable */
   discountPrice?: number | null;
@@ -304,6 +306,7 @@ export interface UpdateProductBody {
   shortDescription?: string | null;
   /** @nullable */
   imageUrl?: string | null;
+  galleryImages?: string[] | null;
   price?: number;
   /** @nullable */
   discountPrice?: number | null;

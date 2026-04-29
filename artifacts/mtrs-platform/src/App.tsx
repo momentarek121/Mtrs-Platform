@@ -3,6 +3,7 @@ import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { CustomCursor } from "@/components/ui/CustomCursor";
 import { CartProvider } from "@/lib/cart";
 import { AdminAuthProvider, useAdminAuth } from "@/lib/admin-auth";
 import { SiteSettingsProvider } from "@/lib/site-settings";
@@ -153,6 +154,7 @@ function App() {
                   <Router />
                 </WouterRouter>
                 <Toaster />
+                <CustomCursor />
               </TooltipProvider>
             </CartProvider>
           </AdminAuthProvider>

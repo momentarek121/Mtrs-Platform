@@ -35,10 +35,10 @@ export function Navbar() {
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">
             <Link href="/" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-home-nav">
-              Home
+              الرئيسية
             </Link>
             <Link href="/store" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-store">
-              Shop
+              المتجر
             </Link>
           </div>
 
@@ -79,10 +79,10 @@ export function Navbar() {
       {isOpen && (
         <div className="md:hidden bg-white border-t border-gray-100 px-4 py-6 flex flex-col gap-4 shadow-lg">
           <Link href="/" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
-            Home
+            الرئيسية
           </Link>
           <Link href="/store" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
-            Shop
+            المتجر
           </Link>
         </div>
       )}

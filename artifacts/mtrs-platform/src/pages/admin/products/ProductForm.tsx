@@ -17,7 +17,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { ArrowLeft, Save } from "lucide-react";
+import { ArrowLeft, Save, Plus, Trash2, ImagePlus } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 const productSchema = z.object({
@@ -33,6 +33,7 @@ const productSchema = z.object({
   category: z.string().optional().nullable(),
   sku: z.string().optional().nullable(),
   imageUrl: z.string().optional().nullable(),
+  galleryImages: z.array(z.string()).optional().nullable(),
 });
 
 type ProductFormValues = z.infer<typeof productSchema>;
@@ -43,6 +44,8 @@ export function ProductForm() {
   const productId = parseInt(id || "0", 10);
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
+  const [galleryUrls, setGalleryUrls] = React.useState<string[]>([]);
+  const [newGalleryUrl, setNewGalleryUrl] = React.useState("");
   
   const { data: product, isLoading: productLoading } = useGetProduct(productId, {
     query: { enabled: isEdit, queryKey: getGetProductQueryKey(productId) }
@@ -85,22 +88,36 @@ export function ProductForm() {
         sku: product.sku,
         imageUrl: product.imageUrl,
       });
+      setGalleryUrls((product as any).galleryImages || []);
     }
   }, [isEdit, product, form]);
 
+  const addGalleryUrl = () => {
+    const url = newGalleryUrl.trim();
+    if (url && !galleryUrls.includes(url)) {
+      setGalleryUrls(prev => [...prev, url]);
+      setNewGalleryUrl("");
+    }
+  };
+
+  const removeGalleryUrl = (idx: number) => {
+    setGalleryUrls(prev => prev.filter((_, i) => i !== idx));
+  };
+
   const onSubmit = async (data: ProductFormValues) => {
     try {
+      const payload = { ...data, galleryImages: galleryUrls };
       if (isEdit) {
-        await updateProduct.mutateAsync({ id: productId, data });
+        await updateProduct.mutateAsync({ id: productId, data: payload });
         queryClient.invalidateQueries({ queryKey: getGetProductQueryKey(productId) });
-        toast.success("Product updated successfully");
+        toast.success("تم تحديث المنتج بنجاح");
       } else {
-        await createProduct.mutateAsync({ data });
-        toast.success("Product created successfully");
+        await createProduct.mutateAsync({ data: payload });
+        toast.success("تم إنشاء المنتج بنجاح");
         setLocation("/admin/products");
       }
     } catch (e) {
-      toast.error("Failed to save product");
+      toast.error("فشل حفظ المنتج");
       console.error(e);
     }
   };
@@ -259,12 +276,57 @@ export function ProductForm() {
               name="imageUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Image URL</FormLabel>
-                  <FormControl><Input {...field} value={field.value || ''} /></FormControl>
+                  <FormLabel>الصورة الرئيسية (URL)</FormLabel>
+                  <FormControl><Input placeholder="https://..." {...field} value={field.value || ''} /></FormControl>
+                  {field.value && (
+                    <img src={field.value} alt="" className="mt-2 w-24 h-24 rounded-lg object-cover border border-border" />
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
             />
+
+            {/* Gallery Images */}
+            <div className="space-y-3 rounded-lg border border-border p-4 bg-background">
+              <div className="flex items-center gap-2 mb-1">
+                <ImagePlus size={18} className="text-primary" />
+                <span className="font-bold text-sm">صور إضافية (جاليري)</span>
+                <span className="text-xs text-muted-foreground">— يمكنك إضافة أكثر من صورة</span>
+              </div>
+
+              {/* Existing gallery thumbnails */}
+              {galleryUrls.length > 0 && (
+                <div className="flex flex-wrap gap-3">
+                  {galleryUrls.map((url, idx) => (
+                    <div key={idx} className="relative group">
+                      <img src={url} alt="" className="w-20 h-20 rounded-lg object-cover border border-border" />
+                      <button
+                        type="button"
+                        onClick={() => removeGalleryUrl(idx)}
+                        className="absolute -top-2 -right-2 bg-destructive text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <Trash2 size={11} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Add new URL */}
+              <div className="flex gap-2">
+                <Input
+                  placeholder="أضف رابط صورة جديدة..."
+                  value={newGalleryUrl}
+                  onChange={e => setNewGalleryUrl(e.target.value)}
+                  onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addGalleryUrl(); }}}
+                  className="flex-1"
+                />
+                <Button type="button" variant="outline" onClick={addGalleryUrl} size="icon">
+                  <Plus size={16} />
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">اضغط Enter أو زر + لإضافة الصورة</p>
+            </div>
 
             <FormField
               control={form.control}
