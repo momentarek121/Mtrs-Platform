@@ -24,11 +24,12 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <Link href="/" data-testid="link-home" className="flex items-center gap-0">
-            <span className="text-2xl md:text-3xl font-black tracking-tight text-[#101828] uppercase">
-              MTRS
-            </span>
-            <span className="text-2xl md:text-3xl font-black text-[#E7000B]">.</span>
+          <Link href="/" data-testid="link-home" className="flex items-center gap-2">
+            <img src="https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg" alt="MTR" className="w-9 h-9 rounded-lg object-contain border border-[#E7000B]/40" />
+            <div className="flex flex-col leading-none">
+              <span className="text-base font-black tracking-tight text-[#101828] uppercase leading-none">MTR</span>
+              <span className="text-[10px] font-black text-[#E7000B] uppercase tracking-[0.2em] leading-none">Store</span>
+            </div>
           </Link>
 
           {/* Desktop Nav */}
