@@ -5,7 +5,7 @@ import { useListProducts, useDeleteProduct, getListProductsQueryKey } from "@wor
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Edit, Trash2 } from "lucide-react";
+import { Plus, Edit, Trash2, ExternalLink } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -87,16 +87,24 @@ export function AdminProductsList() {
                       {product.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="font-bold">
-                    ${product.price.toFixed(2)}
+                  <TableCell className="font-bold text-[#E7000B]">
+                    {product.price.toLocaleString("ar-EG")} ج.م
+                    {product.discountPrice && (
+                      <div className="text-xs text-gray-400 line-through font-normal">
+                        {product.discountPrice.toLocaleString("ar-EG")} ج.م
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button variant="ghost" size="icon" asChild>
-                        <Link href={`/admin/products/${product.id}/edit`}><Edit size={16} /></Link>
+                    <div className="flex justify-end gap-1">
+                      <Button variant="ghost" size="icon" title="عرض في المتجر" asChild>
+                        <Link href={`/store/${product.id}`}><ExternalLink size={15} className="text-blue-500" /></Link>
                       </Button>
-                      <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDelete(product.id)}>
-                        <Trash2 size={16} />
+                      <Button variant="ghost" size="icon" title="تعديل" asChild>
+                        <Link href={`/admin/products/${product.id}/edit`}><Edit size={15} /></Link>
+                      </Button>
+                      <Button variant="ghost" size="icon" title="حذف" className="text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => handleDelete(product.id)}>
+                        <Trash2 size={15} />
                       </Button>
                     </div>
                   </TableCell>
