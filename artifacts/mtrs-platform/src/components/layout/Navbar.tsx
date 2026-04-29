@@ -4,7 +4,7 @@ import { useCart } from "@/lib/cart";
 import { ShoppingCart, Menu, X } from "lucide-react";
 
 export function Navbar() {
-  const { totalItems } = useCart();
+  const { totalItems, openCart } = useCart();
   const [isOpen, setIsOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
 
@@ -44,26 +44,36 @@ export function Navbar() {
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-4">
-            <Link href="/store" className="relative p-2" data-testid="link-cart">
+            <button
+              onClick={openCart}
+              className="relative p-2 hover:text-[#E7000B] transition-colors"
+              data-testid="link-cart"
+              aria-label="فتح سلة التسوق"
+            >
               <ShoppingCart size={22} className="text-[#101828] hover:text-[#E7000B] transition-colors" />
               {totalItems > 0 && (
-                <span className="absolute top-0 right-0 bg-[#E7000B] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center transform translate-x-1 -translate-y-1">
+                <span className="absolute top-0 right-0 bg-[#E7000B] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center transform translate-x-1 -translate-y-1 animate-bounce-once">
                   {totalItems}
                 </span>
               )}
-            </Link>
+            </button>
           </div>
 
           {/* Mobile Actions */}
           <div className="md:hidden flex items-center gap-3">
-            <Link href="/store" className="relative p-2" data-testid="link-cart-mobile">
+            <button
+              onClick={openCart}
+              className="relative p-2"
+              data-testid="link-cart-mobile"
+              aria-label="فتح سلة التسوق"
+            >
               <ShoppingCart size={22} className="text-[#101828]" />
               {totalItems > 0 && (
                 <span className="absolute top-0 right-0 bg-[#E7000B] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                   {totalItems}
                 </span>
               )}
-            </Link>
+            </button>
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="p-2 text-[#101828]"
@@ -84,6 +94,16 @@ export function Navbar() {
           <Link href="/store" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
             المتجر
           </Link>
+          <button
+            onClick={() => { openCart(); setIsOpen(false); }}
+            className="flex items-center gap-2 text-base font-semibold text-[#101828] py-2"
+          >
+            <ShoppingCart size={18} />
+            سلة التسوق
+            {totalItems > 0 && (
+              <span className="bg-[#E7000B] text-white text-xs font-bold px-2 py-0.5 rounded-full">{totalItems}</span>
+            )}
+          </button>
         </div>
       )}
     </nav>

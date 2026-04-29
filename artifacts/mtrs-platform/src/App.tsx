@@ -8,6 +8,7 @@ import { CartProvider } from "@/lib/cart";
 import { AdminAuthProvider, useAdminAuth } from "@/lib/admin-auth";
 import { SiteSettingsProvider } from "@/lib/site-settings";
 import { UserAuthProvider } from "@/lib/user-auth";
+import { CartDrawer } from "@/components/CartDrawer";
 
 // Public Pages
 import { LandingPage } from "@/pages/LandingPage";
@@ -16,6 +17,7 @@ import { CoursesPage } from "@/pages/CoursesPage";
 import { CourseDetailPage } from "@/pages/CourseDetailPage";
 import { StorePage } from "@/pages/StorePage";
 import { ProductDetailPage } from "@/pages/ProductDetailPage";
+import { CheckoutPage } from "@/pages/CheckoutPage";
 
 // Admin Pages
 import { AdminLoginPage } from "@/pages/admin/LoginPage";
@@ -62,6 +64,65 @@ function AdminGuard({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function PrivacyPage() {
+  return (
+    <div className="min-h-screen bg-gray-50 py-16 px-4" dir="rtl">
+      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-12">
+        <h1 className="text-3xl font-black text-[#101828] mb-2">سياسة الخصوصية</h1>
+        <p className="text-gray-400 text-sm mb-8">آخر تحديث: 2025</p>
+        <div className="prose prose-gray max-w-none space-y-6 text-gray-600 leading-relaxed">
+          <p>نحن في MTR نحترم خصوصيتك ونلتزم بحماية بياناتك الشخصية. هذه السياسة توضح كيفية جمع واستخدام وحماية المعلومات التي تقدمها لنا.</p>
+          <h2 className="text-xl font-bold text-[#101828] mt-6">البيانات التي نجمعها</h2>
+          <ul className="list-disc list-inside space-y-2">
+            <li>الاسم والبريد الإلكتروني ورقم الهاتف عند التسجيل أو الشراء</li>
+            <li>بيانات الطلبات والمشتريات</li>
+            <li>بيانات الاستخدام لتحسين تجربتك</li>
+          </ul>
+          <h2 className="text-xl font-bold text-[#101828] mt-6">كيف نستخدم بياناتك</h2>
+          <ul className="list-disc list-inside space-y-2">
+            <li>تأكيد الطلبات والتواصل معك بشأن مشترياتك</li>
+            <li>إرسال تحديثات عن الكورسات والمنتجات الجديدة (بموافقتك)</li>
+            <li>تحسين خدماتنا وتجربة الموقع</li>
+          </ul>
+          <h2 className="text-xl font-bold text-[#101828] mt-6">التواصل</h2>
+          <p>لأي استفسارات تتعلق بالخصوصية، تواصل معنا عبر Instagram: <a href="https://www.instagram.com/mtrs_bjj" className="text-[#E7000B] hover:underline">@mtrs_bjj</a></p>
+        </div>
+        <a href="/" className="inline-block mt-8 text-[#E7000B] font-semibold hover:underline">← العودة للرئيسية</a>
+      </div>
+    </div>
+  );
+}
+
+function TermsPage() {
+  return (
+    <div className="min-h-screen bg-gray-50 py-16 px-4" dir="rtl">
+      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-12">
+        <h1 className="text-3xl font-black text-[#101828] mb-2">شروط الخدمة</h1>
+        <p className="text-gray-400 text-sm mb-8">آخر تحديث: 2025</p>
+        <div className="prose prose-gray max-w-none space-y-6 text-gray-600 leading-relaxed">
+          <p>باستخدامك لموقع MTR فإنك توافق على الشروط والأحكام التالية.</p>
+          <h2 className="text-xl font-bold text-[#101828] mt-6">استخدام الموقع</h2>
+          <ul className="list-disc list-inside space-y-2">
+            <li>يُسمح باستخدام الموقع للأغراض الشخصية غير التجارية فقط</li>
+            <li>يُحظر نسخ أو إعادة نشر أي محتوى بدون إذن كتابي</li>
+            <li>يجب أن تكون المعلومات المقدمة صحيحة ودقيقة</li>
+          </ul>
+          <h2 className="text-xl font-bold text-[#101828] mt-6">الطلبات والمشتريات</h2>
+          <ul className="list-disc list-inside space-y-2">
+            <li>جميع الأسعار بالجنيه المصري وقابلة للتغيير</li>
+            <li>الدفع عند الاستلام للطلبات داخل مصر</li>
+            <li>حق الإلغاء متاح قبل شحن الطلب</li>
+            <li>سيتواصل الفريق معك خلال 24 ساعة لتأكيد الطلب</li>
+          </ul>
+          <h2 className="text-xl font-bold text-[#101828] mt-6">التواصل</h2>
+          <p>لأي استفسارات، تواصل معنا عبر Instagram: <a href="https://www.instagram.com/mtrs_bjj" className="text-[#E7000B] hover:underline">@mtrs_bjj</a></p>
+        </div>
+        <a href="/" className="inline-block mt-8 text-[#E7000B] font-semibold hover:underline">← العودة للرئيسية</a>
+      </div>
+    </div>
+  );
+}
+
 function Router() {
   return (
     <Switch>
@@ -71,8 +132,11 @@ function Router() {
       <Route path="/courses/:id" component={CourseDetailPage} />
       <Route path="/store" component={StorePage} />
       <Route path="/store/:id" component={ProductDetailPage} />
+      <Route path="/checkout" component={CheckoutPage} />
       <Route path="/login" component={LoginPage} />
       <Route path="/register" component={LoginPage} />
+      <Route path="/privacy" component={PrivacyPage} />
+      <Route path="/terms" component={TermsPage} />
 
       {/* Admin Login */}
       <Route path="/admin/login" component={AdminLoginPage} />
@@ -152,6 +216,7 @@ function App() {
               <TooltipProvider>
                 <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
                   <Router />
+                  <CartDrawer />
                 </WouterRouter>
                 <Toaster />
                 <CustomCursor />

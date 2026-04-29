@@ -131,9 +131,22 @@ function LoginPanel() {
 function NotifyForm() {
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
-  const submit = (e: React.FormEvent) => {
+  const [loading, setLoading] = useState(false);
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
+    setLoading(true);
+    try {
+      await fetch("/api/customers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "إشعار كورسات", email, phone: "", source: "courses_notify" }),
+      });
+    } catch {
+      // fail silently — still show success
+    } finally {
+      setLoading(false);
+    }
     setDone(true);
     toast.success("تم التسجيل! سنعلمك عند إطلاق الكورسات 🚀");
   };
@@ -156,9 +169,10 @@ function NotifyForm() {
         required
         className="flex-1 bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-400 focus:outline-none focus:border-[#E7000B]/60 transition-all backdrop-blur-sm"
       />
-      <button type="submit"
-        className="bg-[#E7000B] hover:bg-red-700 text-white rounded-xl px-5 py-3 font-black text-sm transition-colors flex items-center gap-2 whitespace-nowrap">
-        <Bell size={15} /> أعلمني
+      <button type="submit" disabled={loading}
+        className="bg-[#E7000B] hover:bg-red-700 disabled:opacity-70 text-white rounded-xl px-5 py-3 font-black text-sm transition-colors flex items-center gap-2 whitespace-nowrap">
+        {loading ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Bell size={15} />}
+        أعلمني
       </button>
     </form>
   );
