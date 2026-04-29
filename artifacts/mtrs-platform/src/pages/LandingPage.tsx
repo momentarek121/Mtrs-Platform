@@ -7,7 +7,9 @@ const DEFAULT_TEAM_BG = "https://i.postimg.cc/CKzXPXd9/2.jpg";
 const DEFAULT_TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
 const TEAM_FULL = "https://i.postimg.cc/W4CKQ8kL/Whats_App_Image_2025_11_20_at_12_48_53_PM.jpg";
 
-function Navbar() {
+const INSTAGRAM_URL = "https://www.instagram.com/team_momen_tarek/";
+
+function Navbar({ lang, setLang }: { lang: "ar" | "en"; setLang: (l: "ar" | "en") => void }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const settings = useSiteSettings();
@@ -24,78 +26,108 @@ function Navbar() {
   };
 
   const logoSrc = settings.site_logo_url || DEFAULT_TEAM_LOGO;
-  const instagramUrl = settings.instagram_url || "https://www.instagram.com/mtrs_bjj";
+
+  const navLinks = lang === "ar"
+    ? [["about", "عن الأكاديمية"], ["journey", "مسيرتنا"], ["coach", "المدرب"], ["contact", "تواصل"]]
+    : [["about", "About"], ["journey", "Journey"], ["coach", "Coach"], ["contact", "Contact"]];
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-black/90 backdrop-blur-md shadow-lg" : "bg-transparent"}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 md:h-20">
-        <div className="flex items-center gap-3">
-          <img src={logoSrc} alt="MTRS Logo" className="w-10 h-10 rounded-xl object-contain" />
+
+        {/* Logo + small login */}
+        <div className="flex items-center gap-2.5">
+          <img src={logoSrc} alt="MTR" className="w-9 h-9 rounded-xl object-contain" />
           <span className="text-white font-black text-xl tracking-tight">MTR</span>
+          <Link
+            href="/login"
+            className="ml-1 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-all"
+            title={lang === "ar" ? "تسجيل الدخول" : "Login"}
+          >
+            <LogIn size={13} />
+          </Link>
         </div>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-6">
-          {[["about", "About"], ["journey", "Our Journey"], ["coach", "Coach"], ["contact", "Contact"]].map(([id, label]) => (
+        <div className="hidden md:flex items-center gap-5">
+          {navLinks.map(([id, label]) => (
             <button key={id} onClick={() => scrollTo(id)} className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors">
               {label}
             </button>
           ))}
           <Link href="/courses" className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors">
-            الكورسات
+            {lang === "ar" ? "الكورسات" : "Courses"}
           </Link>
           <Link href="/store" className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors">
-            المتجر
+            {lang === "ar" ? "المتجر" : "Store"}
           </Link>
-          <Link
-            href="/login"
-            className="flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2 rounded-full text-sm font-bold transition-all backdrop-blur-sm"
+
+          {/* Language toggle */}
+          <button
+            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+            className="flex items-center gap-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3 py-1.5 rounded-full text-xs font-black transition-all tracking-widest"
           >
-            <LogIn size={15} />
-            تسجيل الدخول
-          </Link>
+            {lang === "ar" ? "EN" : "عربي"}
+          </button>
+
           <a
-            href="https://www.instagram.com/mtrs_bjj"
+            href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full text-sm font-bold transition-all transform hover:scale-105"
+            className="flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full text-sm font-bold transition-all"
           >
-            <Instagram size={15} />
-            Follow Us
+            <Instagram size={14} />
+            {lang === "ar" ? "تابعنا" : "Follow"}
           </a>
         </div>
 
-        {/* Mobile Hamburger */}
-        <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden text-white p-2">
-          <div className={`w-6 h-0.5 bg-white mb-1.5 transition-all ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
-          <div className={`w-6 h-0.5 bg-white mb-1.5 transition-all ${menuOpen ? "opacity-0" : ""}`} />
-          <div className={`w-6 h-0.5 bg-white transition-all ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
-        </button>
+        {/* Mobile right side */}
+        <div className="md:hidden flex items-center gap-2">
+          <button
+            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+            className="text-xs font-black text-white/70 hover:text-white bg-white/10 px-2.5 py-1 rounded-full border border-white/20 tracking-widest"
+          >
+            {lang === "ar" ? "EN" : "عربي"}
+          </button>
+          <button onClick={() => setMenuOpen(!menuOpen)} className="text-white p-2">
+            <div className={`w-5 h-0.5 bg-white mb-1.5 transition-all ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
+            <div className={`w-5 h-0.5 bg-white mb-1.5 transition-all ${menuOpen ? "opacity-0" : ""}`} />
+            <div className={`w-5 h-0.5 bg-white transition-all ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+          </button>
+        </div>
       </div>
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <div className="md:hidden bg-black/95 backdrop-blur-md px-4 pb-6 space-y-4">
-          {[["about", "About"], ["journey", "Our Journey"], ["coach", "Coach"], ["contact", "Contact"]].map(([id, label]) => (
-            <button key={id} onClick={() => scrollTo(id)} className="block w-full text-left text-gray-300 hover:text-white text-sm font-semibold py-2 border-b border-white/10">
+        <div className="md:hidden bg-black/95 backdrop-blur-md px-4 pb-6 space-y-2 pt-2">
+          {navLinks.map(([id, label]) => (
+            <button key={id} onClick={() => scrollTo(id)} className="block w-full text-right text-gray-300 hover:text-white text-sm font-semibold py-2.5 border-b border-white/10">
               {label}
             </button>
           ))}
-          <Link
-            href="/login"
-            onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2 bg-white/10 border border-white/20 text-white px-4 py-3 rounded-xl text-sm font-bold w-full justify-center"
-          >
-            <LogIn size={15} /> تسجيل الدخول
+          <Link href="/courses" onClick={() => setMenuOpen(false)} className="block text-right text-gray-300 hover:text-white text-sm font-semibold py-2.5 border-b border-white/10">
+            {lang === "ar" ? "الكورسات" : "Courses"}
           </Link>
-          <a
-            href="https://www.instagram.com/mtrs_bjj"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 bg-red-600 text-white px-4 py-3 rounded-xl text-sm font-bold w-full justify-center"
-          >
-            <Instagram size={15} /> Follow on Instagram
-          </a>
+          <Link href="/store" onClick={() => setMenuOpen(false)} className="block text-right text-gray-300 hover:text-white text-sm font-semibold py-2.5 border-b border-white/10">
+            {lang === "ar" ? "المتجر" : "Store"}
+          </Link>
+          <div className="pt-2 flex flex-col gap-3">
+            <Link
+              href="/login"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center justify-center gap-2 bg-white/10 border border-white/20 text-white px-4 py-3 rounded-xl text-sm font-bold"
+            >
+              <LogIn size={15} /> {lang === "ar" ? "تسجيل الدخول" : "Login"}
+            </Link>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 bg-red-600 text-white px-4 py-3 rounded-xl text-sm font-bold"
+            >
+              <Instagram size={15} /> {lang === "ar" ? "تابعنا على انستاغرام" : "Follow on Instagram"}
+            </a>
+          </div>
         </div>
       )}
     </nav>
@@ -103,16 +135,14 @@ function Navbar() {
 }
 
 export function LandingPage() {
+  const [lang, setLang] = useState<"ar" | "en">("ar");
   const settings = useSiteSettings();
   const TEAM_BG = settings.hero_bg_url || DEFAULT_TEAM_BG;
   const TEAM_LOGO = settings.site_logo_url || DEFAULT_TEAM_LOGO;
-  const heroTitle = settings.hero_title || "MTR";
-  const heroSubtitle = settings.hero_subtitle || "Champions Rise. Legends Are Made. Victory Is Ours.";
-  const instagramUrl = settings.instagram_url || "https://www.instagram.com/mtrs_bjj";
 
   return (
     <div className="min-h-screen bg-black text-white">
-      <Navbar />
+      <Navbar lang={lang} setLang={setLang} />
 
       {/* ──────────────── HERO ──────────────── */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
@@ -156,14 +186,18 @@ export function LandingPage() {
           <div className="flex justify-center mb-6">
             <div className="inline-block bg-red-600/20 backdrop-blur-sm border border-red-600/50 rounded-full px-6 py-3 md:px-8 md:py-4">
               <span className="text-white text-sm sm:text-base md:text-xl tracking-wide">
-                {settings.site_tagline || "Elite Brazilian Jiu-Jitsu Training | Mixed Martial Arts Excellence"}
+                {lang === "ar"
+                  ? "تدريب البرازيلي جوجيتسو · فنون قتالية متقدمة"
+                  : "Elite Brazilian Jiu-Jitsu Training | Mixed Martial Arts Excellence"}
               </span>
             </div>
           </div>
 
           {/* Tagline */}
           <p className="text-gray-300 text-base sm:text-lg md:text-2xl mb-10 md:mb-14 px-2 tracking-wide">
-            {heroSubtitle}
+            {lang === "ar"
+              ? "الأبطال يُصنعون — لا يولدون. مسيرة انتصارات لا تتوقف."
+              : "Champions Rise. Legends Are Made. Victory Is Ours."}
           </p>
 
           {/* CTA Buttons */}
@@ -172,15 +206,15 @@ export function LandingPage() {
               onClick={() => document.getElementById("journey")?.scrollIntoView({ behavior: "smooth" })}
               className="bg-red-600 hover:bg-red-700 text-white border-2 border-red-600 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 w-full sm:w-auto min-w-[200px] px-8 py-4 rounded-full text-lg font-bold"
             >
-              Our Legacy
+              {lang === "ar" ? "مسيرتنا" : "Our Legacy"}
             </button>
             <a
-              href={instagramUrl}
+              href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="bg-black text-white hover:bg-gray-900 border-2 border-white shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 w-full sm:w-auto min-w-[200px] px-8 py-4 rounded-full text-lg font-bold flex items-center justify-center gap-2"
             >
-              <Instagram size={20} /> Follow Us
+              <Instagram size={20} /> {lang === "ar" ? "تابعنا" : "Follow Us"}
             </a>
           </div>
 
@@ -337,28 +371,37 @@ export function LandingPage() {
           {/* Section header */}
           <div className="text-center mb-10 md:mb-14">
             <div className="inline-flex items-center gap-2 bg-red-50 border border-red-100 rounded-full px-5 py-2 text-red-600 text-sm font-bold mb-4">
-              <Award className="h-4 w-4" /> The Visionary Leader
+              <Award className="h-4 w-4" />
+              {lang === "ar" ? "حزام أسود — البرازيلي جوجيتسو" : "Black Belt — Brazilian Jiu-Jitsu"}
             </div>
             <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-3">
-              The leader behind <span className="text-red-600">MTR</span>
+              {lang === "ar" ? (
+                <>العقل المؤسس لـ <span className="text-red-600">MTR</span></>
+              ) : (
+                <>The visionary behind <span className="text-red-600">MTR</span></>
+              )}
             </h2>
             <p className="text-gray-500 text-base max-w-xl mx-auto">
-              Over 200 medals · 300+ athletes trained · 40+ champions · Egypt's #1 ranked coach
+              {lang === "ar"
+                ? "أكثر من 200 ميدالية · تدريب 300+ لاعب · 40+ بطل · مؤسس أكاديمية MTR"
+                : "200+ medals · 300+ athletes trained · 40+ champions · Founder of MTR Academy"}
             </p>
           </div>
 
           {/* Photo — centered */}
           <div className="flex justify-center mb-10 md:mb-14">
-            <div className="relative w-full max-w-lg">
+            <div className="relative w-full max-w-md">
               <div className="absolute -inset-4 bg-red-600/15 rounded-3xl blur-2xl" />
               <img
                 src={TEAM_FULL}
                 alt="Coach Momen Tarek"
-                className="relative rounded-3xl shadow-2xl w-full object-cover object-top aspect-[3/4] md:aspect-[4/3]"
+                className="relative rounded-3xl shadow-2xl w-full object-cover object-top aspect-[3/4] md:aspect-[4/5]"
               />
-              <div className="absolute bottom-4 left-4 right-4 bg-black/70 backdrop-blur-sm rounded-2xl px-5 py-4 text-center">
+              <div className="absolute bottom-4 left-4 right-4 bg-black/75 backdrop-blur-sm rounded-2xl px-5 py-4 text-center">
                 <div className="text-white font-black text-xl">مؤمن طارق</div>
-                <div className="text-red-400 text-sm font-semibold mt-0.5">Coach Momen Tarek · Master Trainer</div>
+                <div className="text-red-400 text-sm font-semibold mt-0.5">
+                  {lang === "ar" ? "حزام أسود BJJ · مؤسس ومالك أكاديمية MTR" : "BJJ Black Belt · Founder & Head Coach, MTR Academy"}
+                </div>
               </div>
             </div>
           </div>
@@ -366,14 +409,14 @@ export function LandingPage() {
           {/* Stats row */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
             {[
-              { n: "200+", label: "ميدالية" },
-              { n: "150+", label: "منافسة" },
-              { n: "300+", label: "لاعب تدرب" },
-              { n: "40+", label: "بطل" },
+              { n: "200+", ar: "ميدالية",         en: "Medals" },
+              { n: "150+", ar: "منافسة",           en: "Competitions" },
+              { n: "300+", ar: "لاعب تدرّب",       en: "Athletes Trained" },
+              { n: "40+",  ar: "بطل متخرج",        en: "Champions" },
             ].map((s) => (
-              <div key={s.label} className="bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
+              <div key={s.ar} className="bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
                 <div className="text-2xl font-black text-[#E7000B]">{s.n}</div>
-                <div className="text-gray-500 text-sm mt-0.5 font-semibold">{s.label}</div>
+                <div className="text-gray-500 text-sm mt-0.5 font-semibold">{lang === "ar" ? s.ar : s.en}</div>
               </div>
             ))}
           </div>
@@ -382,24 +425,32 @@ export function LandingPage() {
           <div className="grid md:grid-cols-2 gap-4 md:gap-6">
             {[
               {
-                icon: Star,
-                title: "Competitive Excellence",
-                desc: "Won double gold medals consistently, competing in over 150 fights across Egypt's top BJJ competitions.",
+                icon: Award,
+                ar_title: "حزام أسود BJJ",
+                en_title: "BJJ Black Belt",
+                ar_desc: "حاصل على الحزام الأسود في البرازيلي جوجيتسو، مع خبرة تزيد على 10 سنوات في التدريب والمنافسة على أعلى مستوى في مصر.",
+                en_desc: "Holds a Black Belt in Brazilian Jiu-Jitsu with over 10 years of elite training and competition experience across Egypt.",
               },
               {
-                icon: Users,
-                title: "Coaching Path",
-                desc: "Began training career as assistant coach, sharing knowledge and experience with the next generation.",
+                icon: Star,
+                ar_title: "إنجازات تنافسية",
+                en_title: "Competitive Excellence",
+                ar_desc: "فاز بذهبيات متعددة في بطولات AJP الرسمية Gi وNo-Gi، وشارك في أكثر من 150 منافسة على مستوى الجمهورية.",
+                en_desc: "Multiple gold medals at AJP official tournaments in both Gi and No-Gi divisions, with 150+ competition appearances.",
               },
               {
                 icon: Trophy,
-                title: "Team Founder",
-                desc: "Founded MTR, building one of Egypt's most successful athletic programs.",
+                ar_title: "مؤسس أكاديمية MTR",
+                en_title: "MTR Academy Founder",
+                ar_desc: "أسّس فريق MTR ليصبح أحد أنجح الأكاديميات في مصر، مُخرِّجاً أبطالاً على المستويين المحلي والدولي.",
+                en_desc: "Founded MTR, building one of Egypt's most successful BJJ academies, producing national and international champions.",
               },
               {
-                icon: Award,
-                title: "Championship Titles",
-                desc: "Won AJP championships in both Gi and No-Gi divisions, plus SSBJJ victory.",
+                icon: Users,
+                ar_title: "مدرب متميز",
+                en_title: "Elite Coaching",
+                ar_desc: "قدّم أكثر من 300 لاعب على مدار مسيرته، وطوّر 40+ بطلاً بينهم لاعبون يمثلون مصر على الساحة الدولية.",
+                en_desc: "Trained 300+ athletes throughout his career, developing 40+ champions including athletes representing Egypt internationally.",
               },
             ].map((item, i) => {
               const Icon = item.icon;
@@ -409,8 +460,8 @@ export function LandingPage() {
                     <Icon className="h-5 w-5 text-red-600" />
                   </div>
                   <div>
-                    <div className="font-black text-gray-900 mb-0.5">{item.title}</div>
-                    <div className="text-gray-600 text-sm leading-relaxed">{item.desc}</div>
+                    <div className="font-black text-gray-900 mb-0.5">{lang === "ar" ? item.ar_title : item.en_title}</div>
+                    <div className="text-gray-600 text-sm leading-relaxed">{lang === "ar" ? item.ar_desc : item.en_desc}</div>
                   </div>
                 </div>
               );
@@ -418,8 +469,10 @@ export function LandingPage() {
           </div>
 
           {/* Quote */}
-          <div className="mt-10 border-l-4 border-red-600 pl-5 italic text-gray-700 text-base md:text-lg max-w-2xl mx-auto text-center">
-            "Champions are not born, they are made through dedication, discipline, and the relentless pursuit of excellence."
+          <div className="mt-10 border-r-4 border-red-600 pr-5 text-gray-700 text-base md:text-lg max-w-2xl mx-auto text-center italic">
+            {lang === "ar"
+              ? "«الأبطال لا يولدون — يُصنعون بالعرق والمثابرة والإرادة التي لا تُكسر.»"
+              : '"Champions are not born, they are forged through sweat, perseverance, and an unbreakable will."'}
           </div>
 
         </div>
@@ -434,34 +487,36 @@ export function LandingPage() {
             </div>
           </div>
           <h2 className="text-3xl md:text-5xl font-black text-white mb-4">
-            Follow Our <span className="text-red-600">Journey</span>
+            {lang === "ar" ? <>تابع <span className="text-red-600">مسيرتنا</span></> : <>Follow Our <span className="text-red-600">Journey</span></>}
           </h2>
           <p className="text-gray-400 text-base md:text-lg mb-10 max-w-2xl mx-auto">
-            Follow us on Instagram to see our latest training sessions, achievements, and team moments.
+            {lang === "ar"
+              ? "تابعنا على انستاغرام لمتابعة آخر التدريبات والإنجازات ولحظات الفريق."
+              : "Follow us on Instagram to see our latest training sessions, achievements, and team moments."}
           </p>
 
           {/* Team Photo */}
           <div className="relative rounded-3xl overflow-hidden shadow-2xl mb-10 max-w-3xl mx-auto">
-            <img
-              src={TEAM_BG}
-              alt="MTR Team"
-              className="w-full object-cover aspect-video"
-            />
+            <img src={TEAM_BG} alt="MTR Team" className="w-full object-cover aspect-video" />
             <div className="absolute inset-0 bg-black/30 flex items-end">
               <div className="p-6 text-left">
                 <div className="text-white font-black text-xl mb-1">MTR</div>
-                <div className="text-gray-300 text-sm">United by passion, driven by excellence. Together we train, together we win, together we rise.</div>
+                <div className="text-gray-300 text-sm">
+                  {lang === "ar"
+                    ? "معاً نتدرب، معاً ننتصر، معاً نرتقي."
+                    : "United by passion, driven by excellence. Together we train, together we win."}
+                </div>
               </div>
             </div>
           </div>
 
           <a
-            href="https://www.instagram.com/mtrs_bjj"
+            href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-gradient-to-r from-red-600 to-red-700 text-white px-8 py-4 rounded-full font-bold text-lg hover:from-red-700 hover:to-red-800 transition-all transform hover:scale-105 shadow-xl"
           >
-            <Instagram size={20} /> View More on Instagram
+            <Instagram size={20} /> {lang === "ar" ? "تابعنا على انستاغرام" : "View More on Instagram"}
           </a>
         </div>
       </section>
@@ -477,23 +532,27 @@ export function LandingPage() {
         <div className="relative max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 bg-red-600/20 border border-red-600/40 rounded-full px-5 py-2 text-red-400 text-sm font-semibold mb-6">
             <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            Get In Touch
+            {lang === "ar" ? "تواصل معنا" : "Get In Touch"}
           </div>
           <h2 className="text-3xl md:text-5xl font-black text-white mb-4">
-            Ready to push your <span className="text-red-600">limits?</span>
+            {lang === "ar"
+              ? <>هل أنت مستعد لتجاوز <span className="text-red-600">حدودك؟</span></>
+              : <>Ready to push your <span className="text-red-600">limits?</span></>}
           </h2>
           <p className="text-gray-400 text-base md:text-lg mb-10 max-w-2xl mx-auto">
-            Join our community of dedicated athletes and take your training to the next level. Get in touch with us today.
+            {lang === "ar"
+              ? "انضم لمجتمع MTR من اللاعبين المتميزين وخذ تدريبك لمستوى أعلى. تواصل معنا اليوم."
+              : "Join our community of dedicated athletes and take your training to the next level. Get in touch with us today."}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a
-              href="https://www.instagram.com/mtrs_bjj"
+              href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-full font-bold text-lg transition-all transform hover:scale-105 shadow-xl"
             >
-              <Instagram size={20} /> Follow Us on Instagram
+              <Instagram size={20} /> {lang === "ar" ? "تابعنا على انستاغرام" : "Follow Us on Instagram"}
             </a>
           </div>
         </div>
@@ -506,14 +565,16 @@ export function LandingPage() {
             <img src={TEAM_LOGO} alt="MTRS" className="w-10 h-10 rounded-xl object-contain" />
             <div>
               <div className="text-white font-black tracking-tight">MTR</div>
-              <div className="text-gray-500 text-xs">Elite Brazilian Jiu-Jitsu</div>
+              <div className="text-gray-500 text-xs">
+                {lang === "ar" ? "أكاديمية البرازيلي جوجيتسو" : "Elite Brazilian Jiu-Jitsu"}
+              </div>
             </div>
           </div>
           <div className="text-gray-500 text-sm">
-            © {new Date().getFullYear()} MTR. All rights reserved.
+            © {new Date().getFullYear()} MTR. {lang === "ar" ? "جميع الحقوق محفوظة." : "All rights reserved."}
           </div>
           <a
-            href="https://www.instagram.com/mtrs_bjj"
+            href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="text-gray-400 hover:text-white transition-colors"
