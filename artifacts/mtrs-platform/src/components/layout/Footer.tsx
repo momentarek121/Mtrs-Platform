@@ -57,7 +57,6 @@ export function Footer() {
               <li><Link href="#" className="text-gray-400 hover:text-white text-sm transition-colors">About Us</Link></li>
               <li><Link href="#" className="text-gray-400 hover:text-white text-sm transition-colors">Our Coaches</Link></li>
               <li><Link href="#" className="text-gray-400 hover:text-white text-sm transition-colors">Contact</Link></li>
-              <li><Link href="/admin" className="text-gray-400 hover:text-white text-sm transition-colors">Admin</Link></li>
             </ul>
           </div>
         </div>

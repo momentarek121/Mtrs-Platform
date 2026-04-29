@@ -47,10 +47,6 @@ function Navbar() {
           <Link href="/store" className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors">
             المتجر
           </Link>
-          <Link href="/admin" className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors flex items-center gap-1.5">
-            <LayoutDashboard size={14} />
-            Admin
-          </Link>
           <a
             href="https://www.instagram.com/mtrs_bjj"
             target="_blank"

@@ -36,14 +36,8 @@ export function Navbar() {
             <Link href="/" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-home-nav">
               Home
             </Link>
-            <Link href="/courses" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-courses">
-              Programs
-            </Link>
             <Link href="/store" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-store">
               Shop
-            </Link>
-            <Link href="/admin" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-admin">
-              Admin
             </Link>
           </div>
 
@@ -56,13 +50,6 @@ export function Navbar() {
                   {totalItems}
                 </span>
               )}
-            </Link>
-            <Link
-              href="/courses"
-              className="bg-[#E7000B] text-white px-6 py-2.5 text-sm font-bold uppercase tracking-wide hover:bg-[#c5000a] transition-colors rounded-lg"
-              data-testid="button-join"
-            >
-              Join Now
             </Link>
           </div>
 
@@ -93,21 +80,8 @@ export function Navbar() {
           <Link href="/" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
             Home
           </Link>
-          <Link href="/courses" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
-            Programs
-          </Link>
           <Link href="/store" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
             Shop
-          </Link>
-          <Link href="/admin" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
-            Admin
-          </Link>
-          <Link
-            href="/courses"
-            className="mt-2 bg-[#E7000B] text-white py-3 text-center font-bold uppercase tracking-wide rounded-lg"
-            onClick={() => setIsOpen(false)}
-          >
-            Join Now
           </Link>
         </div>
       )}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
-import { Instagram, BookOpen, ShoppingBag, Settings, LogIn, LogOut, User, ChevronDown } from "lucide-react";
+import { Instagram, BookOpen, ShoppingBag, LogIn, LogOut, ChevronDown } from "lucide-react";
 import { useSiteSettings } from "@/lib/site-settings";
 import { useUserAuth } from "@/lib/user-auth";
 
@@ -29,10 +29,13 @@ export function MTRSNavbar() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+  const inCourses = location.startsWith("/courses");
+  const inStore = location.startsWith("/store");
+
   const navLinks = [
     { href: "/", label: "الرئيسية" },
-    { href: "/courses", label: "الكورسات", icon: BookOpen },
-    { href: "/store", label: "المتجر", icon: ShoppingBag },
+    ...(!inStore ? [{ href: "/courses", label: "الكورسات", icon: BookOpen }] : []),
+    ...(!inCourses ? [{ href: "/store", label: "المتجر", icon: ShoppingBag }] : []),
   ];
 
   return (
@@ -104,12 +107,6 @@ export function MTRSNavbar() {
             </Link>
           )}
 
-          <Link
-            href="/admin"
-            className="flex items-center gap-1.5 text-gray-500 hover:text-gray-300 text-xs font-medium transition-colors ml-1 border border-white/10 px-3 py-1.5 rounded-full hover:border-white/30"
-          >
-            <Settings size={12} /> Admin
-          </Link>
         </div>
 
         {/* Mobile Hamburger */}
@@ -156,10 +153,6 @@ export function MTRSNavbar() {
             className="flex items-center gap-2 bg-white/10 text-white px-4 py-3 rounded-xl text-sm font-bold w-full justify-center">
             <Instagram size={15} /> تابعنا على انستجرام
           </a>
-          <Link href="/admin" onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2 text-gray-500 text-xs py-2 justify-center">
-            <Settings size={12} /> Admin Panel
-          </Link>
         </div>
       )}
     </nav>

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useUserAuth } from "@/lib/user-auth";
 import { useSiteSettings } from "@/lib/site-settings";
-import { Loader2, Eye, EyeOff, LogIn, UserPlus, ArrowLeft } from "lucide-react";
+import { Loader2, Eye, EyeOff, LogIn, UserPlus, ArrowLeft, Settings } from "lucide-react";
 import { toast } from "sonner";
 
 const DEFAULT_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
@@ -58,6 +58,16 @@ export function LoginPage() {
         <Link href="/" className="flex items-center gap-2 text-gray-400 hover:text-white text-sm mb-6 w-fit transition-colors">
           <ArrowLeft size={16} /> العودة للرئيسية
         </Link>
+
+        {/* Hidden admin access — subtle tab */}
+        <div className="flex justify-end mb-2">
+          <a href="/admin/login"
+            className="flex items-center gap-1 text-[11px] text-gray-700 hover:text-gray-400 transition-colors opacity-30 hover:opacity-60 select-none"
+            title="Admin">
+            <Settings size={10} />
+            إدارة
+          </a>
+        </div>
 
         <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
           {/* Header */}

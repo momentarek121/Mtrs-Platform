@@ -376,7 +376,6 @@ export function CourseDetailPage() {
             <span className="text-white font-black text-sm">TEAM MOMEN <span className="text-red-600">TAREK</span></span>
           </Link>
           <div className="text-gray-600 text-xs">© {new Date().getFullYear()} Team Momen Tarek</div>
-          <Link href="/admin" className="text-gray-600 hover:text-gray-400 text-xs transition-colors">Admin Panel</Link>
         </div>
       </footer>
     </div>
