@@ -15,9 +15,9 @@ export interface SiteSettings {
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
-  site_name: "Team Momen Tarek",
+  site_name: "MTR",
   site_tagline: "Elite Brazilian Jiu-Jitsu Training | Mixed Martial Arts Excellence",
-  hero_title: "TEAM MOMEN TAREK",
+  hero_title: "MTR",
   hero_subtitle: "Champions Rise. Legends Are Made. Victory Is Ours.",
   primary_color: "#E7000B",
   instagram_url: "https://www.instagram.com/mtrs_bjj",

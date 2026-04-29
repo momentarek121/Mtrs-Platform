@@ -73,7 +73,7 @@ export function LoginPage() {
           {/* Header */}
           <div className="bg-[#101828] p-8 text-center">
             <img src={logo} alt="MTRS" className="w-16 h-16 rounded-2xl object-contain mx-auto mb-3 border-2 border-[#E7000B]" />
-            <div className="text-white font-black text-xl">TEAM MOMEN <span className="text-[#E7000B]">TAREK</span></div>
+            <div className="text-white font-black text-xl">MTR</div>
             <div className="text-gray-400 text-sm mt-1">
               {mode === "login" ? "تسجيل الدخول لحسابك" : "إنشاء حساب جديد"}
             </div>

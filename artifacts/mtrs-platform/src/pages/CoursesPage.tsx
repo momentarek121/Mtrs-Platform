@@ -416,7 +416,7 @@ export function CoursesPage() {
             Ready to become a <span className="text-red-500">champion?</span>
           </h2>
           <p className="relative text-gray-400 mb-8 max-w-lg mx-auto">
-            Join Team Momen Tarek and train with Egypt's elite BJJ team. Your journey to the top starts here.
+            Join MTR and train with Egypt's elite BJJ team. Your journey to the top starts here.
           </p>
           <Link
             href="/courses"
@@ -432,9 +432,9 @@ export function CoursesPage() {
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-3">
             <img src={TEAM_LOGO} alt="MTRS" className="w-8 h-8 rounded-lg object-contain" />
-            <span className="text-white font-black text-sm">TEAM MOMEN <span className="text-red-600">TAREK</span></span>
+            <span className="text-white font-black text-sm">MTR</span>
           </Link>
-          <div className="text-gray-600 text-xs">© {new Date().getFullYear()} Team Momen Tarek. All rights reserved.</div>
+          <div className="text-gray-600 text-xs">© {new Date().getFullYear()} MTR. All rights reserved.</div>
         </div>
       </footer>
     </div>

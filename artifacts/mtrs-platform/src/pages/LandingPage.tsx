@@ -31,7 +31,7 @@ function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 md:h-20">
         <div className="flex items-center gap-3">
           <img src={logoSrc} alt="MTRS Logo" className="w-10 h-10 rounded-xl object-contain" />
-          <span className="text-white font-black text-xl tracking-tight">TEAM MOMEN <span className="text-red-600">TAREK</span></span>
+          <span className="text-white font-black text-xl tracking-tight">MTR</span>
         </div>
 
         {/* Desktop Nav */}
@@ -92,7 +92,7 @@ export function LandingPage() {
   const settings = useSiteSettings();
   const TEAM_BG = settings.hero_bg_url || DEFAULT_TEAM_BG;
   const TEAM_LOGO = settings.site_logo_url || DEFAULT_TEAM_LOGO;
-  const heroTitle = settings.hero_title || "TEAM MOMEN TAREK";
+  const heroTitle = settings.hero_title || "MTR";
   const heroSubtitle = settings.hero_subtitle || "Champions Rise. Legends Are Made. Victory Is Ours.";
   const instagramUrl = settings.instagram_url || "https://www.instagram.com/mtrs_bjj";
 
@@ -104,7 +104,7 @@ export function LandingPage() {
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         {/* Background image */}
         <div className="absolute inset-0">
-          <img src={TEAM_BG} alt="Team Momen Tarek" className="w-full h-full object-cover" />
+          <img src={TEAM_BG} alt="MTR" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-br from-black/90 via-black/80 to-red-900/80" />
           {/* Grid pattern */}
           <div
@@ -126,18 +126,15 @@ export function LandingPage() {
             <div className="relative group">
               <div className="absolute inset-0 bg-red-600 rounded-full blur-2xl opacity-40 group-hover:opacity-60 transition-opacity duration-300" />
               <div className="relative bg-black/80 backdrop-blur-sm rounded-3xl p-6 md:p-8 border-4 border-red-600 shadow-2xl transform group-hover:scale-105 transition-transform duration-300">
-                <img src={TEAM_LOGO} alt="Team Momen Tarek Logo" className="w-24 h-24 md:w-32 md:h-32 object-contain" />
+                <img src={TEAM_LOGO} alt="MTR Logo" className="w-24 h-24 md:w-32 md:h-32 object-contain" />
               </div>
             </div>
           </div>
 
           {/* Title */}
           <h1 className="mb-4 md:mb-6">
-            <span className="block text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-wider drop-shadow-2xl">
-              TEAM MOMEN
-            </span>
-            <span className="block text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black text-red-600 tracking-wider mt-2 md:mt-3 drop-shadow-2xl animate-pulse">
-              TAREK
+            <span className="block text-6xl sm:text-8xl md:text-9xl lg:text-[12rem] font-black tracking-wider drop-shadow-2xl text-red-600 animate-pulse">
+              MTR
             </span>
           </h1>
 
@@ -188,7 +185,7 @@ export function LandingPage() {
               About <span className="underline decoration-red-600 decoration-4 underline-offset-8">Us</span>
             </h2>
             <p className="text-gray-600 text-base md:text-lg max-w-3xl mx-auto px-4">
-              Team Momen Tarek is a community of dedicated athletes committed to pushing boundaries and achieving greatness together.
+              MTR is a community of dedicated athletes committed to pushing boundaries and achieving greatness together.
             </p>
           </div>
 
@@ -262,7 +259,7 @@ export function LandingPage() {
               A legacy built on victories, dedication, and unwavering pursuit of excellence
             </p>
             <p className="text-gray-500 text-sm md:text-base mt-2 px-4">
-              From humble beginnings to championship glory — the journey of Team Momen Tarek
+              From humble beginnings to championship glory — the journey of MTR
             </p>
           </div>
 
@@ -277,7 +274,7 @@ export function LandingPage() {
                 {
                   year: "2021",
                   title: "The Beginning",
-                  desc: "Team Momen Tarek was founded with a vision to create champions and inspire excellence in athletic performance.",
+                  desc: "MTR was founded with a vision to create champions and inspire excellence in athletic performance.",
                 },
                 {
                   year: "2022",
@@ -347,7 +344,7 @@ export function LandingPage() {
               </div>
               <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-6">
                 The visionary leader behind<br />
-                <span className="text-red-600">Team Momen Tarek</span>
+                <span className="text-red-600">MTR</span>
               </h2>
 
               <div className="space-y-4 md:space-y-6 mb-8 md:mb-12">
@@ -365,7 +362,7 @@ export function LandingPage() {
                   {
                     icon: Trophy,
                     title: "Team Founder",
-                    desc: "Founded Team Momen Tarek, building one of Egypt's most successful athletic programs.",
+                    desc: "Founded MTR, building one of Egypt's most successful athletic programs.",
                   },
                   {
                     icon: Award,
@@ -419,12 +416,12 @@ export function LandingPage() {
           <div className="relative rounded-3xl overflow-hidden shadow-2xl mb-10 max-w-3xl mx-auto">
             <img
               src={TEAM_BG}
-              alt="Team Momen Tarek - Complete Team"
+              alt="MTR Team"
               className="w-full object-cover aspect-video"
             />
             <div className="absolute inset-0 bg-black/30 flex items-end">
               <div className="p-6 text-left">
-                <div className="text-white font-black text-xl mb-1">Team Momen Tarek</div>
+                <div className="text-white font-black text-xl mb-1">MTR</div>
                 <div className="text-gray-300 text-sm">United by passion, driven by excellence. Together we train, together we win, together we rise.</div>
               </div>
             </div>
@@ -480,12 +477,12 @@ export function LandingPage() {
           <div className="flex items-center gap-3">
             <img src={TEAM_LOGO} alt="MTRS" className="w-10 h-10 rounded-xl object-contain" />
             <div>
-              <div className="text-white font-black tracking-tight">TEAM MOMEN <span className="text-red-600">TAREK</span></div>
+              <div className="text-white font-black tracking-tight">MTR</div>
               <div className="text-gray-500 text-xs">Elite Brazilian Jiu-Jitsu</div>
             </div>
           </div>
           <div className="text-gray-500 text-sm">
-            © {new Date().getFullYear()} Team Momen Tarek. All rights reserved.
+            © {new Date().getFullYear()} MTR. All rights reserved.
           </div>
           <a
             href="https://www.instagram.com/mtrs_bjj"

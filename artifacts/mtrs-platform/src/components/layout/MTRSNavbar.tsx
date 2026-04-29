@@ -48,7 +48,7 @@ export function MTRSNavbar() {
             className="w-10 h-10 rounded-xl object-contain group-hover:scale-105 transition-transform"
           />
           <span className="text-white font-black text-lg tracking-tight hidden sm:block">
-            TEAM MOMEN <span className="text-red-600">TAREK</span>
+            MTR
           </span>
         </Link>
 

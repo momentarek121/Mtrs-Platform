@@ -146,7 +146,7 @@ export function CourseDetailPage() {
                 {course.title}
               </h1>
               <p className="text-gray-300 text-base md:text-lg leading-relaxed mb-7">
-                {course.shortDescription || course.description || "A comprehensive training program by Team Momen Tarek."}
+                {course.shortDescription || course.description || "A comprehensive training program by MTR."}
               </p>
 
               {/* Stats */}
@@ -221,7 +221,7 @@ export function CourseDetailPage() {
                 About This <span className="text-red-600">Course</span>
               </h2>
               <p className="text-gray-300 leading-relaxed text-base md:text-lg">
-                {course.description || "A comprehensive, professionally designed training program by Team Momen Tarek. This course will help you develop the skills, discipline, and mindset needed to excel in your training journey."}
+                {course.description || "A comprehensive, professionally designed training program by MTR. This course will help you develop the skills, discipline, and mindset needed to excel in your training journey."}
               </p>
             </section>
 
@@ -373,9 +373,9 @@ export function CourseDetailPage() {
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2">
             <img src={TEAM_LOGO} alt="MTRS" className="w-8 h-8 rounded-lg object-contain" />
-            <span className="text-white font-black text-sm">TEAM MOMEN <span className="text-red-600">TAREK</span></span>
+            <span className="text-white font-black text-sm">MTR</span>
           </Link>
-          <div className="text-gray-600 text-xs">© {new Date().getFullYear()} Team Momen Tarek</div>
+          <div className="text-gray-600 text-xs">© {new Date().getFullYear()} MTR</div>
         </div>
       </footer>
     </div>
