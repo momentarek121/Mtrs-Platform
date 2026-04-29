@@ -2,7 +2,9 @@ import React, { useState } from "react";
 import { Link } from "wouter";
 import { MTRSNavbar } from "@/components/layout/MTRSNavbar";
 import { useListCourses, useListCategories } from "@workspace/api-client-react";
-import { Search, Filter, Clock, Star, Trophy, Users, ArrowRight, ChevronRight, BookOpen } from "lucide-react";
+import { useUserAuth } from "@/lib/user-auth";
+import { Search, Clock, Star, Trophy, Users, BookOpen, LogIn, UserPlus, Eye, EyeOff, Loader2, LogOut, Filter, ArrowRight, ChevronRight } from "lucide-react";
+import { toast } from "sonner";
 
 const TEAM_BG = "https://i.postimg.cc/CKzXPXd9/2.jpg";
 const TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
@@ -112,6 +114,152 @@ function SkeletonCard() {
   );
 }
 
+function LoginPanel() {
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", confirm: "" });
+  const [showPass, setShowPass] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const { user, login, register, logout } = useUserAuth();
+
+  const set = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    try {
+      if (mode === "login") {
+        await login(form.email, form.password);
+        toast.success("مرحباً بك!");
+      } else {
+        if (!form.name) { toast.error("الاسم مطلوب"); setLoading(false); return; }
+        if (form.password !== form.confirm) { toast.error("كلمتا المرور غير متطابقتين"); setLoading(false); return; }
+        if (form.password.length < 6) { toast.error("كلمة المرور 6 أحرف على الأقل"); setLoading(false); return; }
+        await register(form.name, form.email, form.phone, form.password);
+        toast.success("تم إنشاء حسابك بنجاح!");
+      }
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (user) {
+    return (
+      <div className="bg-[#101828]/80 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center text-white font-black text-sm">
+              {(user as any).name?.[0]?.toUpperCase() || "U"}
+            </div>
+            <div>
+              <span className="text-white text-sm font-bold">{(user as any).name}</span>
+              <span className="text-gray-400 text-xs block">{(user as any).email}</span>
+            </div>
+          </div>
+          <button onClick={() => logout()} className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-400 transition-colors">
+            <LogOut size={14} /> تسجيل الخروج
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-[#101828] border-b border-white/10">
+      <div className="max-w-6xl mx-auto px-4 pt-6 pb-0">
+        {/* Tabs */}
+        <div className="flex gap-1 border-b border-white/10 mb-0">
+          <button
+            onClick={() => setMode("login")}
+            className={`flex items-center gap-2 px-5 py-3 text-sm font-black transition-all border-b-2 -mb-px ${
+              mode === "login"
+                ? "text-white border-[#E7000B]"
+                : "text-gray-500 border-transparent hover:text-gray-300"
+            }`}
+          >
+            <LogIn size={15} /> تسجيل الدخول
+          </button>
+          <button
+            onClick={() => setMode("register")}
+            className={`flex items-center gap-2 px-5 py-3 text-sm font-black transition-all border-b-2 -mb-px ${
+              mode === "register"
+                ? "text-white border-[#E7000B]"
+                : "text-gray-500 border-transparent hover:text-gray-300"
+            }`}
+          >
+            <UserPlus size={15} /> إنشاء حساب
+          </button>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={submit} className="py-5">
+          <div className="flex flex-wrap gap-3 items-end">
+            {mode === "register" && (
+              <div className="flex-1 min-w-[160px]">
+                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wide block mb-1">الاسم</label>
+                <input
+                  value={form.name} onChange={e => set("name", e.target.value)}
+                  placeholder="الاسم الكامل" required
+                  className="w-full bg-gray-900 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-[#E7000B]/60 focus:ring-1 focus:ring-[#E7000B]/30 transition-all"
+                />
+              </div>
+            )}
+            <div className="flex-1 min-w-[200px]">
+              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wide block mb-1">البريد الإلكتروني</label>
+              <input
+                type="email" value={form.email} onChange={e => set("email", e.target.value)}
+                placeholder="example@email.com" required
+                className="w-full bg-gray-900 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-[#E7000B]/60 focus:ring-1 focus:ring-[#E7000B]/30 transition-all"
+              />
+            </div>
+            {mode === "register" && (
+              <div className="flex-1 min-w-[140px]">
+                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wide block mb-1">الهاتف (اختياري)</label>
+                <input
+                  type="tel" value={form.phone} onChange={e => set("phone", e.target.value)}
+                  placeholder="01xxxxxxxxx"
+                  className="w-full bg-gray-900 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-[#E7000B]/60 focus:ring-1 focus:ring-[#E7000B]/30 transition-all"
+                />
+              </div>
+            )}
+            <div className="flex-1 min-w-[160px]">
+              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wide block mb-1">كلمة المرور</label>
+              <div className="relative">
+                <input
+                  type={showPass ? "text" : "password"}
+                  value={form.password} onChange={e => set("password", e.target.value)}
+                  placeholder="••••••••" required minLength={6}
+                  className="w-full bg-gray-900 border border-white/15 rounded-xl px-3 py-2.5 pr-10 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-[#E7000B]/60 focus:ring-1 focus:ring-[#E7000B]/30 transition-all"
+                />
+                <button type="button" onClick={() => setShowPass(s => !s)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300">
+                  {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+              </div>
+            </div>
+            {mode === "register" && (
+              <div className="flex-1 min-w-[160px]">
+                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wide block mb-1">تأكيد المرور</label>
+                <input
+                  type="password" value={form.confirm} onChange={e => set("confirm", e.target.value)}
+                  placeholder="••••••••" required
+                  className="w-full bg-gray-900 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-600 focus:outline-none focus:border-[#E7000B]/60 focus:ring-1 focus:ring-[#E7000B]/30 transition-all"
+                />
+              </div>
+            )}
+            <button type="submit" disabled={loading}
+              className="bg-[#E7000B] hover:bg-red-700 text-white rounded-xl px-6 py-2.5 font-black text-sm transition-colors flex items-center gap-2 whitespace-nowrap h-[42px]">
+              {loading ? <Loader2 size={16} className="animate-spin" /> : mode === "login" ? <><LogIn size={15} /> دخول</> : <><UserPlus size={15} /> سجّل</>}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export function CoursesPage() {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -132,8 +280,13 @@ export function CoursesPage() {
     <div className="min-h-screen bg-black text-white">
       <MTRSNavbar />
 
+      {/* ─── LOGIN PANEL ─── */}
+      <div className="pt-16 md:pt-20">
+        <LoginPanel />
+      </div>
+
       {/* ─── HERO ─── */}
-      <section className="relative pt-28 pb-16 px-4 overflow-hidden">
+      <section className="relative pt-14 pb-16 px-4 overflow-hidden">
         <div className="absolute inset-0">
           <img src={TEAM_BG} alt="" className="w-full h-full object-cover opacity-15" />
           <div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black" />
@@ -148,7 +301,7 @@ export function CoursesPage() {
             </div>
           </div>
           <h1 className="text-4xl md:text-6xl font-black mb-4">
-            Elite <span className="text-red-600">Courses</span>
+            MTR <span className="text-red-600">Courses</span>
           </h1>
           <p className="text-gray-400 text-base md:text-xl max-w-2xl mx-auto mb-6">
             Join Egypt's top BJJ team and train like a champion. Courses designed by world-class coaches.
