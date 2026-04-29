@@ -4,7 +4,7 @@ import { Layout } from "@/components/layout/Layout";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { useListProducts } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldCheck, Zap, ChevronRight } from "lucide-react";
+import { ShieldCheck, Zap, ChevronRight, Package, Dumbbell, ShoppingBag } from "lucide-react";
 
 const TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
 
@@ -16,15 +16,79 @@ const CATEGORIES = [
   { key: "مكملات", label: "مكملات" },
 ];
 
+// Categories that have their own featured section
+const FEATURED_CATEGORIES = ["راش جارد", "اكسسوارات", "مكملات"];
+
+interface FeaturedSectionProps {
+  title: React.ReactNode;
+  subtitle: string;
+  badge: string;
+  badgeColor: string;
+  category: string;
+  products: any[];
+  onShowAll: () => void;
+  bg?: string;
+}
+
+function FeaturedSection({ title, subtitle, badge, badgeColor, category, products, onShowAll, bg = "bg-black" }: FeaturedSectionProps) {
+  return (
+    <div className={`${bg} border-b border-white/5`}>
+      <div className="container px-4 py-12">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <div className={`w-1 h-6 rounded-full`} style={{ backgroundColor: badgeColor }} />
+              <span className="text-xs font-black uppercase tracking-widest" style={{ color: badgeColor }}>
+                {badge}
+              </span>
+            </div>
+            <h2 className="text-2xl md:text-4xl font-black text-white">{title}</h2>
+            <p className="text-gray-500 text-sm mt-1">{subtitle}</p>
+          </div>
+          <button
+            onClick={onShowAll}
+            className="hidden md:flex items-center gap-1.5 text-sm font-bold hover:gap-2.5 transition-all"
+            style={{ color: badgeColor }}
+          >
+            عرض الكل <ChevronRight size={16} />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {products.map(product => (
+            <div key={product.id} className="relative">
+              <div
+                className="absolute top-3 left-3 z-10 text-white text-[11px] font-black px-2.5 py-1 rounded-full tracking-wide"
+                style={{ backgroundColor: badgeColor }}
+              >
+                {category}
+              </div>
+              <ProductCard product={product} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function StorePage() {
   const [activeCategory, setActiveCategory] = useState("all");
   const { data: products = [], isLoading } = useListProducts({ status: "active" });
 
-  const rashGuards = products.filter(p => p.category === "راش جارد");
+  const rashGuards    = products.filter(p => p.category === "راش جارد");
+  const accessories   = products.filter(p => p.category === "اكسسوارات");
+  const supplements   = products.filter(p => p.category === "مكملات");
+
   const filtered =
     activeCategory === "all"
       ? products
       : products.filter(p => p.category === activeCategory);
+
+  const showFeaturedSection = (cat: string) =>
+    activeCategory === "all" || activeCategory === cat;
+
+  const catCount = (cat: string) => products.filter(p => p.category === cat).length;
 
   return (
     <Layout>
@@ -55,7 +119,6 @@ export function StorePage() {
             ملابس ومعدات رياضية احترافية. مصممة للأداء، مصنوعة للأبطال.
           </p>
 
-          {/* Badges */}
           <div className="flex flex-wrap gap-3 pb-8">
             {[
               { icon: ShieldCheck, text: "جودة عالية" },
@@ -84,9 +147,9 @@ export function StorePage() {
                   }`}
                 >
                   {cat.label}
-                  {cat.key === "راش جارد" && (
+                  {cat.key !== "all" && catCount(cat.key) > 0 && (
                     <span className="mr-1.5 bg-[#E7000B] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">
-                      {rashGuards.length}
+                      {catCount(cat.key)}
                     </span>
                   )}
                 </button>
@@ -96,48 +159,52 @@ export function StorePage() {
         </div>
       </div>
 
-      {/* ─── RASH GUARD FEATURED SECTION ─── */}
-      {(activeCategory === "all" || activeCategory === "راش جارد") && rashGuards.length > 0 && (
-        <div className="bg-black border-b border-white/5">
-          <div className="container px-4 py-12">
-            {/* Section header */}
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-1 h-6 bg-[#E7000B] rounded-full" />
-                  <span className="text-[#E7000B] text-xs font-black uppercase tracking-widest">كولكشن مميز</span>
-                </div>
-                <h2 className="text-2xl md:text-4xl font-black text-white">
-                  راش جارد <span className="text-[#E7000B]">الجوجيتسو</span>
-                </h2>
-                <p className="text-gray-500 text-sm mt-1">ملابس ضغط احترافية لتدريب الجوجيتسو والغراپلينج</p>
-              </div>
-              <button
-                onClick={() => setActiveCategory("راش جارد")}
-                className="hidden md:flex items-center gap-1.5 text-[#E7000B] text-sm font-bold hover:gap-2.5 transition-all"
-              >
-                عرض الكل <ChevronRight size={16} />
-              </button>
-            </div>
-
-            {/* Rash guard products */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {rashGuards.map(product => (
-                <div key={product.id} className="relative">
-                  <div className="absolute top-3 left-3 z-10 bg-[#E7000B] text-white text-[11px] font-black px-2.5 py-1 rounded-full tracking-wide">
-                    راش جارد
-                  </div>
-                  <ProductCard product={product} />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+      {/* ─── RASH GUARD SECTION ─── */}
+      {showFeaturedSection("راش جارد") && rashGuards.length > 0 && (
+        <FeaturedSection
+          title={<>راش جارد <span className="text-[#E7000B]">الجوجيتسو</span></>}
+          subtitle="ملابس ضغط احترافية لتدريب الجوجيتسو والغراپلينج"
+          badge="كولكشن مميز"
+          badgeColor="#E7000B"
+          category="راش جارد"
+          products={rashGuards}
+          onShowAll={() => setActiveCategory("راش جارد")}
+          bg="bg-black"
+        />
       )}
 
-      {/* ─── ALL PRODUCTS ─── */}
+      {/* ─── ACCESSORIES SECTION ─── */}
+      {showFeaturedSection("اكسسوارات") && accessories.length > 0 && (
+        <FeaturedSection
+          title={<>اكسسوارات <span style={{ color: "#F59E0B" }}>الرياضة</span></>}
+          subtitle="حقائب، حماية، تيب، وكل ما تحتاجه لتدريب احترافي"
+          badge="معدات التدريب"
+          badgeColor="#F59E0B"
+          category="اكسسوارات"
+          products={accessories}
+          onShowAll={() => setActiveCategory("اكسسوارات")}
+          bg="bg-[#0a0f1a]"
+        />
+      )}
+
+      {/* ─── SUPPLEMENTS SECTION ─── */}
+      {showFeaturedSection("مكملات") && supplements.length > 0 && (
+        <FeaturedSection
+          title={<>مكملات <span style={{ color: "#22C55E" }}>رياضية</span></>}
+          subtitle="بروتين، كرياتين، فيتامينات — كل ما يحتاجه الجسم للأداء الأمثل"
+          badge="تغذية رياضية"
+          badgeColor="#22C55E"
+          category="مكملات"
+          products={supplements}
+          onShowAll={() => setActiveCategory("مكملات")}
+          bg="bg-[#080e18]"
+        />
+      )}
+
+      {/* ─── ALL / OTHER PRODUCTS ─── */}
       <div className="container px-4 py-12">
-        {activeCategory !== "راش جارد" && (
+        {/* Show header only for non-featured categories */}
+        {!FEATURED_CATEGORIES.includes(activeCategory) && (
           <div className="flex items-center gap-3 mb-8">
             <div className="w-1 h-6 bg-[#E7000B] rounded-full" />
             <h2 className="text-xl font-black text-foreground uppercase tracking-wide">
@@ -159,25 +226,48 @@ export function StorePage() {
               </div>
             ))}
           </div>
-        ) : activeCategory === "راش جارد" ? (
+        ) : FEATURED_CATEGORIES.includes(activeCategory) ? (
+          /* When viewing a featured category — show all its products in big grid */
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {rashGuards.map(product => (
+            {filtered.map(product => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
-        ) : filtered.filter(p => p.category !== "راش جارد").length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {filtered.filter(p => p.category !== "راش جارد").map(product => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-24 bg-card rounded-2xl border border-border border-dashed">
-            <div className="text-4xl mb-3">🛒</div>
-            <h3 className="text-xl font-bold mb-2">لا توجد منتجات</h3>
-            <p className="text-muted-foreground text-sm">منتجات جديدة قريباً في هذا القسم</p>
-          </div>
-        ) : null}
+        ) : activeCategory === "all" ? (
+          /* "الكل" view — show the non-featured category items (ملابس) */
+          (() => {
+            const remaining = filtered.filter(p => !FEATURED_CATEGORIES.includes(p.category ?? ""));
+            return remaining.length > 0 ? (
+              <>
+                <div className="flex items-center gap-3 mb-8">
+                  <div className="w-1 h-6 bg-[#E7000B] rounded-full" />
+                  <h2 className="text-xl font-black text-foreground uppercase tracking-wide">ملابس</h2>
+                  <span className="text-muted-foreground text-sm font-medium">({remaining.length} منتج)</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {remaining.map(product => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              </>
+            ) : null;
+          })()
+        ) : (
+          /* Other non-featured categories (ملابس) */
+          filtered.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {filtered.map(product => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-24 bg-card rounded-2xl border border-border border-dashed">
+              <div className="text-4xl mb-3">🛒</div>
+              <h3 className="text-xl font-bold mb-2">لا توجد منتجات</h3>
+              <p className="text-muted-foreground text-sm">منتجات جديدة قريباً في هذا القسم</p>
+            </div>
+          )
+        )}
       </div>
 
       {/* ─── FOOTER ─── */}
