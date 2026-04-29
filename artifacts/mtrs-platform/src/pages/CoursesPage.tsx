@@ -235,7 +235,6 @@ export function CoursesPage() {
           <div className="flex flex-wrap justify-center gap-6 md:gap-10">
             {[
               { value: "200+", label: "ميدالية بطولات" },
-              { value: "10+", label: "مدرب محترف" },
               { value: "500+", label: "متدرب مسجل" },
             ].map(({ value, label }) => (
               <div key={label} className="text-center">
