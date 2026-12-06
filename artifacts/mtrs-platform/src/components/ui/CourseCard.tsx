@@ -17,8 +17,11 @@ export function CourseCard({ course }: CourseCardProps) {
       <Card className="h-full overflow-hidden bg-card hover:border-primary/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
         <div className="relative aspect-video overflow-hidden">
           <img 
-            src={course.thumbnailUrl || "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80"} 
-            alt={course.title}
+            src={course.thumbnailUrl || "/images/mtr-academy-team.jpg"}
+            alt={course.thumbnailUrl ? course.title : "فريق MTR أثناء التدريب على رياضات القتال"}
+            width={1084}
+            height={768}
+            loading="lazy"
             className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105 grayscale-[20%] group-hover:grayscale-0"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
@@ -64,7 +67,7 @@ export function CourseCard({ course }: CourseCardProps) {
           
           <div className="flex items-center gap-3 mt-auto">
             <div className="w-8 h-8 rounded-full bg-muted overflow-hidden border border-border">
-              <img src={course.instructorAvatar || `https://api.dicebear.com/7.x/initials/svg?seed=${course.instructorName}&backgroundColor=0a0a0a&textColor=D4AF37`} alt={course.instructorName} className="w-full h-full object-cover" />
+              <img src={course.instructorAvatar || "/images/moamen-tarek.png"} alt={course.instructorName} width={755} height={1112} loading="lazy" className="w-full h-full object-cover" />
             </div>
             <span className="text-sm font-medium text-muted-foreground">
               By <span className="text-foreground">{course.instructorName}</span>

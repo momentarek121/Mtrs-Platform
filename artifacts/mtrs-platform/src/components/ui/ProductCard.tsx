@@ -7,6 +7,7 @@ import { useCart } from "@/lib/cart";
 import { ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { ProductImagePlaceholder } from "@/components/ui/ProductImagePlaceholder";
 
 interface ProductCardProps {
   product: Product;
@@ -28,11 +29,18 @@ export function ProductCard({ product }: ProductCardProps) {
     <Link href={`/store/${product.id}`} className="group block" data-testid={`card-product-${product.id}`}>
       <Card className="h-full overflow-hidden bg-card hover:border-primary/50 transition-all duration-300 hover:-translate-y-1 flex flex-col hover:shadow-xl hover:shadow-primary/10">
         <div className="relative aspect-square overflow-hidden bg-muted flex items-center justify-center p-6">
-          <img 
-            src={product.imageUrl || "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80"} 
-            alt={product.name}
-            className="object-contain w-full h-full transition-transform duration-500 group-hover:scale-110 drop-shadow-2xl"
-          />
+          {product.imageUrl ? (
+            <img
+              src={product.imageUrl}
+              alt={product.name}
+              width={800}
+              height={800}
+              loading="lazy"
+              className="object-contain w-full h-full transition-transform duration-500 group-hover:scale-110 drop-shadow-2xl"
+            />
+          ) : (
+            <ProductImagePlaceholder />
+          )}
           
           <div className="absolute top-4 left-4 flex flex-col gap-2">
             {product.category && (

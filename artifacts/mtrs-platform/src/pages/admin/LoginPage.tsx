@@ -6,7 +6,7 @@ import { Loader2, ArrowRight } from "lucide-react";
 export function AdminLoginPage() {
   const { login } = useAdminAuth();
   const [, navigate] = useLocation();
-  const [email, setEmail] = useState("admin@mtrs.app");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -38,7 +38,7 @@ export function AdminLoginPage() {
 
         <div className="text-center mb-8">
           <img
-            src="https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg"
+            src="/images/mtr-wolf-emblem.png"
             alt="MTR"
             className="w-16 h-16 rounded-2xl object-contain mx-auto mb-4 border-2 border-[#E7000B] shadow-lg shadow-[#E7000B]/30"
           />
@@ -68,7 +68,7 @@ export function AdminLoginPage() {
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-[#E7000B] focus:ring-2 focus:ring-[#E7000B]/20 transition-all"
-                placeholder="admin@mtrs.app"
+                placeholder="name@example.com"
                 required
                 data-testid="input-email"
                 dir="ltr"
@@ -103,9 +103,6 @@ export function AdminLoginPage() {
             </button>
           </form>
 
-          <p className="text-gray-600 text-xs text-center mt-6 font-mono">
-            admin@mtrs.app / admin123
-          </p>
         </div>
       </div>
     </div>

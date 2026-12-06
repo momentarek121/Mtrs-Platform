@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "wouter";
 import { useCart } from "@/lib/cart";
 import { useUserAuth } from "@/lib/user-auth";
-import { ShoppingCart, Menu, X, LogIn, User } from "lucide-react";
+import { ShoppingCart, Menu, X, LogIn, User, FilePenLine } from "lucide-react";
 
 export function Navbar() {
   const { totalItems, openCart } = useCart();
@@ -27,7 +27,7 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <Link href="/" data-testid="link-home" className="flex items-center gap-2">
-            <img src="https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg" alt="MTR" className="w-9 h-9 rounded-lg object-contain border border-[#E7000B]/40" />
+            <img src="/images/mtr-wolf-emblem.png" alt="MTR" className="w-9 h-9 rounded-lg object-contain invert mix-blend-multiply" />
             <div className="flex flex-col leading-none">
               <span className="text-base font-black tracking-tight text-[#101828] uppercase leading-none">MTR</span>
               <span className="text-[10px] font-black text-[#E7000B] uppercase tracking-[0.2em] leading-none">Store</span>
@@ -36,24 +36,33 @@ export function Navbar() {
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">
-            <Link href="/" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-home-nav">
-              الرئيسية
-            </Link>
-            <Link href="/store" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-store">
-              المتجر
-            </Link>
+            <Link href="/" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-home-nav">الرئيسية</Link>
+            <Link href="/courses" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors">الكورسات</Link>
+            <Link href="/athletes" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors">اللاعبون</Link>
+            <Link href="/coaches" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors">المدربون</Link>
+            <Link href="/news" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors">الأخبار</Link>
+            <Link href="/store" className="text-sm font-semibold text-[#101828] hover:text-[#E7000B] transition-colors" data-testid="link-store">المتجر</Link>
           </div>
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-3">
             {user ? (
-              <Link
-                href="/courses"
-                className="flex items-center gap-2 text-sm font-bold text-[#101828] hover:text-[#E7000B] transition-colors border border-gray-200 hover:border-[#E7000B]/40 rounded-full px-4 py-2"
-              >
-                <User size={15} />
-                {user.name.split(" ")[0]}
-              </Link>
+              <>
+                <Link
+                  href="/profile/edit"
+                  className="flex items-center gap-2 text-sm font-bold text-[#101828] hover:text-[#E7000B] transition-colors"
+                >
+                  <FilePenLine size={15} />
+                  تعديل ملفي
+                </Link>
+                <Link
+                  href="/courses"
+                  className="flex items-center gap-2 text-sm font-bold text-[#101828] hover:text-[#E7000B] transition-colors border border-gray-200 hover:border-[#E7000B]/40 rounded-full px-4 py-2"
+                >
+                  <User size={15} />
+                  {user.name.split(" ")[0]}
+                </Link>
+              </>
             ) : (
               <Link
                 href="/login"
@@ -104,11 +113,41 @@ export function Navbar() {
         </div>
       </div>
 
+      <nav dir="rtl" className="md:hidden flex items-center gap-5 overflow-x-auto border-t border-gray-100 px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="روابط الموقع">
+        {[
+          ["/athletes", "اللاعبون"],
+          ["/coaches", "المدربون"],
+          ["/news", "الأخبار"],
+          ["/courses", "الكورسات"],
+          ["/store", "المتجر"],
+        ].map(([href, label]) => (
+          <Link
+            key={href}
+            href={href}
+            className="shrink-0 text-xs font-bold text-[#101828] transition-colors hover:text-[#E7000B]"
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+
       {/* Mobile Menu */}
       {isOpen && (
         <div className="md:hidden bg-white border-t border-gray-100 px-4 py-6 flex flex-col gap-4 shadow-lg">
           <Link href="/" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
             الرئيسية
+          </Link>
+          <Link href="/courses" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
+            الكورسات
+          </Link>
+          <Link href="/athletes" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
+            اللاعبون
+          </Link>
+          <Link href="/coaches" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
+            المدربون
+          </Link>
+          <Link href="/news" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
+            الأخبار
           </Link>
           <Link href="/store" className="text-base font-semibold text-[#101828] py-2 border-b border-gray-100" onClick={() => setIsOpen(false)}>
             المتجر
@@ -124,14 +163,24 @@ export function Navbar() {
             )}
           </button>
           {user ? (
-            <Link
-              href="/courses"
-              onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 text-base font-semibold text-[#101828] py-2"
-            >
-              <User size={18} />
-              {user.name}
-            </Link>
+            <>
+              <Link
+                href="/profile/edit"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-2 text-base font-semibold text-[#101828] py-2"
+              >
+                <FilePenLine size={18} />
+                تعديل ملفي
+              </Link>
+              <Link
+                href="/courses"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-2 text-base font-semibold text-[#101828] py-2"
+              >
+                <User size={18} />
+                {user.name}
+              </Link>
+            </>
           ) : (
             <Link
               href="/login"

@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, siteSettingsTable } from "@workspace/db";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 const router: IRouter = Router();
@@ -22,14 +22,14 @@ const DEFAULT_SETTINGS = [
   { key: "stats_years", value: "2021", type: "text", label: "Year founded", group: "landing" },
   { key: "stats_medals", value: "", type: "text", label: "Verified medal count (optional)", group: "landing" },
   { key: "stats_coaches", value: "", type: "text", label: "Verified coach count (optional)", group: "landing" },
-  { key: "contact_phone", value: "", type: "text", label: "Contact Phone", group: "contact" },
-  { key: "contact_whatsapp", value: "", type: "text", label: "Contact WhatsApp", group: "contact" },
+  { key: "contact_phone", value: "01033663854", type: "text", label: "Contact Phone", group: "contact" },
+  { key: "contact_whatsapp", value: "01033663854", type: "text", label: "Contact WhatsApp", group: "contact" },
   { key: "contact_email", value: "", type: "text", label: "Contact Email", group: "contact" },
   { key: "contact_address", value: "", type: "textarea", label: "Address", group: "contact" },
-  { key: "instagram_url", value: "https://www.instagram.com/mtrs_bjj", type: "text", label: "Instagram URL", group: "social" },
+  { key: "instagram_url", value: "https://www.instagram.com/mtraacdemy/", type: "text", label: "Instagram URL", group: "social" },
   { key: "youtube_url", value: "", type: "text", label: "YouTube URL", group: "social" },
   { key: "facebook_url", value: "", type: "text", label: "Facebook URL", group: "social" },
-  { key: "tiktok_url", value: "", type: "text", label: "TikTok URL", group: "social" },
+  { key: "tiktok_url", value: "https://www.tiktok.com/@team_c.momentarek", type: "text", label: "TikTok URL", group: "social" },
   { key: "whatsapp_instance_id", value: "", type: "text", label: "WhatsApp Instance ID", group: "integrations" },
   { key: "whatsapp_token", value: "", type: "password", label: "WhatsApp API Token", group: "integrations" },
   { key: "whatsapp_provider", value: "ultramsg", type: "select", label: "WhatsApp Provider", group: "integrations" },
@@ -45,6 +45,21 @@ async function ensureDefaultSettings() {
   const toInsert = DEFAULT_SETTINGS.filter(s => !existingKeys.has(s.key));
   if (toInsert.length > 0) {
     await db.insert(siteSettingsTable).values(toInsert);
+  }
+
+  const knownLegacyValues = [
+    { key: "contact_phone", value: "01033663854", legacy: [""] },
+    { key: "contact_whatsapp", value: "01033663854", legacy: [""] },
+    { key: "instagram_url", value: "https://www.instagram.com/mtraacdemy/", legacy: ["", "https://www.instagram.com/mtrs_bjj"] },
+    { key: "tiktok_url", value: "https://www.tiktok.com/@team_c.momentarek", legacy: [""] },
+  ];
+  for (const setting of knownLegacyValues) {
+    await db.update(siteSettingsTable)
+      .set({ value: setting.value, updatedAt: new Date() })
+      .where(and(
+        eq(siteSettingsTable.key, setting.key),
+        inArray(siteSettingsTable.value, setting.legacy),
+      ));
   }
 }
 

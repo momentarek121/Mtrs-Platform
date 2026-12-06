@@ -118,7 +118,7 @@ export function CheckoutPage() {
             <ChevronLeft size={22} />
           </button>
           <div className="flex items-center gap-2">
-            <img src="https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg" alt="MTR" className="w-8 h-8 rounded-lg object-contain" />
+            <img src="/images/mtr-wolf-emblem.png" alt="MTR" width={32} height={32} className="w-8 h-8 rounded-lg object-contain" />
             <span className="text-white font-black text-lg">MTR Store</span>
           </div>
           <span className="text-gray-400 text-sm mr-2">/ إتمام الشراء</span>

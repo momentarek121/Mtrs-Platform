@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Instagram, Menu, X } from "lucide-react";
+import { Link } from "wouter";
+import { ArrowLeft, ArrowUpRight, BookOpen, Instagram, Menu, MessageCircle, PackageSearch, Phone, ShoppingBag, Users, X } from "lucide-react";
 import { useSiteSettings } from "@/lib/site-settings";
 import { useListProducts } from "@workspace/api-client-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
@@ -16,7 +17,8 @@ const copy = {
     ],
     join: "ابدأ رحلتك",
     heroEyebrow: "فريق واحد. انضباط واحد. هدف واحد.",
-    teamPhotoAlt: "فريق MTR Academy مجتمعًا داخل صالة التدريب",
+    teamPhotoAlt: "لاعبو أكاديمية MTR معًا في صالة التدريب",
+    teamPosterAlt: "بوستر أكاديمية MTR للفريق وشعار الانضباط والتقنية والمنافسة وروح الفريق",
     kicker: "MTR · أكاديمية فنون قتالية",
     headlineA: "أكثر من تدريب.",
     headlineB: "معيار للتميّز.",
@@ -26,10 +28,10 @@ const copy = {
     trust: "كل الطرق تؤدي إلى MTR",
     statOne: "2021",
     statOneText: "تأسيس الأكاديمية",
-    statTwo: "1,000+",
-    statTwoText: "لاعب تدربوا",
-    statThree: "30+",
-    statThreeText: "بطل دولي تم تطويرهم",
+    statTwo: "800+",
+    statTwoText: "لاعبًا في الأكاديمية",
+    statThree: "60+",
+    statThreeText: "بطلًا دوليًا",
     storyLabel: "عن MTR",
     storyTitle: "منذ 2021، نبني بيئة تطوير رياضي حقيقية.",
     storyBody:
@@ -38,27 +40,29 @@ const copy = {
     storyPointB: "الأساس التقني وتطوير المهارة",
     storyPointC: "الوعي التكتيكي والإعداد البدني",
     programsLabel: "البرامج",
-    programsTitle: "تدريب شامل. مسار واضح.",
-    programNames: ["البرازيلي جوجيتسو", "الفنون القتالية المختلطة", "تطوير الرياضي"],
+    programsTitle: "منظومة واحدة لتطوير كل رياضي.",
+    programsIntro: "التطوير الرياضي هو الأساس الذي يجمع بين الجوجيتسو والفنون القتالية المختلطة؛ تقييم وتأسيس وإعداد مستمر داخل مسار تدريبي واحد.",
+    programNames: ["الجوجيتسو والفنون القتالية المختلطة"],
     programTexts: [
-      "المراكز والتحكم والإنهاءات والدفاع والهروب والتفكير التكتيكي، مع تدريب Gi وNo-Gi.",
-      "الضرب والمصارعة والإسقاط والسيطرة الأرضية والانتقالات والتأهيل البدني والتجهيز للمنافسة.",
-      "التقييم والتأسيس التقني وتطوير المهارة والوعي التكتيكي والإعداد البدني والتقييم المستمر.",
+      "مسار واحد يضم الجوجيتسو بتدريب Gi وNo-Gi ومهارات الفنون القتالية المختلطة، من الضرب والمصارعة إلى الإسقاط والسيطرة الأرضية والإعداد للمنافسة.",
     ],
+    developmentLabel: "رحلة التطوير الرياضي",
+    developmentSteps: ["تقييم شامل", "تأسيس تقني", "إعداد بدني وتكتيكي", "تطوير وتقييم مستمر"],
     programAction: "اعرف التفاصيل",
     coachLabel: "المدرب المؤسس",
     coachName: "مؤمن طارق",
-    coachRole: "حزام أسود BJJ · رياضي MMA · بطل AJP وADCC",
+    coachRole: "حزام أسود في الجوجيتسو البرازيلية · لاعب MMA · بطل AJP وADCC",
     coachBody:
-      "مؤسس MTR ومدربها الرئيسي منذ 2019، ومدرب منتخب مصر للجرافلينج. تجمع خبرته بين المنافسة والتدريب وتطوير الرياضيين وفهم فنون القتال.",
+      "مؤسس أكاديمية MTR ومدربها الرئيسي منذ تأسيسها عام 2021، ومدرب منتخب مصر للجرافلينج. تجمع خبرته بين المنافسة والتدريب وتطوير الرياضيين وفهم فنون القتال.",
     coachQuote: "فكّر قبل أن تتحرك.",
     resultsLabel: "إنجازات MTR",
     resultsTitle: "مسيرة حقيقية.",
     results: [
       ["2021", "تأسيس أكاديمية MTR"],
-      ["30+", "بطل دولي تم تطويرهم"],
-      ["1,000+", "لاعب تدربوا خلال الرحلة"],
-      ["Africa #1", "إنجاز 2023"],
+      ["800+", "أكثر من 800 لاعب في الأكاديمية"],
+      ["60+", "أكثر من 60 بطلًا دوليًا"],
+      ["#1", "المركز الأول في مصر وأفريقيا · 2023"],
+      ["TOP 5", "ضمن أفضل 5 في مصر · 2023، 2024، 2025"],
     ],
     ctaTitle: "هل أنت مستعد؟",
     ctaBody: "بورت سعيد، مصر. ابدأ أول خطوة وتواصل معنا لمعرفة البرنامج المناسب وطلب جلسة تجربة.",
@@ -74,6 +78,7 @@ const copy = {
     join: "JOIN MTR",
     heroEyebrow: "ONE TEAM. ONE STANDARD. ONE PURPOSE.",
     teamPhotoAlt: "MTR Academy athletes standing together in their training gym",
+    teamPosterAlt: "MTR Academy team poster celebrating discipline, technique, competition, and brotherhood",
     kicker: "MTR · Martial Arts Academy",
     headlineA: "MORE THAN TRAINING.",
     headlineB: "A STANDARD OF EXCELLENCE.",
@@ -83,9 +88,9 @@ const copy = {
     trust: "All roads lead to MTR",
     statOne: "2021",
     statOneText: "Academy founded",
-    statTwo: "1,000+",
+    statTwo: "800+",
     statTwoText: "Athletes trained",
-    statThree: "30+",
+    statThree: "60+",
     statThreeText: "International champions developed",
     storyLabel: "About MTR",
     storyTitle: "Since 2021, we have built a serious athlete development environment.",
@@ -95,27 +100,29 @@ const copy = {
     storyPointB: "Technical foundation and skill development",
     storyPointC: "Tactical awareness and physical preparation",
     programsLabel: "Choose your path",
-    programsTitle: "Complete training. Clear direction.",
-    programNames: ["Brazilian Jiu-Jitsu", "Mixed Martial Arts", "Athlete Development"],
+    programsTitle: "One system to develop every athlete.",
+    programsIntro: "Athlete development connects Brazilian Jiu-Jitsu and mixed martial arts through one continuous path of assessment, fundamentals, preparation, and progress.",
+    programNames: ["Jiu-Jitsu & Mixed Martial Arts"],
     programTexts: [
-      "Positioning, control, submissions, defensive skills, escapes, tactical thinking, and Gi or No-Gi training.",
-      "Striking, grappling, takedowns, ground control, range transitions, conditioning, and competition preparation.",
-      "Assessment, technical foundations, skill development, tactical awareness, physical preparation, and performance evaluation.",
+      "One development path combining Gi and No-Gi Jiu-Jitsu with MMA skills, from striking and grappling to takedowns, ground control, and competition preparation.",
     ],
+    developmentLabel: "The athlete development journey",
+    developmentSteps: ["Full assessment", "Technical foundation", "Physical and tactical preparation", "Ongoing growth and review"],
     programAction: "View details",
     coachLabel: "Founder & head coach",
     coachName: "Moamen Tarek",
-    coachRole: "BJJ Black Belt · MMA Athlete · AJP and ADCC Champion",
+    coachRole: "Brazilian Jiu-Jitsu Black Belt · MMA Athlete · AJP & ADCC Champion",
     coachBody:
-      "Founder of MTR Academy, Head Coach since 2019, and Coach of the Egypt Grappling National Team. His competitive background and coaching work shape MTR's athlete development philosophy.",
+      "Founder and Head Coach of MTR Academy since its founding in 2021, and Coach of the Egypt Grappling National Team. His competitive background and coaching work shape MTR's athlete development philosophy.",
     coachQuote: "Think before you move.",
     resultsLabel: "The MTR record",
     resultsTitle: "A record shaped by work.",
     results: [
       ["2021", "MTR Academy founded"],
-      ["30+", "International champions developed"],
-      ["1,000+", "Athletes trained throughout the journey"],
-      ["Africa #1", "Achievement in 2023"],
+      ["800+", "More than 800 athletes at the academy"],
+      ["60+", "More than 60 international champions"],
+      ["#1", "Ranked first in Egypt and Africa · 2023"],
+      ["TOP 5", "Among Egypt's top five · 2023, 2024, 2025"],
     ],
     ctaTitle: "Are you ready?",
     ctaBody: "Port Said, Egypt. Take your first step and ask about the right program or a trial session.",
@@ -128,6 +135,7 @@ export function LandingPage() {
   const [cmsHome, setCmsHome] = useState<CmsPageContent | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("story");
+  const mobileMenuRef = useRef<HTMLDialogElement | null>(null);
   const [leadName, setLeadName] = useState("");
   const [leadPhone, setLeadPhone] = useState("");
   const [leadEmail, setLeadEmail] = useState("");
@@ -146,7 +154,26 @@ export function LandingPage() {
   const { data: storeProducts = [] } = useListProducts({ status: "active", featured: true });
   const t = copy[lang];
   const isArabic = lang === "ar";
-  const instagramUrl = settings.instagram_url || "https://www.instagram.com/mtrs_bjj";
+  const instagramUrl = settings.instagram_url || "https://www.instagram.com/mtraacdemy/";
+  const tiktokUrl = settings.tiktok_url || "https://www.tiktok.com/@team_c.momentarek";
+  const contactPhone = settings.contact_phone || "01033663854";
+  const contactWhatsApp = (settings.contact_whatsapp || contactPhone).replace(/\D/g, "");
+  const whatsappNumber = contactWhatsApp.startsWith("0") ? `2${contactWhatsApp}` : contactWhatsApp;
+  const whatsappUrl = `https://wa.me/${whatsappNumber}`;
+  const pageLinks = [
+    { href: "/courses", label: isArabic ? "الكورسات" : "Courses", icon: BookOpen },
+    { href: "/athletes", label: isArabic ? "اللاعبون" : "Athletes", icon: Users },
+    { href: "/coaches", label: isArabic ? "المدربون" : "Coaches", icon: Users },
+    { href: "/store", label: isArabic ? "المتجر" : "Store", icon: ShoppingBag },
+    { href: "/news", label: isArabic ? "الأخبار" : "News", icon: BookOpen },
+  ];
+
+  useEffect(() => {
+    const dialog = mobileMenuRef.current;
+    if (!dialog) return;
+    if (menuOpen && !dialog.open) dialog.showModal();
+    if (!menuOpen && dialog.open) dialog.close();
+  }, [menuOpen]);
 
   useEffect(() => {
     let active = true;
@@ -247,7 +274,7 @@ export function LandingPage() {
     <main className="mtr-page" dir={isArabic ? "rtl" : "ltr"}>
       <header className="mtr-header">
         <button className="mtr-brand" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="MTR home">
-          <span className="mtr-brand-mark">M</span>
+          <img className="mtr-brand-mark" src="/images/mtr-wolf-emblem.png" alt="" />
           <span className="mtr-brand-text">MTR</span>
         </button>
 
@@ -271,7 +298,7 @@ export function LandingPage() {
           >
             {isArabic ? "EN" : "ع"}
           </button>
-          <a className="mtr-header-cta" href={instagramUrl} target="_blank" rel="noreferrer">
+          <a className="mtr-header-cta" href={whatsappUrl} target="_blank" rel="noreferrer">
             {t.join}
             <ArrowUpRight size={17} strokeWidth={2} />
           </a>
@@ -279,20 +306,80 @@ export function LandingPage() {
             className="mtr-menu-button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
+            aria-controls="mtr-mobile-menu"
             aria-label="Toggle navigation"
           >
             {menuOpen ? <X /> : <Menu />}
           </button>
         </div>
 
-        {menuOpen && (
-          <nav className="mtr-mobile-menu" aria-label="Mobile navigation">
-            {t.nav.map(([id, label]) => (
-              <button key={id} onClick={() => scrollTo(id)}>{label}</button>
-            ))}
-            <a href={instagramUrl} target="_blank" rel="noreferrer">{t.join}</a>
-          </nav>
-        )}
+        <nav className="mtr-mobile-top-nav" aria-label={isArabic ? "روابط الموقع" : "Site links"}>
+          {[
+            ...pageLinks.filter(({ href }) => href === "/athletes" || href === "/coaches" || href === "/news"),
+            ...pageLinks.filter(({ href }) => href === "/courses" || href === "/store"),
+          ].map(({ href, label }) => (
+            <Link key={href} href={href}>{label}</Link>
+          ))}
+        </nav>
+
+        <dialog
+          ref={mobileMenuRef}
+          id="mtr-mobile-menu"
+          className="mtr-mobile-menu"
+          aria-label={isArabic ? "قائمة التنقل" : "Main menu"}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setMenuOpen(false);
+          }}
+          onCancel={() => setMenuOpen(false)}
+        >
+          <div className="mtr-mobile-menu-content">
+            <div className="mtr-mobile-menu-heading">
+              <div>
+                <p>{isArabic ? "أكاديمية MTR" : "MTR ACADEMY"}</p>
+                <span>{isArabic ? "كل الطرق تؤدي إلى MTR" : "ALL ROADS LEAD TO MTR"}</span>
+              </div>
+              <button
+                type="button"
+                className="mtr-mobile-menu-close"
+                onClick={() => setMenuOpen(false)}
+                aria-label={isArabic ? "إغلاق القائمة" : "Close menu"}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <p className="mtr-mobile-menu-label">{isArabic ? "اكتشف MTR" : "EXPLORE MTR"}</p>
+            <div className="mtr-mobile-page-links">
+              {pageLinks.map(({ href, label, icon: Icon }) => (
+                <Link key={href} href={href} onClick={() => setMenuOpen(false)}>
+                  <Icon size={19} aria-hidden="true" />
+                  <span>{label}</span>
+                  {isArabic ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowUpRight size={16} aria-hidden="true" />}
+                </Link>
+              ))}
+            </div>
+
+            <p className="mtr-mobile-menu-label">{isArabic ? "عن الأكاديمية" : "THE ACADEMY"}</p>
+            <nav className="mtr-mobile-section-links" aria-label={isArabic ? "أقسام الأكاديمية" : "Academy sections"}>
+              {t.nav.map(([id, label]) => (
+                <button key={id} onClick={() => scrollTo(id)}>{label}</button>
+              ))}
+            </nav>
+
+            <div className="mtr-mobile-contact-links">
+              <a href={whatsappUrl} target="_blank" rel="noreferrer" className="mtr-mobile-whatsapp">
+                <Phone size={17} aria-hidden="true" />
+                <span>{isArabic ? "تواصل معنا على واتساب" : "Chat with MTR on WhatsApp"}</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+              <div>
+                <a href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={16} aria-hidden="true" /> Instagram</a>
+                <a href={tiktokUrl} target="_blank" rel="noreferrer">TikTok</a>
+                <a href={`tel:${contactPhone.replace(/[^\d+]/g, "")}`}>{contactPhone}</a>
+              </div>
+            </div>
+          </div>
+        </dialog>
       </header>
 
       <motion.section
@@ -307,16 +394,25 @@ export function LandingPage() {
           className="mtr-team-visual"
           style={{ y: !isMobile && !reducedMotion ? heroParallaxY : 0 }}
         >
-          <motion.img
-            src="/images/mtr-team-hero.png"
-            alt={t.teamPhotoAlt}
-            fetchPriority="high"
-            initial={reducedMotion ? false : { opacity: 0.6, scale: 1.04 }}
-            animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: [1.04, 1.09] }}
-            transition={reducedMotion
-              ? { duration: 0 }
-              : { opacity: { duration: 1.1 }, scale: { duration: 24, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" } }}
-          />
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={isArabic ? "ابدأ رحلتك مع MTR عبر واتساب" : "Start your MTR journey on WhatsApp"}
+          >
+            <motion.img
+              src="/images/mtr-team-hero.png"
+              alt={t.teamPosterAlt}
+              width={1365}
+              height={768}
+              fetchPriority="high"
+              initial={reducedMotion ? false : { opacity: 0.6, scale: 1.005 }}
+              animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: [1.005, 1.015] }}
+              transition={reducedMotion
+                ? { duration: 0 }
+                : { opacity: { duration: 1.1 }, scale: { duration: 24, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" } }}
+            />
+          </a>
         </motion.div>
 
         <motion.div
@@ -334,19 +430,19 @@ export function LandingPage() {
             </h1>
             <p className="mtr-intro">{t.intro}</p>
             <div className="mtr-hero-actions">
-              <button className="mtr-button mtr-button-primary" onClick={() => scrollTo("join")}>
+              <a className="mtr-button mtr-button-primary" href={whatsappUrl} target="_blank" rel="noreferrer">
                 {t.ctaAction}
                 <ArrowUpRight size={18} />
-              </button>
+              </a>
               <button className="mtr-button mtr-button-secondary" onClick={() => scrollTo("programs")}>
                 {t.explore}
                 <ArrowLeft size={18} />
               </button>
             </div>
             <div className="mtr-hero-stats" aria-label={isArabic ? "إحصائيات الأكاديمية" : "Academy statistics"}>
-              <div><strong>{t.statOne}</strong><span>{t.statOneText}</span></div>
-              <div><strong>{t.statTwo}</strong><span>{t.statTwoText}</span></div>
-              <div><strong>{t.statThree}</strong><span>{t.statThreeText}</span></div>
+              <div><strong dir="ltr">{t.statOne}</strong><span>{t.statOneText}</span></div>
+              <div><strong dir="ltr">{t.statTwo}</strong><span>{t.statTwoText}</span></div>
+              <div><strong dir="ltr">{t.statThree}</strong><span>{t.statThreeText}</span></div>
             </div>
           </div>
         </motion.div>
@@ -376,11 +472,10 @@ export function LandingPage() {
           <span>02</span>
         </div>
         <h2>{t.programsTitle}</h2>
+        <p className="mtr-program-intro">{t.programsIntro}</p>
         <div className="mtr-program-grid">
           {[
-            { name: t.programNames[0], text: t.programTexts[0], image: "/course-agility.png", number: "01" },
-            { name: t.programNames[1], text: t.programTexts[1], image: "/course-strength.png", number: "02" },
-            { name: t.programNames[2], text: t.programTexts[2], image: "/hero-bg.png", number: "03" },
+            { name: t.programNames[0], text: t.programTexts[0], image: "/images/mtr-academy-team.jpg", number: "01" },
           ].map((program) => (
             <article className="mtr-program-card" key={program.number}>
               <img src={program.image} alt="" loading="lazy" />
@@ -397,20 +492,39 @@ export function LandingPage() {
             </article>
           ))}
         </div>
+        <div className="mtr-development-path">
+          <p>{t.developmentLabel}</p>
+          <ol>
+            {t.developmentSteps.map((step, index) => (
+              <li key={step}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <b>{step}</b>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       <section className="mtr-coach" id="coach">
         <div className="mtr-coach-photo">
-          <img src="/team.png" alt={t.coachName} loading="lazy" />
-          <div className="mtr-coach-caption">
-            <span>{t.coachLabel}</span>
-            <b>{t.coachName}</b>
-          </div>
+          <figure className="mtr-coach-portrait">
+            <img
+              src="/images/moamen-tarek.png"
+              alt={t.coachName}
+              width={755}
+              height={1112}
+              loading="lazy"
+            />
+            <figcaption className="mtr-coach-caption">
+              <span>{t.coachLabel}</span>
+              <b>{t.coachName}</b>
+            </figcaption>
+          </figure>
         </div>
         <div className="mtr-coach-copy">
           <p className="mtr-coach-label">{t.coachLabel}</p>
           <h2>{t.coachName}</h2>
-          <p className="mtr-coach-role">{t.coachRole}</p>
+          <p className="mtr-coach-role" dir="auto">{t.coachRole}</p>
           <p className="mtr-coach-body">{t.coachBody}</p>
           <blockquote>“{t.coachQuote}”</blockquote>
         </div>
@@ -425,25 +539,25 @@ export function LandingPage() {
         <div className="mtr-results-grid">
           {t.results.map(([value, label]) => (
             <div key={label}>
-              <strong>{value}</strong>
+              <strong dir="ltr">{value}</strong>
               <span>{label}</span>
             </div>
           ))}
         </div>
       </section>
 
-      {storeProducts.length > 0 && (
-        <section className="mtr-store-preview" id="store">
-          <div className="mtr-store-heading">
-            <div>
-              <p>{isArabic ? "MTR OFFICIAL STORE" : "MTR OFFICIAL STORE"}</p>
-              <h2>{isArabic ? "ارتدِ المعيار." : "WEAR THE STANDARD."}</h2>
-            </div>
-            <a href="/store">
-              {isArabic ? "عرض المتجر" : "VISIT STORE"}
-              {isArabic ? <ArrowLeft size={16} /> : <ArrowUpRight size={16} />}
-            </a>
+      <section className="mtr-store-preview" id="store">
+        <div className="mtr-store-heading">
+          <div>
+            <p>MTR OFFICIAL STORE</p>
+            <h2>{isArabic ? "ارتدِ المعيار." : "WEAR THE STANDARD."}</h2>
           </div>
+          <a href="/store">
+            {isArabic ? "عرض المتجر" : "VISIT STORE"}
+            {isArabic ? <ArrowLeft size={16} /> : <ArrowUpRight size={16} />}
+          </a>
+        </div>
+        {storeProducts.length > 0 ? (
           <div className="mtr-store-grid">
             {storeProducts.slice(0, 4).map((product) => (
               <a key={product.id} href={`/store/${product.id}`} className="mtr-store-card">
@@ -460,14 +574,20 @@ export function LandingPage() {
               </a>
             ))}
           </div>
-        </section>
-      )}
+        ) : (
+          <div className="mtr-store-empty">
+            <PackageSearch size={30} aria-hidden="true" />
+            <p>{isArabic ? "ستظهر منتجات MTR الرسمية هنا بعد اعتمادها." : "Official MTR products will appear here once approved."}</p>
+            <a href="/store">{isArabic ? "استكشف المتجر" : "Explore the store"}</a>
+          </div>
+        )}
+      </section>
 
       <section className="mtr-lead" id="join">
         <div className="mtr-lead-copy">
           <p>{isArabic ? "انضم إلى MTR" : "JOIN MTR"}</p>
           <h2>{isArabic ? "ابدأ رحلتك الآن." : "START YOUR JOURNEY."}</h2>
-          <span>{isArabic ? "سيصل تسجيل اهتمامك إلى فريق الأكاديمية وCRM مباشرة." : "Your interest goes directly to the MTR team and CRM."}</span>
+          <span>{isArabic ? "سيتواصل معك فريق الأكاديمية لمساعدتك في اختيار البرنامج المناسب." : "The MTR Academy team will help you choose the right program."}</span>
         </div>
         {leadSent ? (
           <div className="mtr-lead-success" role="status">
@@ -515,10 +635,10 @@ export function LandingPage() {
       </section>
 
       <section className="mtr-final">
-        <Instagram size={28} />
+        <MessageCircle size={28} />
         <h2>{t.ctaTitle}</h2>
         <p>{t.ctaBody}</p>
-        <a href={instagramUrl} target="_blank" rel="noreferrer">
+        <a href={whatsappUrl} target="_blank" rel="noreferrer">
           {t.ctaAction}
           <ArrowUpRight size={18} />
         </a>
@@ -526,15 +646,20 @@ export function LandingPage() {
 
       <footer className="mtr-footer">
         <button className="mtr-footer-brand" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-          MTR
+          <img className="mtr-footer-wolf" src="/images/mtr-wolf-emblem.png" alt="" />
+          <span>MTR</span>
         </button>
         <nav className="mtr-footer-nav" aria-label={isArabic ? "صفحات الأكاديمية" : "Academy pages"}>
           <a href="/athletes">{isArabic ? "اللاعبون" : "Athletes"}</a>
           <a href="/coaches">{isArabic ? "المدربون" : "Coaches"}</a>
           <a href="/news">{isArabic ? "الأخبار" : "News"}</a>
+          <a href="/courses">{isArabic ? "الكورسات" : "Courses"}</a>
+          <a href="/store">{isArabic ? "المتجر" : "Store"}</a>
         </nav>
         <p>© 2026 MTR Academy</p>
         <a href={instagramUrl} target="_blank" rel="noreferrer">Instagram</a>
+        <a href={tiktokUrl} target="_blank" rel="noreferrer">TikTok</a>
+        <a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp · {contactPhone}</a>
       </footer>
     </main>
   );

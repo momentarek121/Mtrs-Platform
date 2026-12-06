@@ -12,7 +12,7 @@ import { CourseChat } from "@/components/CourseChat";
 
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") || "";
 
-const TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
+const TEAM_LOGO = "/images/mtr-wolf-emblem.png";
 
 const LEVEL_MAP: Record<string, { label: string; color: string; bg: string }> = {
   beginner:     { label: "Beginner",     color: "text-green-400",  bg: "bg-green-500/20 border-green-500/40" },
@@ -91,7 +91,7 @@ export function CourseDetailPage() {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center">
         <MTRSNavbar />
-        <div className="text-center mt-20">
+        <div className="text-center mt-28 md:mt-20">
           <div className="text-6xl font-black text-red-600 mb-4">404</div>
           <h1 className="text-2xl font-bold mb-4">Course Not Found</h1>
           <Link href="/courses" className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition-colors inline-block">
@@ -110,12 +110,16 @@ export function CourseDetailPage() {
       <MTRSNavbar />
 
       {/* ─── HERO ─── */}
-      <div className="relative pt-20 pb-0 overflow-hidden">
+      <div className="relative pt-28 md:pt-20 pb-0 overflow-hidden">
         {/* BG blur */}
         <div className="absolute inset-0">
           <img
-            src={course.thumbnailUrl || "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=1200&q=80"}
+            src={course.thumbnailUrl || "/images/mtr-academy-team.jpg"}
             alt=""
+            width={1084}
+            height={768}
+            loading="lazy"
+            fetchPriority="low"
             className="w-full h-full object-cover opacity-10 blur-md scale-110"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black via-black/90 to-black" />
@@ -195,8 +199,11 @@ export function CourseDetailPage() {
             {/* Thumbnail */}
             <div className="relative aspect-video rounded-2xl overflow-hidden border border-white/15 shadow-2xl group cursor-pointer" onClick={() => {}}>
               <img
-                src={course.thumbnailUrl || "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&q=80"}
-                alt={course.title}
+                src={course.thumbnailUrl || "/images/mtr-academy-team.jpg"}
+                alt={course.thumbnailUrl ? course.title : "فريق MTR أثناء التدريب على رياضات القتال"}
+                width={1084}
+                height={768}
+                fetchPriority="high"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/20 transition-colors">

@@ -5,8 +5,8 @@ import { useUserAuth } from "@/lib/user-auth";
 import { Eye, EyeOff, Loader2, LogOut, LogIn, UserPlus, Bell, CheckCircle2, Sword, Shield, Trophy, Flame, BookOpen, Star } from "lucide-react";
 import { toast } from "sonner";
 
-const TEAM_BG   = "https://i.postimg.cc/CKzXPXd9/2.jpg";
-const TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
+const TEAM_BG   = "/images/mtr-academy-team.jpg";
+const TEAM_LOGO = "/images/mtr-wolf-emblem.png";
 
 /* ─── Login / Register panel ─── */
 function LoginPanel() {
@@ -193,7 +193,7 @@ export function CoursesPage() {
     <div className="min-h-screen bg-black text-white">
       <MTRSNavbar />
 
-      <div className="pt-16 md:pt-20">
+      <div className="pt-28 md:pt-20">
         <LoginPanel />
       </div>
 
@@ -201,8 +201,8 @@ export function CoursesPage() {
       <section className="relative min-h-[680px] flex items-center justify-center overflow-hidden">
         {/* BG */}
         <div className="absolute inset-0">
-          <img src={TEAM_BG} alt="" className="w-full h-full object-cover opacity-20" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/80 to-black" />
+          <img src={TEAM_BG} alt="" width={1084} height={768} fetchPriority="high" className="w-full h-full object-cover object-[center_35%] opacity-40" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/65 to-black/90" />
           {/* Grid lines */}
           <div className="absolute inset-0 opacity-[0.04]" style={{
             backgroundImage: "linear-gradient(#E7000B 1px, transparent 1px), linear-gradient(90deg, #E7000B 1px, transparent 1px)",
@@ -234,10 +234,10 @@ export function CoursesPage() {
           </h1>
 
           <p className="text-gray-300 text-lg md:text-2xl max-w-2xl mx-auto leading-relaxed mb-4 font-medium">
-            منصة تدريب BJJ الأولى في مصر
+            مسارات تعليمية في الجوجيتسو قيد الإعداد
           </p>
           <p className="text-gray-500 text-sm md:text-base max-w-xl mx-auto mb-10">
-            نحن نحضّر لك كورسات احترافية مع أبطال فريق MTR. سجّل بريدك الآن وكن أول من يعرف عند الإطلاق.
+            يجري إعداد محتوى تعليمي في أساسيات الجوجيتسو وتقنياتها وتفكيرها التكتيكي. سجّل بريدك لتصلك تحديثات الإطلاق.
           </p>
 
           {/* Notify form */}
@@ -245,18 +245,6 @@ export function CoursesPage() {
             <NotifyForm />
           </div>
 
-          {/* Stats */}
-          <div className="flex flex-wrap justify-center gap-6 md:gap-10">
-            {[
-              { value: "200+", label: "ميدالية بطولات" },
-              { value: "500+", label: "متدرب مسجل" },
-            ].map(({ value, label }) => (
-              <div key={label} className="text-center">
-                <div className="text-3xl font-black text-[#E7000B]">{value}</div>
-                <div className="text-gray-500 text-xs font-medium mt-0.5">{label}</div>
-              </div>
-            ))}
-          </div>
         </div>
 
         {/* Scroll indicator */}
@@ -276,7 +264,7 @@ export function CoursesPage() {
             ماذا ستجد في <span className="text-[#E7000B]">MTR Courses</span>
           </h2>
           <p className="text-gray-500 text-sm md:text-base max-w-lg mx-auto">
-            6 كورسات متكاملة تغطي كل مستويات الجوجيتسو — من المبتدئين إلى المحترفين
+            مسارات تعليمية قيد الإعداد — من الأساسيات إلى التدريب التكتيكي
           </p>
         </div>
 
@@ -323,10 +311,10 @@ export function CoursesPage() {
           </div>
           <div className="relative">
             <h2 className="text-2xl md:text-4xl font-black text-white mb-3">
-              مستعد تبقى <span className="text-[#E7000B]">بطل؟</span>
+              <span className="text-[#E7000B]">جاهز تبدأ؟</span>
             </h2>
             <p className="text-gray-400 text-sm md:text-base mb-8 max-w-lg mx-auto">
-              سجّل بريدك دلوقتي وكن من أول 100 شخص يحصلوا على خصم 20% عند إطلاق الكورسات.
+              سجّل بريدك ليصلك تحديث عند إطلاق المحتوى التعليمي.
             </p>
             <div className="flex justify-center">
               <NotifyForm />

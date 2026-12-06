@@ -3,10 +3,10 @@ import { Link, useLocation } from "wouter";
 import { useUserAuth } from "@/lib/user-auth";
 import { useAdminAuth } from "@/lib/admin-auth";
 import { useSiteSettings } from "@/lib/site-settings";
-import { Loader2, Eye, EyeOff, LogIn, UserPlus, ArrowLeft, LayoutDashboard } from "lucide-react";
+import { Loader2, Eye, EyeOff, LogIn, UserPlus, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 
-const DEFAULT_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
+const DEFAULT_LOGO = "/images/mtr-wolf-emblem.png";
 
 export function LoginPage() {
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -238,16 +238,6 @@ export function LoginPage() {
           </form>
         </div>
 
-        {/* Admin access */}
-        <div className="mt-5 text-center">
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-300 text-xs transition-colors border border-white/10 hover:border-white/20 rounded-full px-4 py-2"
-          >
-            <LayoutDashboard size={13} />
-            لوحة التحكم — للمشرفين فقط
-          </Link>
-        </div>
       </div>
     </div>
   );

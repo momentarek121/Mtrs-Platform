@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
-import { Instagram, BookOpen, ShoppingBag, LogIn, LogOut, ChevronDown } from "lucide-react";
+import { Instagram, BookOpen, ShoppingBag, LogIn, LogOut, ChevronDown, Users, FilePenLine } from "lucide-react";
 import { useSiteSettings } from "@/lib/site-settings";
 import { useUserAuth } from "@/lib/user-auth";
 
-const TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
+const TEAM_LOGO = "/images/mtr-wolf-emblem.png";
 
 export function MTRSNavbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -29,13 +29,19 @@ export function MTRSNavbar() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const inCourses = location.startsWith("/courses");
-  const inStore = location.startsWith("/store");
+  const instagramUrl = settings.instagram_url || "https://www.instagram.com/mtraacdemy/";
+  const tiktokUrl = settings.tiktok_url || "https://www.tiktok.com/@team_c.momentarek";
+  const contactPhone = settings.contact_phone || "01033663854";
+  const whatsappDigits = (settings.contact_whatsapp || contactPhone).replace(/\D/g, "");
+  const whatsappNumber = whatsappDigits.startsWith("0") ? `2${whatsappDigits}` : whatsappDigits;
 
   const navLinks = [
     { href: "/", label: "الرئيسية" },
-    ...(!inStore ? [{ href: "/courses", label: "الكورسات", icon: BookOpen }] : []),
-    ...(!inCourses ? [{ href: "/store", label: "المتجر", icon: ShoppingBag }] : []),
+    { href: "/courses", label: "الكورسات", icon: BookOpen },
+    { href: "/store", label: "المتجر", icon: ShoppingBag },
+    { href: "/athletes", label: "اللاعبون", icon: Users },
+    { href: "/coaches", label: "المدربون", icon: Users },
+    { href: "/news", label: "الأخبار", icon: BookOpen },
   ];
 
   return (
@@ -45,7 +51,7 @@ export function MTRSNavbar() {
           <img
             src={settings.site_logo_url || TEAM_LOGO}
             alt={settings.site_name || "MTRS"}
-            className="w-10 h-10 rounded-xl object-contain group-hover:scale-105 transition-transform"
+            className="w-10 h-10 rounded-xl object-contain mix-blend-screen group-hover:scale-105 transition-transform"
           />
           <span className="text-white font-black text-lg tracking-tight hidden sm:block">
             MTR
@@ -64,7 +70,7 @@ export function MTRSNavbar() {
             </Link>
           ))}
           <a
-            href={settings.instagram_url || "https://www.instagram.com/mtrs_bjj"}
+            href={instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full text-sm font-bold transition-all transform hover:scale-105"
@@ -93,6 +99,10 @@ export function MTRSNavbar() {
                     className="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
                     <BookOpen size={15} /> كورساتي
                   </Link>
+                  <Link href="/profile/edit" onClick={() => setUserMenu(false)}
+                    className="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+                    <FilePenLine size={15} /> تعديل ملفي
+                  </Link>
                   <button onClick={() => { logout(); setUserMenu(false); }}
                     className="flex items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 w-full transition-colors">
                     <LogOut size={15} /> تسجيل الخروج
@@ -117,6 +127,21 @@ export function MTRSNavbar() {
         </button>
       </div>
 
+      <nav dir="rtl" className="md:hidden flex items-center gap-5 overflow-x-auto border-t border-white/10 px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="روابط الموقع">
+        {[
+          ...navLinks.filter(({ href }) => href === "/athletes" || href === "/coaches" || href === "/news"),
+          ...navLinks.filter(({ href }) => href === "/courses" || href === "/store"),
+        ].map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            className={`shrink-0 text-xs font-bold transition-colors ${location === href ? "text-red-500" : "text-gray-300 hover:text-white"}`}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+
       {/* Mobile Menu */}
       {menuOpen && (
         <div className="md:hidden bg-black/98 backdrop-blur-md px-4 pb-6 space-y-2 border-t border-white/10">
@@ -137,6 +162,10 @@ export function MTRSNavbar() {
                   <div className="text-gray-400 text-xs">{user.email}</div>
                 </div>
               </div>
+              <Link href="/profile/edit" onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2 text-white text-sm py-2 w-full">
+                <FilePenLine size={15} /> تعديل ملفي
+              </Link>
               <button onClick={() => { logout(); setMenuOpen(false); }}
                 className="flex items-center gap-2 text-red-400 text-sm py-2 w-full">
                 <LogOut size={15} /> تسجيل الخروج
@@ -148,10 +177,16 @@ export function MTRSNavbar() {
               <LogIn size={16} /> تسجيل الدخول / إنشاء حساب
             </Link>
           )}
-          <a href={settings.instagram_url || "https://www.instagram.com/mtrs_bjj"}
+          <a href={instagramUrl}
             target="_blank" rel="noopener noreferrer"
             className="flex items-center gap-2 bg-white/10 text-white px-4 py-3 rounded-xl text-sm font-bold w-full justify-center">
             <Instagram size={15} /> تابعنا على انستجرام
+          </a>
+          <a href={tiktokUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center bg-white/10 text-white px-4 py-3 rounded-xl text-sm font-bold w-full">
+            TikTok
+          </a>
+          <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center bg-green-700 text-white px-4 py-3 rounded-xl text-sm font-bold w-full">
+            واتساب · {contactPhone}
           </a>
         </div>
       )}

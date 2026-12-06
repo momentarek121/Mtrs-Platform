@@ -7,7 +7,7 @@ import { CustomCursor } from "@/components/ui/CustomCursor";
 import { CartProvider } from "@/lib/cart";
 import { AdminAuthProvider, useAdminAuth } from "@/lib/admin-auth";
 import { SiteSettingsProvider } from "@/lib/site-settings";
-import { UserAuthProvider } from "@/lib/user-auth";
+import { UserAuthProvider, useUserAuth } from "@/lib/user-auth";
 import { CartDrawer } from "@/components/CartDrawer";
 
 import { LandingPage } from "@/pages/LandingPage";
@@ -43,7 +43,7 @@ import { WebsiteEditorPage } from "@/pages/admin/WebsiteEditorPage";
 import { MediaLibraryPage } from "@/pages/admin/MediaLibraryPage";
 import { CmsPageRenderer } from "@/components/cms/CmsPageRenderer";
 import type { CmsPageContent } from "@/lib/admin-api";
-import { AthletesPage, NewsArticlePage, NewsroomPage, PublicCoachesPage } from "@/pages/PublicContentPages";
+import { AthleteProfileEditor, AthleteProfilePage, AthletesPage, NewsArticlePage, NewsroomPage, PublicCoachesPage } from "@/pages/PublicContentPages";
 import { NewsManagementPage, ProfileManagementPage } from "@/pages/admin/ContentManagementPages";
 
 const queryClient = new QueryClient();
@@ -79,6 +79,23 @@ function AdminPermissionGuard({ permission, children }: { permission: string; ch
     );
   }
   return <>{children}</>;
+}
+
+function UserGuard({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useUserAuth();
+  if (loading) {
+    return <main className="grid min-h-screen place-items-center bg-[#0b0d10] text-white">Loading…</main>;
+  }
+  if (!user) {
+    return <LoginRedirect />;
+  }
+  return <>{children}</>;
+}
+
+function LoginRedirect() {
+  const [, navigate] = useLocation();
+  React.useEffect(() => { navigate("/login"); }, [navigate]);
+  return <main className="grid min-h-screen place-items-center bg-[#0b0d10] text-white">Redirecting…</main>;
 }
 
 function PrivacyPage() {
@@ -168,6 +185,8 @@ function Router() {
       <Route path="/terms" component={TermsPage} />
       <Route path="/pages/:slug" component={PublicPageRoute} />
       <Route path="/athletes" component={AthletesPage} />
+      <Route path="/athletes/:slug" component={AthleteProfilePage} />
+      <Route path="/profile/edit">{() => <UserGuard><AthleteProfileEditor /></UserGuard>}</Route>
       <Route path="/coaches" component={PublicCoachesPage} />
       <Route path="/news/:slug" component={NewsArticlePage} />
       <Route path="/news" component={NewsroomPage} />

@@ -12,6 +12,7 @@ const publicPaths = new Set([
   "/user/login",
   "/user/me",
   "/user/logout",
+  "/user/athlete-profile",
   "/store/checkout/quote",
   "/store/orders",
   "/store/coupons/validate",

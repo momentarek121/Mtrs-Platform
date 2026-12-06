@@ -29,6 +29,18 @@ type ProfileForm = {
   publicConsent: boolean;
   guardianConsent: boolean;
   displayOrder: string;
+  instagram: string;
+  facebook: string;
+  tiktok: string;
+  youtube: string;
+  technical: string;
+  competition: string;
+  discipline: string;
+  attendance: string;
+  wins: string;
+  losses: string;
+  draws: string;
+  medals: string;
 };
 
 function emptyProfileForm(kind: ProfileKind): ProfileForm {
@@ -38,6 +50,9 @@ function emptyProfileForm(kind: ProfileKind): ProfileForm {
     biographyAr: "", biographyEn: "", imageUrl: "", achievementsAr: "", achievementsEn: "",
     specialtiesAr: "", specialtiesEn: "", customerId: "", publicConsent: false,
     guardianConsent: false, displayOrder: "0",
+    instagram: "", facebook: "", tiktok: "", youtube: "",
+    technical: "50", competition: "50", discipline: "50", attendance: "50",
+    wins: "0", losses: "0", draws: "0", medals: "0",
   };
 }
 
@@ -75,6 +90,18 @@ function profileFromRecord(kind: ProfileKind, record: AdminContentRecord<Athlete
       publicConsent: record.publicConsent ?? false,
       guardianConsent: record.guardianConsent ?? false,
       displayOrder: String(record.displayOrder ?? 0),
+      instagram: content.socialLinks?.instagram ?? "",
+      facebook: content.socialLinks?.facebook ?? "",
+      tiktok: content.socialLinks?.tiktok ?? "",
+      youtube: content.socialLinks?.youtube ?? "",
+      technical: String(content.development?.technical ?? 50),
+      competition: String(content.development?.competition ?? 50),
+      discipline: String(content.development?.discipline ?? 50),
+      attendance: String(content.development?.attendance ?? 50),
+      wins: String(content.stats?.wins ?? 0),
+      losses: String(content.stats?.losses ?? 0),
+      draws: String(content.stats?.draws ?? 0),
+      medals: String(content.stats?.medals ?? 0),
     };
   }
   const content = record.draftContent as CoachProfileContent;
@@ -105,6 +132,24 @@ function profileContent(kind: ProfileKind, form: ProfileForm): AthleteProfileCon
       biography: { ar: form.biographyAr.trim(), en: form.biographyEn.trim() },
       imageUrl: form.imageUrl.trim(),
       achievements: localizedLines(form.achievementsAr, form.achievementsEn),
+      socialLinks: {
+        instagram: form.instagram.trim(),
+        facebook: form.facebook.trim(),
+        tiktok: form.tiktok.trim(),
+        youtube: form.youtube.trim(),
+      },
+      development: {
+        technical: Number(form.technical) || 0,
+        competition: Number(form.competition) || 0,
+        discipline: Number(form.discipline) || 0,
+        attendance: Number(form.attendance) || 0,
+      },
+      stats: {
+        wins: Number(form.wins) || 0,
+        losses: Number(form.losses) || 0,
+        draws: Number(form.draws) || 0,
+        medals: Number(form.medals) || 0,
+      },
     };
   }
   return {
@@ -280,6 +325,22 @@ export function ProfileManagementPage({ kind }: { kind: ProfileKind }) {
               <TextAreaField label="Biography (Arabic)" value={form.biographyAr} onChange={(value) => updateForm("biographyAr", value)} rows={4} dir="rtl" />
               <TextAreaField label="Biography (English)" value={form.biographyEn} onChange={(value) => updateForm("biographyEn", value)} rows={4} dir="ltr" />
               <Field label="Approved image URL" value={form.imageUrl} onChange={(value) => updateForm("imageUrl", value)} maxLength={2048} dir="ltr" hint="Use an approved MTR media URL or an HTTPS image URL." />
+              {isAthlete && (
+                <>
+                  <Field label="Instagram URL" value={form.instagram} onChange={(value) => updateForm("instagram", value)} maxLength={2048} dir="ltr" />
+                  <Field label="Facebook URL" value={form.facebook} onChange={(value) => updateForm("facebook", value)} maxLength={2048} dir="ltr" />
+                  <Field label="TikTok URL" value={form.tiktok} onChange={(value) => updateForm("tiktok", value)} maxLength={2048} dir="ltr" />
+                  <Field label="YouTube URL" value={form.youtube} onChange={(value) => updateForm("youtube", value)} maxLength={2048} dir="ltr" />
+                  <Field label="Technical level (0-100)" value={form.technical} onChange={(value) => updateForm("technical", value)} type="number" min="0" max="100" />
+                  <Field label="Competition level (0-100)" value={form.competition} onChange={(value) => updateForm("competition", value)} type="number" min="0" max="100" />
+                  <Field label="Discipline level (0-100)" value={form.discipline} onChange={(value) => updateForm("discipline", value)} type="number" min="0" max="100" />
+                  <Field label="Attendance level (0-100)" value={form.attendance} onChange={(value) => updateForm("attendance", value)} type="number" min="0" max="100" />
+                  <Field label="Wins" value={form.wins} onChange={(value) => updateForm("wins", value)} type="number" min="0" />
+                  <Field label="Losses" value={form.losses} onChange={(value) => updateForm("losses", value)} type="number" min="0" />
+                  <Field label="Draws" value={form.draws} onChange={(value) => updateForm("draws", value)} type="number" min="0" />
+                  <Field label="Medals" value={form.medals} onChange={(value) => updateForm("medals", value)} type="number" min="0" />
+                </>
+              )}
               <Field label="Display order" value={form.displayOrder} onChange={(value) => updateForm("displayOrder", value)} type="number" min="0" max="10000" />
               {isAthlete ? (
                 <>

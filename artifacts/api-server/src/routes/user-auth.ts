@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { Router, type IRouter } from "express";
 import { and, eq, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import { customersTable, db, usersTable } from "@workspace/db";
+import { athleteProfilesTable, customersTable, db, usersTable } from "@workspace/db";
 import { regenerateSession } from "../middleware/auth";
 
 const router: IRouter = Router();
@@ -170,6 +170,98 @@ router.get("/user/me", (req, res): void => {
 router.post("/user/logout", (req, res): void => {
   (req.session as any).user = null;
   res.json({ ok: true });
+});
+
+const AthleteSelfEditBody = z.object({
+  displayName: z.string().trim().min(2).max(120),
+  headlineAr: z.string().trim().max(8000).default(""),
+  headlineEn: z.string().trim().max(8000).default(""),
+  biographyAr: z.string().trim().max(8000).default(""),
+  biographyEn: z.string().trim().max(8000).default(""),
+  imageUrl: z.string().trim().max(2048).refine(
+    (value) => !value || (value.startsWith("/") && !value.startsWith("//")) || /^https:\/\//i.test(value),
+  ).default(""),
+  socialLinks: z.object({
+    instagram: z.string().trim().max(2048).default(""),
+    facebook: z.string().trim().max(2048).default(""),
+    tiktok: z.string().trim().max(2048).default(""),
+    youtube: z.string().trim().max(2048).default(""),
+  }).default({ instagram: "", facebook: "", tiktok: "", youtube: "" }),
+  development: z.object({
+    technical: z.number().int().min(0).max(100).default(0),
+    competition: z.number().int().min(0).max(100).default(0),
+    discipline: z.number().int().min(0).max(100).default(0),
+    attendance: z.number().int().min(0).max(100).default(0),
+  }).default({ technical: 0, competition: 0, discipline: 0, attendance: 0 }),
+  stats: z.object({
+    wins: z.number().int().min(0).max(10000).default(0),
+    losses: z.number().int().min(0).max(10000).default(0),
+    draws: z.number().int().min(0).max(10000).default(0),
+    medals: z.number().int().min(0).max(10000).default(0),
+  }).default({ wins: 0, losses: 0, draws: 0, medals: 0 }),
+});
+
+router.get("/user/athlete-profile", async (req, res): Promise<void> => {
+  const current = (req.session as any)?.user;
+  if (!current) {
+    res.status(401).json({ error: "Not authenticated" });
+    return;
+  }
+  const crmCustomerId = current.crmCustomerId as number | null;
+  if (!crmCustomerId) {
+    res.status(404).json({ error: "No athlete profile is linked to this account" });
+    return;
+  }
+  const [profile] = await db.select()
+    .from(athleteProfilesTable)
+    .where(eq(athleteProfilesTable.customerId, crmCustomerId))
+    .limit(1);
+  if (!profile) {
+    res.status(404).json({ error: "Athlete profile not found" });
+    return;
+  }
+  res.json({ profile });
+});
+
+router.put("/user/athlete-profile", async (req, res): Promise<void> => {
+  const current = (req.session as any)?.user;
+  if (!current) {
+    res.status(401).json({ error: "Not authenticated" });
+    return;
+  }
+  const crmCustomerId = current.crmCustomerId as number | null;
+  if (!crmCustomerId) {
+    res.status(404).json({ error: "No athlete profile is linked to this account" });
+    return;
+  }
+  const parsed = AthleteSelfEditBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid profile data", details: parsed.error.flatten() });
+    return;
+  }
+  const [profile] = await db.select()
+    .from(athleteProfilesTable)
+    .where(eq(athleteProfilesTable.customerId, crmCustomerId))
+    .limit(1);
+  if (!profile) {
+    res.status(404).json({ error: "Athlete profile not found" });
+    return;
+  }
+  const draftContent = {
+    ...profile.draftContent,
+    displayName: parsed.data.displayName,
+    headline: { ar: parsed.data.headlineAr, en: parsed.data.headlineEn },
+    biography: { ar: parsed.data.biographyAr, en: parsed.data.biographyEn },
+    imageUrl: parsed.data.imageUrl,
+    socialLinks: parsed.data.socialLinks,
+    development: parsed.data.development,
+    stats: parsed.data.stats,
+  };
+  const [updated] = await db.update(athleteProfilesTable)
+    .set({ draftContent, updatedAt: new Date() })
+    .where(eq(athleteProfilesTable.id, profile.id))
+    .returning();
+  res.json({ profile: updated });
 });
 
 router.put("/user/me", async (req, res): Promise<void> => {

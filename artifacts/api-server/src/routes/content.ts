@@ -39,6 +39,24 @@ const AthleteContentSchema = z.object({
   biography: LocalizedText,
   imageUrl: SafeImageUrl,
   achievements: z.array(LocalizedText).max(12),
+  socialLinks: z.object({
+    instagram: z.string().trim().max(2048).optional().default(""),
+    facebook: z.string().trim().max(2048).optional().default(""),
+    tiktok: z.string().trim().max(2048).optional().default(""),
+    youtube: z.string().trim().max(2048).optional().default(""),
+  }).optional(),
+  development: z.object({
+    technical: z.number().int().min(0).max(100).optional().default(0),
+    competition: z.number().int().min(0).max(100).optional().default(0),
+    discipline: z.number().int().min(0).max(100).optional().default(0),
+    attendance: z.number().int().min(0).max(100).optional().default(0),
+  }).optional(),
+  stats: z.object({
+    wins: z.number().int().min(0).max(10000).optional().default(0),
+    losses: z.number().int().min(0).max(10000).optional().default(0),
+    draws: z.number().int().min(0).max(10000).optional().default(0),
+    medals: z.number().int().min(0).max(10000).optional().default(0),
+  }).optional(),
 });
 
 const CoachContentSchema = z.object({

@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { ArrowLeft, ArrowRight, Loader2, Newspaper, Users, Trophy } from "lucide-react";
 import { adminApi, type AthleteProfileContent, type CoachProfileContent, type NewsArticleContent } from "@/lib/admin-api";
+import { useUserAuth } from "@/lib/user-auth";
 
 type Language = "ar" | "en";
 type PublicProfile<T> = { slug: string; content: T };
@@ -166,6 +167,49 @@ export function AthletesPage() {
   return <ProfileGridPage kind="athletes" />;
 }
 
+function DevelopmentRadar({ values, language }: {
+  values: NonNullable<AthleteProfileContent["development"]>;
+  language: Language;
+}) {
+  const labels = language === "ar"
+    ? ["فني", "بطولات", "انضباط", "انتظام"]
+    : ["Technical", "Competition", "Discipline", "Attendance"];
+  const points = [
+    [50, 10],
+    [90, 50],
+    [50, 90],
+    [10, 50],
+  ];
+  const polygon = points.map(([x, y], index) => {
+    const value = [values.technical, values.competition, values.discipline, values.attendance][index] / 100;
+    const cx = 50;
+    const cy = 50;
+    return `${cx + (x - cx) * value},${cy + (y - cy) * value}`;
+  }).join(" ");
+  return (
+    <section className="mtr-development-chart" aria-label={language === "ar" ? "مستوى تطور اللاعب" : "Athlete development level"}>
+      <h2>{language === "ar" ? "خريطة التطور" : "Development Map"}</h2>
+      <svg viewBox="0 0 100 100" role="img" aria-label="Development radar chart">
+        {[25, 50, 75, 100].map((size) => (
+          <rect key={size} x={50 - size / 4} y={50 - size / 4} width={size / 2} height={size / 2} transform="rotate(45 50 50)" fill="none" stroke="rgba(255,255,255,.10)" />
+        ))}
+        <polygon points={polygon} fill="rgba(225,29,46,.32)" stroke="#e11d2e" strokeWidth="1.5" />
+        {points.map(([x, y], index) => (
+          <circle key={labels[index]} cx={x} cy={y} r="1.8" fill="#fff" />
+        ))}
+      </svg>
+      <div className="mtr-development-labels">
+        {labels.map((label, index) => (
+          <span key={label}>
+            <b>{[values.technical, values.competition, values.discipline, values.attendance][index]}</b>
+            {label}
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function AthleteProfilePage() {
   const { slug = "" } = useParams<{ slug: string }>();
   const [language, setLanguage] = useState<Language>("ar");
@@ -296,6 +340,38 @@ export function AthleteProfilePage() {
                     </ul>
                   </section>
                 )}
+                {profile.content.development && (
+                  <DevelopmentRadar values={profile.content.development} language={language} />
+                )}
+                {profile.content.stats && (
+                  <section className="mtr-athlete-stats" aria-label={isArabic ? "إحصاءات اللاعب" : "Athlete statistics"}>
+                    {[
+                      [isArabic ? "انتصارات" : "Wins", profile.content.stats.wins],
+                      [isArabic ? "تعادل" : "Draws", profile.content.stats.draws],
+                      [isArabic ? "هزائم" : "Losses", profile.content.stats.losses],
+                      [isArabic ? "ميداليات" : "Medals", profile.content.stats.medals],
+                    ].map(([label, value]) => (
+                      <div key={String(label)}>
+                        <strong>{value}</strong>
+                        <span>{label}</span>
+                      </div>
+                    ))}
+                  </section>
+                )}
+                {profile.content.socialLinks && Object.values(profile.content.socialLinks).some(Boolean) && (
+                  <section className="mtr-athlete-social" aria-label={isArabic ? "حسابات اللاعب" : "Athlete social accounts"}>
+                    {[
+                      ["Instagram", profile.content.socialLinks.instagram],
+                      ["Facebook", profile.content.socialLinks.facebook],
+                      ["TikTok", profile.content.socialLinks.tiktok],
+                      ["YouTube", profile.content.socialLinks.youtube],
+                    ].filter(([, url]) => Boolean(url)).map(([label, url]) => (
+                      <a key={String(label)} href={String(url)} target="_blank" rel="noopener noreferrer">
+                        {label}
+                      </a>
+                    ))}
+                  </section>
+                )}
               </div>
             </div>
           </article>
@@ -337,6 +413,199 @@ export function AthleteProfilePage() {
               </Link>
             ) : <span />}
           </nav>
+        )}
+      </main>
+    </PublicShell>
+  );
+}
+
+export function AthleteProfileEditor() {
+  const { user, loading: authLoading } = useUserAuth();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [form, setForm] = useState({
+    displayName: "",
+    headlineAr: "",
+    headlineEn: "",
+    biographyAr: "",
+    biographyEn: "",
+    imageUrl: "",
+    instagram: "",
+    facebook: "",
+    tiktok: "",
+    youtube: "",
+    technical: 50,
+    competition: 50,
+    discipline: 50,
+    attendance: 50,
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    medals: 0,
+  });
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      setLoading(false);
+      setError("يلزم تسجيل الدخول بحساب اللاعب.");
+      return;
+    }
+    let active = true;
+    fetch("/api/user/athlete-profile", { credentials: "include" })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "تعذر تحميل ملف اللاعب");
+        return data.profile as { draftContent: AthleteProfileContent };
+      })
+      .then(({ draftContent }) => {
+        if (!active) return;
+        setForm({
+          displayName: draftContent.displayName,
+          headlineAr: draftContent.headline.ar,
+          headlineEn: draftContent.headline.en,
+          biographyAr: draftContent.biography.ar,
+          biographyEn: draftContent.biography.en,
+          imageUrl: draftContent.imageUrl,
+          instagram: draftContent.socialLinks?.instagram ?? "",
+          facebook: draftContent.socialLinks?.facebook ?? "",
+          tiktok: draftContent.socialLinks?.tiktok ?? "",
+          youtube: draftContent.socialLinks?.youtube ?? "",
+          technical: draftContent.development?.technical ?? 50,
+          competition: draftContent.development?.competition ?? 50,
+          discipline: draftContent.development?.discipline ?? 50,
+          attendance: draftContent.development?.attendance ?? 50,
+          wins: draftContent.stats?.wins ?? 0,
+          losses: draftContent.stats?.losses ?? 0,
+          draws: draftContent.stats?.draws ?? 0,
+          medals: draftContent.stats?.medals ?? 0,
+        });
+      })
+      .catch((loadError: unknown) => {
+        if (active) setError(loadError instanceof Error ? loadError.message : "تعذر تحميل ملف اللاعب");
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [authLoading, user]);
+
+  const update = (key: keyof typeof form, value: string | number) =>
+    setForm((current) => ({ ...current, [key]: value }));
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setSuccess("");
+    try {
+      const response = await fetch("/api/user/athlete-profile", {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          displayName: form.displayName,
+          headlineAr: form.headlineAr,
+          headlineEn: form.headlineEn,
+          biographyAr: form.biographyAr,
+          biographyEn: form.biographyEn,
+          imageUrl: form.imageUrl,
+          socialLinks: {
+            instagram: form.instagram,
+            facebook: form.facebook,
+            tiktok: form.tiktok,
+            youtube: form.youtube,
+          },
+          development: {
+            technical: Number(form.technical),
+            competition: Number(form.competition),
+            discipline: Number(form.discipline),
+            attendance: Number(form.attendance),
+          },
+          stats: {
+            wins: Number(form.wins),
+            losses: Number(form.losses),
+            draws: Number(form.draws),
+            medals: Number(form.medals),
+          },
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "تعذر حفظ الملف");
+      setSuccess("تم حفظ تعديلك كمسودة. النشر يحتاج اعتماد الإدارة.");
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "تعذر حفظ الملف");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <PublicShell language="ar" onToggleLanguage={() => {}}>
+      <main className="mx-auto max-w-5xl px-5 py-12">
+        <p className="text-xs font-black tracking-[0.18em] text-[#e11d2e]">MTR ATHLETE PROFILE</p>
+        <h1 id="athlete-editor-title" className="mt-3 text-4xl font-black">تعديل ملف اللاعب</h1>
+        {loading ? (
+          <div className="grid min-h-64 place-items-center"><Loader2 className="animate-spin text-[#e11d2e]" /></div>
+        ) : (
+          <form onSubmit={save} aria-labelledby="athlete-editor-title" className="mt-8 grid gap-5 rounded-3xl border border-white/10 bg-white/[0.035] p-5 md:grid-cols-2 md:p-8">
+            {error && <p role="alert" className="md:col-span-2 rounded-xl border border-red-400/30 bg-red-950/30 p-4 text-sm text-red-200">{error}</p>}
+            {success && <p role="status" className="md:col-span-2 rounded-xl border border-green-400/30 bg-green-950/30 p-4 text-sm text-green-200">{success}</p>}
+            {[
+              ["displayName", "اسم العرض", "text"],
+              ["headlineAr", "العنوان العربي", "text"],
+              ["headlineEn", "English headline", "text"],
+              ["biographyAr", "نبذة عربية", "textarea"],
+              ["biographyEn", "English biography", "textarea"],
+              ["imageUrl", "رابط الصورة المعتمدة", "text"],
+              ["instagram", "رابط Instagram", "text"],
+              ["facebook", "رابط Facebook", "text"],
+              ["tiktok", "رابط TikTok", "text"],
+              ["youtube", "رابط YouTube", "text"],
+            ].map(([key, label, type]) => (
+              <label key={key} htmlFor={`athlete-${key}`} className="grid gap-2 text-sm font-bold text-white/70">
+                {label}
+                {type === "textarea" ? (
+                  <textarea id={`athlete-${key}`} name={key} value={String(form[key as keyof typeof form])} onChange={(event) => update(key as keyof typeof form, event.target.value)} rows={5} dir={key.endsWith("En") ? "ltr" : "rtl"} className="rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none focus:border-[#e11d2e]" />
+                ) : (
+                  <input id={`athlete-${key}`} name={key} type={key === "imageUrl" || ["instagram", "facebook", "tiktok", "youtube"].includes(key) ? "text" : "text"} value={String(form[key as keyof typeof form])} onChange={(event) => update(key as keyof typeof form, event.target.value)} dir={key === "imageUrl" || ["instagram", "facebook", "tiktok", "youtube"].includes(key) ? "ltr" : key.endsWith("En") ? "ltr" : "rtl"} className="rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none focus:border-[#e11d2e]" />
+                )}
+              </label>
+            ))}
+            {form.imageUrl && (
+              <div className="md:col-span-2 flex items-center gap-4 rounded-2xl border border-white/10 bg-black/20 p-3">
+                <img src={form.imageUrl} alt="" className="h-24 w-20 rounded-xl object-cover" />
+                <button type="button" onClick={() => update("imageUrl", "")} className="min-h-11 rounded-xl border border-red-400/30 px-4 text-sm font-bold text-red-200 transition hover:bg-red-950/30">
+                  إزالة الصورة
+                </button>
+              </div>
+            )}
+            {[
+              ["technical", "المستوى الفني"],
+              ["competition", "مستوى البطولات"],
+              ["discipline", "انضباط التدريب"],
+              ["attendance", "الانتظام والحضور"],
+              ["wins", "الانتصارات"],
+              ["losses", "الهزائم"],
+              ["draws", "تعادل"],
+              ["medals", "الميداليات"],
+            ].map(([key, label]) => (
+              <label key={key} htmlFor={`athlete-${key}`} className="grid gap-2 text-sm font-bold text-white/70">
+                {label}
+                {["technical", "competition", "discipline", "attendance"].includes(key) ? (
+                  <span className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+                    <input id={`athlete-${key}`} name={key} type="range" min="0" max="100" value={Number(form[key as keyof typeof form])} onChange={(event) => update(key as keyof typeof form, Number(event.target.value))} className="min-w-0 flex-1 accent-[#e11d2e]" />
+                    <output htmlFor={`athlete-${key}`} className="min-w-8 text-center text-white">{Number(form[key as keyof typeof form])}</output>
+                  </span>
+                ) : (
+                  <input id={`athlete-${key}`} name={key} type="number" min="0" max="10000" value={Number(form[key as keyof typeof form])} onChange={(event) => update(key as keyof typeof form, Number(event.target.value))} className="rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white outline-none focus:border-[#e11d2e]" />
+                )}
+              </label>
+            ))}
+            <button type="submit" disabled={saving} className="md:col-span-2 min-h-12 rounded-xl bg-[#e11d2e] px-6 font-black text-white disabled:opacity-60">
+              {saving ? "جارٍ الحفظ..." : "حفظ المسودة"}
+            </button>
+          </form>
         )}
       </main>
     </PublicShell>

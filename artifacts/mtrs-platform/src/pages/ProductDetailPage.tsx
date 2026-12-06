@@ -7,8 +7,9 @@ import { ShoppingBag, Shield, Truck, RotateCcw, ChevronRight, Star, Package, Arr
 import { useCart } from "@/lib/cart";
 import { toast } from "sonner";
 import { ProductCard } from "@/components/ui/ProductCard";
+import { ProductImagePlaceholder } from "@/components/ui/ProductImagePlaceholder";
 
-const TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
+const TEAM_LOGO = "/images/mtr-wolf-emblem.png";
 
 const CATEGORY_COLOR: Record<string, string> = {
   "راش جارد":    "#E7000B",
@@ -35,7 +36,6 @@ export function ProductDetailPage() {
     const imgs: string[] = [];
     if ((product as any)?.galleryImages?.length) imgs.push(...(product as any).galleryImages);
     if (product?.imageUrl && !imgs.includes(product.imageUrl)) imgs.unshift(product.imageUrl);
-    if (!imgs.length) imgs.push("https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800&q=80");
     return imgs;
   }, [product]);
 
@@ -119,11 +119,17 @@ export function ProductDetailPage() {
             <div className="flex flex-col gap-3">
               {/* Main image */}
               <div className="relative bg-black rounded-2xl overflow-hidden aspect-square border border-white/10 group">
-                <img
-                  src={gallery[activeImg]}
-                  alt={product.name}
-                  className="w-full h-full object-contain p-6 transition-opacity duration-300"
-                />
+                {gallery[activeImg] ? (
+                  <img
+                    src={gallery[activeImg]}
+                    alt={product.name}
+                    width={800}
+                    height={800}
+                    className="w-full h-full object-contain p-6 transition-opacity duration-300"
+                  />
+                ) : (
+                  <ProductImagePlaceholder className="absolute inset-0" />
+                )}
                 {/* Badges */}
                 <div className="absolute top-4 right-4 flex flex-col gap-2">
                   {isDiscounted && (
@@ -145,9 +151,11 @@ export function ProductDetailPage() {
                   </div>
                 )}
                 {/* Zoom hint */}
-                <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-black/60 backdrop-blur-sm rounded-full px-3 py-1 text-xs text-gray-300">
-                  صورة {activeImg + 1} / {gallery.length}
-                </div>
+                {gallery.length > 0 && (
+                  <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-black/60 backdrop-blur-sm rounded-full px-3 py-1 text-xs text-gray-300">
+                    صورة {activeImg + 1} / {gallery.length}
+                  </div>
+                )}
               </div>
 
               {/* Thumbnails */}

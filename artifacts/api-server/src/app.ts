@@ -23,18 +23,36 @@ if (process.env.NODE_ENV === "production" && !sessionSecret) {
 }
 
 const isProduction = process.env.NODE_ENV === "production";
-const allowedOrigins = process.env.APP_ORIGIN
+const configuredOrigins = process.env.APP_ORIGIN
   ?.split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
+const allowedOrigins = [
+  ...(configuredOrigins ?? []),
+  ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+];
 
-if (isProduction && !allowedOrigins?.length) {
-  throw new Error("APP_ORIGIN must be set in production");
+if (isProduction && !allowedOrigins.length) {
+  throw new Error("APP_ORIGIN or VERCEL_URL must be set in production");
 }
 
 if (isProduction) {
   app.set("trust proxy", 1);
 }
+
+app.use((req, _res, next) => {
+  const requestUrl = new URL(req.url ?? "/", `https://${req.headers.host ?? "localhost"}`);
+  const routePath = requestUrl.searchParams.get("_vercel_path");
+  if (routePath === null) {
+    next();
+    return;
+  }
+
+  requestUrl.searchParams.delete("_vercel_path");
+  const query = requestUrl.searchParams.toString();
+  req.url = `/api/${routePath}${query ? `?${query}` : ""}`;
+  next();
+});
 
 app.use(
   pinoHttp({
@@ -57,7 +75,7 @@ app.use(
 );
 
 app.use(cors({
-  origin: allowedOrigins?.length ? allowedOrigins : true,
+  origin: allowedOrigins.length ? allowedOrigins : true,
   credentials: true,
 }));
 
@@ -101,7 +119,7 @@ app.use("/api", (req, res, next) => {
       actorAdminId: actor.id,
       actorName: actor.name,
       action: method,
-      resource: req.originalUrl.split("?")[0].replace(/^\/api\/?/, "").slice(0, 500),
+      resource: `${req.baseUrl}${req.path}`.replace(/^\/api\/?/, "").slice(0, 500),
       requestId: String((req as any).id ?? ""),
       statusCode: res.statusCode,
     }).catch((error: unknown) => {
@@ -112,8 +130,6 @@ app.use("/api", (req, res, next) => {
   next();
 });
 
-const uploadsDir = path.join(process.cwd(), "public", "uploads");
-app.use("/uploads", express.static(uploadsDir));
 app.use(express.static(path.join(process.cwd(), "public")));
 
 app.use("/api", router);

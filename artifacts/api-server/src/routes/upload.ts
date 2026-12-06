@@ -1,88 +1,116 @@
 import { Router, type IRouter } from "express";
-import multer from "multer";
-import path from "path";
-import fs from "fs";
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
 import { db, fileUploadsTable } from "@workspace/db";
 import { desc } from "drizzle-orm";
 
 const router: IRouter = Router();
 
-const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
-if (!fs.existsSync(UPLOADS_DIR)) {
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const allowedTypes = new Map([
+  ["image/jpeg", "jpg"],
+  ["image/png", "png"],
+  ["image/gif", "gif"],
+  ["image/webp", "webp"],
+  ["image/svg+xml", "svg"],
+  ["video/mp4", "mp4"],
+  ["application/pdf", "pdf"],
+]);
+
+const uploadRequestSchema = z.object({
+  originalName: z.string().trim().min(1).max(255),
+  mimeType: z.string().refine((value) => allowedTypes.has(value), "File type not allowed"),
+  size: z.number().int().positive().max(MAX_FILE_SIZE),
+}).strict();
+
+const completeUploadSchema = uploadRequestSchema.extend({
+  filename: z.string().regex(/^[0-9a-f-]{36}\.(jpg|png|gif|webp|svg|mp4|pdf)$/),
+}).strict();
+
+function getStorageConfig() {
+  const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, "");
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const bucket = process.env.SUPABASE_STORAGE_BUCKET;
+
+  if (!supabaseUrl || !serviceRoleKey || !bucket) {
+    throw new Error("Supabase Storage is not configured");
+  }
+
+  return { supabaseUrl, serviceRoleKey, bucket };
 }
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
-  filename: (_req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname);
-    cb(null, uniqueSuffix + ext);
-  },
-});
-
-const fileFilter = (_req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
-  const allowed = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml", "video/mp4", "application/pdf"];
-  if (allowed.includes(file.mimetype)) {
-    cb(null, true);
-  } else {
-    cb(new Error("File type not allowed"));
-  }
-};
-
-const upload = multer({
-  storage,
-  fileFilter,
-  limits: { fileSize: 500 * 1024 * 1024 },
-});
-
-router.post("/upload", upload.single("file"), async (req, res): Promise<void> => {
-  if (!req.file) {
-    res.status(400).json({ error: "No file uploaded" });
+router.post("/upload", async (req, res): Promise<void> => {
+  const parsed = uploadRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid upload details", details: parsed.error.flatten() });
     return;
   }
 
-  const url = `/uploads/${req.file.filename}`;
-  const [fileRecord] = await db.insert(fileUploadsTable).values({
-    filename: req.file.filename,
-    originalName: req.file.originalname,
-    url,
-    mimeType: req.file.mimetype,
-    size: req.file.size,
-    uploadedBy: (req as any).session?.adminUser?.name ?? "system",
-  }).returning();
+  const { supabaseUrl, serviceRoleKey, bucket } = getStorageConfig();
+  const extension = allowedTypes.get(parsed.data.mimeType)!;
+  const filename = `${randomUUID()}.${extension}`;
+  const storagePath = `${encodeURIComponent(bucket)}/${encodeURIComponent(filename)}`;
+  const response = await fetch(`${supabaseUrl}/storage/v1/object/upload/sign/${storagePath}`, {
+    method: "POST",
+    headers: {
+      apikey: serviceRoleKey,
+      Authorization: `Bearer ${serviceRoleKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ upsert: false }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Supabase Storage could not create an upload URL (${response.status})`);
+  }
+
+  const signedUpload = await response.json() as { url?: string };
+  if (!signedUpload.url) {
+    throw new Error("Supabase Storage returned an invalid upload URL");
+  }
+  const signedUploadUrl = signedUpload.url.startsWith("http")
+    ? signedUpload.url
+    : `${supabaseUrl}/storage/v1${signedUpload.url.startsWith("/") ? signedUpload.url : `/${signedUpload.url}`}`;
 
   res.json({
-    id: fileRecord.id,
-    url,
-    filename: req.file.filename,
-    originalName: req.file.originalname,
-    mimeType: req.file.mimetype,
-    size: req.file.size,
+    filename,
+    signedUploadUrl,
+    url: `${supabaseUrl}/storage/v1/object/public/${storagePath}`,
   });
 });
 
-router.post("/upload/multiple", upload.array("files", 10), async (req, res): Promise<void> => {
-  const files = req.files as Express.Multer.File[];
-  if (!files || files.length === 0) {
-    res.status(400).json({ error: "No files uploaded" });
+router.post("/upload/complete", async (req, res): Promise<void> => {
+  const parsed = completeUploadSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid uploaded file details", details: parsed.error.flatten() });
     return;
   }
 
-  const results = await Promise.all(files.map(async (file) => {
-    const url = `/uploads/${file.filename}`;
-    const [fileRecord] = await db.insert(fileUploadsTable).values({
-      filename: file.filename,
-      originalName: file.originalname,
-      url,
-      mimeType: file.mimetype,
-      size: file.size,
-      uploadedBy: (req as any).session?.adminUser?.name ?? "system",
-    }).returning();
-    return { id: fileRecord.id, url, filename: file.filename, originalName: file.originalname };
-  }));
+  const { supabaseUrl, bucket } = getStorageConfig();
+  const extension = allowedTypes.get(parsed.data.mimeType)!;
+  if (!parsed.data.filename.endsWith(`.${extension}`)) {
+    res.status(400).json({ error: "Uploaded file type does not match its filename" });
+    return;
+  }
 
-  res.json(results);
+  const url = `${supabaseUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}/${encodeURIComponent(parsed.data.filename)}`;
+  const [fileRecord] = await db.insert(fileUploadsTable).values({
+    filename: parsed.data.filename,
+    originalName: parsed.data.originalName,
+    url,
+    mimeType: parsed.data.mimeType,
+    size: parsed.data.size,
+    uploadedBy: (req as any).session?.adminUser?.name ?? "system",
+  }).returning();
+
+  res.status(201).json({
+    id: fileRecord.id,
+    url,
+    filename: fileRecord.filename,
+    originalName: fileRecord.originalName,
+    mimeType: fileRecord.mimeType,
+    size: fileRecord.size,
+  });
 });
 
 router.get("/uploads", async (req, res): Promise<void> => {

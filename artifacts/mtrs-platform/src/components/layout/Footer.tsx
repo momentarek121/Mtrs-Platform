@@ -1,8 +1,16 @@
 import React from "react";
 import { Link } from "wouter";
 import { Instagram, Youtube, Facebook } from "lucide-react";
+import { useSiteSettings } from "@/lib/site-settings";
 
 export function Footer() {
+  const settings = useSiteSettings();
+  const instagramUrl = settings.instagram_url || "https://www.instagram.com/mtraacdemy/";
+  const tiktokUrl = settings.tiktok_url || "https://www.tiktok.com/@team_c.momentarek";
+  const contactPhone = settings.contact_phone || "01033663854";
+  const whatsappDigits = (settings.contact_whatsapp || contactPhone).replace(/\D/g, "");
+  const whatsappNumber = whatsappDigits.startsWith("0") ? `2${whatsappDigits}` : whatsappDigits;
+
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
@@ -18,7 +26,8 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="space-y-5 md:col-span-2">
-            <Link href="/" className="flex items-center gap-0 inline-flex">
+            <Link href="/" className="inline-flex items-center gap-2">
+              <img src="/images/mtr-wolf-emblem.png" alt="" className="w-10 h-10 object-contain mix-blend-screen" />
               <span className="text-3xl font-black tracking-tight text-white uppercase">MTRS</span>
               <span className="text-3xl font-black text-[#E7000B]">.</span>
             </Link>
@@ -27,13 +36,31 @@ export function Footer() {
             </p>
             <div className="flex gap-3 pt-2">
               <a
-                href="https://www.instagram.com/mtrs_bjj"
+                href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 bg-white/10 flex items-center justify-center text-white hover:bg-[#E7000B] transition-colors rounded-lg"
                 title="Instagram"
               >
                 <Instagram size={18} />
+              </a>
+              <a
+                href={tiktokUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 bg-white/10 flex items-center justify-center text-white hover:bg-[#E7000B] transition-colors rounded-lg text-[10px] font-black"
+                title="TikTok"
+              >
+                TikTok
+              </a>
+              <a
+                href={`https://wa.me/${whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-10 h-10 bg-white/10 flex items-center justify-center text-white hover:bg-[#E7000B] transition-colors rounded-lg text-[10px] font-black"
+                title={`WhatsApp ${contactPhone}`}
+              >
+                WA
               </a>
               <a
                 href="https://www.youtube.com/@mtrs_bjj"

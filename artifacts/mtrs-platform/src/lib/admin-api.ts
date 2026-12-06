@@ -46,6 +46,24 @@ export interface AthleteProfileContent {
   biography: LocalizedCopy;
   imageUrl: string;
   achievements: LocalizedCopy[];
+  socialLinks?: {
+    instagram?: string;
+    facebook?: string;
+    tiktok?: string;
+    youtube?: string;
+  };
+  development?: {
+    technical: number;
+    competition: number;
+    discipline: number;
+    attendance: number;
+  };
+  stats?: {
+    wins: number;
+    losses: number;
+    draws: number;
+    medals: number;
+  };
 }
 
 export interface CoachProfileContent {

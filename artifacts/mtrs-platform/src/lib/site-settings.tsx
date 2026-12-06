@@ -10,8 +10,10 @@ export interface SiteSettings {
   primary_color?: string;
   contact_email?: string;
   contact_phone?: string;
+  contact_whatsapp?: string;
   instagram_url?: string;
   facebook_url?: string;
+  tiktok_url?: string;
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
@@ -20,7 +22,10 @@ const DEFAULT_SETTINGS: SiteSettings = {
   hero_title: "MTR",
   hero_subtitle: "Champions Rise. Legends Are Made. Victory Is Ours.",
   primary_color: "#E7000B",
-  instagram_url: "https://www.instagram.com/mtrs_bjj",
+  contact_phone: "01033663854",
+  contact_whatsapp: "01033663854",
+  instagram_url: "https://www.instagram.com/mtraacdemy/",
+  tiktok_url: "https://www.tiktok.com/@team_c.momentarek",
 };
 
 const SiteSettingsContext = createContext<SiteSettings>(DEFAULT_SETTINGS);
