@@ -9,10 +9,14 @@ export function CheckoutPage() {
   const [, navigate] = useLocation();
   const [step, setStep] = useState<"form" | "success">("form");
   const [loading, setLoading] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
+    alternativePhone: "",
+    governorate: "",
+    city: "",
     address: "",
     notes: "",
   });
@@ -26,37 +30,43 @@ export function CheckoutPage() {
       toast({ title: "السلة فارغة", description: "أضف منتجات للمتابعة", variant: "destructive" });
       return;
     }
-    if (!form.name.trim() || !form.email.trim() || !form.phone.trim() || !form.address.trim()) {
+    if (!form.name.trim() || !form.email.trim() || !form.phone.trim() || !form.governorate.trim() || !form.city.trim() || !form.address.trim()) {
       toast({ title: "بيانات ناقصة", description: "من فضلك أكمل جميع الحقول المطلوبة", variant: "destructive" });
       return;
     }
 
     setLoading(true);
     try {
-      const notes = `هاتف: ${form.phone} | عنوان التوصيل: ${form.address}${form.notes ? ` | ملاحظات: ${form.notes}` : ""}`;
-      const promises = items.map((item) =>
-        fetch("/api/orders", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            customerName: form.name.trim(),
-            customerEmail: form.email.trim(),
+      const response = await fetch("/api/store/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: form.name.trim(),
+          customerEmail: form.email.trim(),
+          customerPhone: form.phone.trim(),
+          alternativePhone: form.alternativePhone.trim() || undefined,
+          governorate: form.governorate,
+          city: form.city.trim(),
+          address: form.address.trim(),
+          deliveryNotes: form.notes.trim() || undefined,
+          marketingConsent,
+          items: items.map((item) => ({
             productId: item.product.id,
             quantity: item.quantity,
-            totalAmount: (item.product.discountPrice ?? item.product.price) * item.quantity,
-            status: "pending",
-            notes,
-          }),
-        })
-      );
-      const results = await Promise.all(promises);
-      const allOk = results.every((r) => r.ok);
-      if (!allOk) throw new Error("فشل إرسال بعض الطلبات");
+          })),
+        }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.error || "فشل إرسال الطلب");
 
       clearCart();
       setStep("success");
-    } catch {
-      toast({ title: "خطأ", description: "حدث خطأ أثناء إرسال الطلب، حاول مرة أخرى", variant: "destructive" });
+    } catch (error) {
+      toast({
+        title: "تعذر تسجيل الطلب",
+        description: error instanceof Error ? error.message : "حاول مرة أخرى بعد قليل",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -69,7 +79,7 @@ export function CheckoutPage() {
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle2 size={44} className="text-green-500" />
           </div>
-          <h1 className="text-2xl font-black text-[#101828]">تم استلام طلبك!</h1>
+          <h1 className="text-2xl font-black text-[#101828]">تم تسجيل طلبك</h1>
           <p className="text-gray-500 text-sm leading-relaxed">
             شكراً لك <span className="font-bold text-[#101828]">{form.name}</span>.<br />
             سيتواصل معك فريق MTR قريباً على <span className="font-bold">{form.phone}</span> لتأكيد الطلب والتوصيل.
@@ -237,6 +247,53 @@ export function CheckoutPage() {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-sm font-semibold text-[#101828] mb-1.5">
+                  رقم بديل <span className="text-gray-400">(اختياري)</span>
+                </label>
+                <input
+                  type="tel"
+                  value={form.alternativePhone}
+                  onChange={(e) => set("alternativePhone", e.target.value)}
+                  placeholder="01xxxxxxxxx"
+                  dir="ltr"
+                  inputMode="tel"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E7000B]/30 focus:border-[#E7000B]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-semibold text-[#101828] mb-1.5">
+                    المحافظة <span className="text-[#E7000B]">*</span>
+                  </label>
+                  <select
+                    value={form.governorate}
+                    onChange={(e) => set("governorate", e.target.value)}
+                    required
+                    className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white"
+                  >
+                    <option value="">اختر المحافظة</option>
+                    {["بورسعيد","القاهرة","الجيزة","الإسكندرية","الدقهلية","البحر الأحمر","البحيرة","الفيوم","الغربية","الإسماعيلية","المنوفية","المنيا","القليوبية","الوادي الجديد","السويس","أسوان","أسيوط","بني سويف","بورسعيد","دمياط","جنوب سيناء","كفر الشيخ","مطروح","الأقصر","قنا","شمال سيناء","سوهاج","الشرقية"].map((name) => (
+                      <option key={name} value={name}>{name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-[#101828] mb-1.5">
+                    المدينة / المنطقة <span className="text-[#E7000B]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={form.city}
+                    onChange={(e) => set("city", e.target.value)}
+                    placeholder="المدينة أو المنطقة"
+                    required
+                    className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm"
+                  />
+                </div>
+              </div>
+
               {/* Address */}
               <div>
                 <label className="block text-sm font-semibold text-[#101828] mb-1.5">
@@ -272,8 +329,21 @@ export function CheckoutPage() {
               {/* Payment info */}
               <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-700">
                 <p className="font-bold mb-1">💳 طريقة الدفع</p>
-                <p>الدفع عند الاستلام (كاش) — سيتواصل معك فريق MTR لتأكيد الطلب</p>
+                <p>الدفع الإلكتروني غير متاح حتى اعتماد مزوّد الدفع. سيتم تسجيل طلب مبدئي غير مدفوع للتواصل وتأكيد التوفر، ولن يتم تحصيل أي مبلغ الآن.</p>
               </div>
+
+              <label className="flex items-start gap-3 text-sm leading-6 text-gray-600">
+                <input
+                  type="checkbox"
+                  checked={marketingConsent}
+                  onChange={(event) => setMarketingConsent(event.target.checked)}
+                  className="mt-1 h-4 w-4 accent-[#E7000B]"
+                />
+                <span>
+                  أوافق اختياريًا على تلقي أخبار وعروض MTR. هذا الاختيار منفصل عن معالجة طلب الشراء ويمكن تغييره لاحقًا.{" "}
+                  <Link href="/privacy" className="font-bold text-[#E7000B] underline">سياسة الخصوصية</Link>
+                </span>
+              </label>
 
               <button
                 type="submit"

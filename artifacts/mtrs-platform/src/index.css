@@ -2399,6 +2399,12 @@ img {
   isolation: isolate;
 }
 
+.mtr-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
 .mtr-profile-card:active {
   transform: scale(0.985);
 }
@@ -2440,68 +2446,58 @@ img {
   padding: 24px;
 }
 
-.mtr-profile-card-index {
-  position: absolute;
-  inset-inline-end: 20px;
-  top: -38px;
-  z-index: 2;
-  font-size: 46px;
-  font-weight: 900;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.12);
-}
-
 .mtr-profile-card-role {
-  min-height: 36px;
+  min-height: 30px;
   color: #e11d2e;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 900;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
   text-transform: uppercase;
 }
 
 .mtr-profile-card-copy h2 {
-  margin-top: 8px;
-  font-size: clamp(24px, 2.3vw, 34px);
+  margin-top: 6px;
+  font-size: clamp(25px, 2.2vw, 32px);
   font-weight: 900;
-  line-height: 1.12;
+  line-height: 1.08;
+  text-wrap: balance;
 }
 
 .mtr-profile-card-description {
   margin-top: 10px;
   color: rgba(255, 255, 255, 0.78);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
-  line-height: 1.7;
+  line-height: 1.55;
 }
 
 .mtr-profile-card-biography {
   margin-top: 14px;
   color: rgba(255, 255, 255, 0.55);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.75;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   overflow: hidden;
 }
 
 .mtr-profile-card-achievements {
   margin-top: 16px;
-  max-height: 112px;
+  max-height: 86px;
   overflow: hidden;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding-top: 14px;
   color: rgba(255, 255, 255, 0.68);
-  font-size: 12px;
-  line-height: 1.7;
+  font-size: 11.5px;
+  line-height: 1.55;
   list-style: none;
 }
 
 .mtr-profile-card-achievements li {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
 }
 
 .mtr-profile-card-action {
@@ -2662,7 +2658,60 @@ img {
   box-shadow: 0 0 16px rgba(225, 29, 46, 0.55);
 }
 
+.mtr-profile-neighbors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.mtr-profile-neighbor {
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  padding: 18px 22px;
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.mtr-profile-neighbor-next {
+  align-items: flex-end;
+  text-align: end;
+}
+
+.mtr-profile-neighbor span {
+  color: #e11d2e;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.mtr-profile-neighbor strong {
+  margin-top: 6px;
+  color: #fff;
+  font-size: clamp(16px, 2vw, 20px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
 @media (hover: hover) {
+  .mtr-profile-neighbor:hover {
+    border-color: rgba(225, 29, 46, 0.42);
+    background: rgba(225, 29, 46, 0.06);
+  }
+
+  .mtr-profile-neighbor-prev:hover {
+    transform: translateX(-4px);
+  }
+
+  .mtr-profile-neighbor-next:hover {
+    transform: translateX(4px);
+  }
+
   .mtr-profile-card:hover {
     transform: translateY(-8px);
     border-color: rgba(225, 29, 46, 0.48);
@@ -2680,6 +2729,10 @@ img {
 }
 
 @media (max-width: 1023px) {
+  .mtr-profile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .mtr-athlete-presentation-grid {
     grid-template-columns: 1fr;
   }
@@ -2695,6 +2748,10 @@ img {
 }
 
 @media (max-width: 640px) {
+  .mtr-profile-grid {
+    grid-template-columns: 1fr;
+  }
+
   .mtr-profile-card-media {
     height: 350px;
   }
@@ -2719,6 +2776,10 @@ img {
     font-size: 42px;
   }
 
+  .mtr-profile-neighbors {
+    grid-template-columns: 1fr;
+  }
+
   .mtr-achievements-section ul {
     grid-template-columns: 1fr;
   }
@@ -2730,6 +2791,7 @@ img {
       animation: mtr-card-reveal auto linear both;
       animation-timeline: view(block);
       animation-range: entry 0% exit 100%;
+      animation-delay: var(--mtr-card-delay, 0ms);
     }
   }
 

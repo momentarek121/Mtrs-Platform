@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { adminApi } from "@/lib/admin-api";
+import { toast } from "sonner";
 import {
   Phone, Mail, MessageCircle, ArrowLeft, User, MapPin,
   Calendar, Award, Send, Trash2, Plus, Loader2, Edit
@@ -20,6 +21,7 @@ export function CustomerDetailPage() {
   const [, navigate] = useLocation();
   const [customer, setCustomer] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [noteText, setNoteText] = useState("");
   const [noteType, setNoteType] = useState("note");
   const [addingNote, setAddingNote] = useState(false);
@@ -28,11 +30,12 @@ export function CustomerDetailPage() {
   const [waResult, setWaResult] = useState<string | null>(null);
 
   const load = async () => {
+    setLoadError("");
     try {
       const data = await adminApi.customers.get(parseInt(id!));
       setCustomer(data);
-    } catch {
-      navigate("/admin/crm");
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Could not load this customer");
     } finally {
       setLoading(false);
     }
@@ -44,16 +47,25 @@ export function CustomerDetailPage() {
     e.preventDefault();
     if (!noteText.trim()) return;
     setAddingNote(true);
-    await adminApi.customers.addNote(parseInt(id!), { content: noteText, type: noteType });
-    setNoteText("");
-    await load();
-    setAddingNote(false);
+    try {
+      await adminApi.customers.addNote(parseInt(id!), { content: noteText, type: noteType });
+      setNoteText("");
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save this activity");
+    } finally {
+      setAddingNote(false);
+    }
   };
 
   const deleteNote = async (noteId: number) => {
     if (!confirm("Delete note?")) return;
-    await adminApi.customers.deleteNote(parseInt(id!), noteId);
-    await load();
+    try {
+      await adminApi.customers.deleteNote(parseInt(id!), noteId);
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete this note");
+    }
   };
 
   const sendWa = async () => {
@@ -82,10 +94,29 @@ export function CustomerDetailPage() {
     </AdminLayout>
   );
 
-  if (!customer) return null;
+  if (!customer) return (
+    <AdminLayout>
+      <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        {loadError || "Customer not found"}
+      </div>
+      <button onClick={() => navigate("/admin/crm")} className="mt-4 text-sm font-bold text-[#E7000B]">
+        Back to CRM
+      </button>
+    </AdminLayout>
+  );
+
+  const timeline = [
+    ...(customer.notes ?? []).map((item: any) => ({ ...item, entryKind: "note" as const })),
+    ...(customer.activities ?? []).map((item: any) => ({ ...item, entryKind: "activity" as const })),
+  ].sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   return (
     <AdminLayout>
+      {loadError && (
+        <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {loadError}
+        </div>
+      )}
       <button onClick={() => navigate("/admin/crm")} className="flex items-center gap-2 text-gray-500 hover:text-[#101828] mb-6 text-sm font-semibold transition-colors">
         <ArrowLeft size={16} /> Back to CRM
       </button>
@@ -236,30 +267,33 @@ export function CustomerDetailPage() {
           {/* Notes Timeline */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
             <h3 className="font-bold text-[#101828] text-sm uppercase tracking-wide mb-4">Activity History</h3>
-            {(!customer.notes || customer.notes.length === 0) ? (
+            {timeline.length === 0 ? (
               <p className="text-gray-400 text-sm text-center py-8">No activities yet</p>
             ) : (
               <div className="space-y-3">
-                {customer.notes.map((note: any) => (
-                  <div key={note.id} className="flex items-start gap-3 group">
+                {timeline.map((entry: any) => (
+                  <div key={`${entry.entryKind}-${entry.id}`} className="flex items-start gap-3 group">
                     <div className="mt-0.5 flex-shrink-0">
-                      <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold ${NOTE_TYPE_COLORS[note.type] || "bg-gray-100 text-gray-600"}`}>
-                        {note.type}
+                      <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-bold ${NOTE_TYPE_COLORS[entry.type] || "bg-gray-100 text-gray-600"}`}>
+                        {entry.type.replaceAll("_", " ")}
                       </span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-gray-700 leading-relaxed">{note.content}</p>
+                      <p className="text-sm text-gray-700 leading-relaxed">{entry.content}</p>
                       <div className="text-xs text-gray-400 mt-1">
-                        {note.createdBy && <span>{note.createdBy} · </span>}
-                        {new Date(note.createdAt).toLocaleString()}
+                        {entry.createdBy && <span>{entry.createdBy} · </span>}
+                        {new Date(entry.createdAt).toLocaleString()}
                       </div>
                     </div>
-                    <button
-                      onClick={() => deleteNote(note.id)}
-                      className="opacity-0 group-hover:opacity-100 p-1.5 text-gray-400 hover:text-red-500 transition-all"
-                    >
-                      <Trash2 size={13} />
-                    </button>
+                    {entry.entryKind === "note" && (
+                      <button
+                        onClick={() => deleteNote(entry.id)}
+                        aria-label="Delete note"
+                        className="opacity-0 group-hover:opacity-100 p-1.5 text-gray-400 hover:text-red-500 transition-all"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

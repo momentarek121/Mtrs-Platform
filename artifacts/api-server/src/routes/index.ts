@@ -14,11 +14,17 @@ import uploadRouter from "./upload";
 import whatsappRouter from "./whatsapp";
 import gymRouter from "./gym";
 import userAuthRouter from "./user-auth";
+import storeRouter from "./store";
+import pagesRouter from "./pages";
+import mediaRouter from "./media";
+import contentRouter from "./content";
+import { requireApiPermission } from "../middleware/permissions";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(authRouter);
+router.use(requireApiPermission);
 router.use(categoriesRouter);
 router.use(coursesRouter);
 router.use(productsRouter);
@@ -32,5 +38,9 @@ router.use(uploadRouter);
 router.use(whatsappRouter);
 router.use(gymRouter);
 router.use(userAuthRouter);
+router.use(storeRouter);
+router.use(pagesRouter);
+router.use(mediaRouter);
+router.use(contentRouter);
 
 export default router;

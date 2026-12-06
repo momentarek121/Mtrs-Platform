@@ -3,6 +3,7 @@ import { db, adminUsersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import { refreshAdminSession, regenerateSession } from "../middleware/auth";
 
 const router: IRouter = Router();
 
@@ -34,21 +35,17 @@ router.post("/auth/login", async (req, res): Promise<void> => {
 
   await db.update(adminUsersTable).set({ lastLoginAt: new Date() }).where(eq(adminUsersTable.id, user.id));
 
-  (req as any).session.adminUser = {
+  const sessionUser = {
     id: user.id,
     name: user.name,
     email: user.email,
     role: user.role,
     permissions: user.permissions,
   };
+  await regenerateSession(req);
+  (req as any).session.adminUser = sessionUser;
 
-  res.json({
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    permissions: user.permissions,
-  });
+  res.json(sessionUser);
 });
 
 router.post("/auth/logout", (req, res): void => {
@@ -57,13 +54,17 @@ router.post("/auth/logout", (req, res): void => {
   });
 });
 
-router.get("/auth/me", (req, res): void => {
-  const user = (req as any).session?.adminUser;
-  if (!user) {
+router.get("/auth/me", async (req, res, next): Promise<void> => {
+  if (!(req as any).session?.adminUser) {
     res.status(401).json({ error: "Not authenticated" });
     return;
   }
-  res.json(user);
+  try {
+    if (!await refreshAdminSession(req, res)) return;
+    res.json((req as any).session.adminUser);
+  } catch (error) {
+    next(error);
+  }
 });
 
 export default router;

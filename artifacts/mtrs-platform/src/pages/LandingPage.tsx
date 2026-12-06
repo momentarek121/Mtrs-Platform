@@ -1,588 +1,541 @@
-import React, { useState, useEffect } from "react";
-import { Link } from "wouter";
-import { Instagram, ChevronDown, Target, Users, Trophy, Star, Award, LayoutDashboard, LogIn } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowUpRight, Instagram, Menu, X } from "lucide-react";
 import { useSiteSettings } from "@/lib/site-settings";
+import { useListProducts } from "@workspace/api-client-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { CmsPageRenderer } from "@/components/cms/CmsPageRenderer";
+import type { CmsPageContent } from "@/lib/admin-api";
 
-const DEFAULT_TEAM_BG = "https://i.postimg.cc/CKzXPXd9/2.jpg";
-const DEFAULT_TEAM_LOGO = "https://i.postimg.cc/VNpT3gbG/logo_of_team.jpg";
-const TEAM_FULL = "https://i.postimg.cc/W4CKQ8kL/Whats_App_Image_2025_11_20_at_12_48_53_PM.jpg";
-
-const INSTAGRAM_URL = "https://www.instagram.com/team_momen_tarek/";
-
-function Navbar({ lang, setLang }: { lang: "ar" | "en"; setLang: (l: "ar" | "en") => void }) {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const settings = useSiteSettings();
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    setMenuOpen(false);
-  };
-
-  const logoSrc = settings.site_logo_url || DEFAULT_TEAM_LOGO;
-
-  const navLinks = lang === "ar"
-    ? [["about", "عن الأكاديمية"], ["journey", "مسيرتنا"], ["coach", "المدرب"], ["contact", "تواصل"]]
-    : [["about", "About"], ["journey", "Journey"], ["coach", "Coach"], ["contact", "Contact"]];
-
-  return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-black/90 backdrop-blur-md shadow-lg" : "bg-transparent"}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 md:h-20">
-
-        {/* Logo + small login */}
-        <div className="flex items-center gap-2.5">
-          <img src={logoSrc} alt="MTR" className="w-9 h-9 rounded-xl object-contain" />
-          <span className="text-white font-black text-xl tracking-tight">MTR</span>
-          <Link
-            href="/login"
-            className="ml-1 p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-all"
-            title={lang === "ar" ? "تسجيل الدخول" : "Login"}
-          >
-            <LogIn size={13} />
-          </Link>
-        </div>
-
-        {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-5">
-          {navLinks.map(([id, label]) => (
-            <button key={id} onClick={() => scrollTo(id)} className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors">
-              {label}
-            </button>
-          ))}
-          <Link href="/courses" className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors">
-            {lang === "ar" ? "الكورسات" : "Courses"}
-          </Link>
-          <Link href="/store" className="text-gray-300 hover:text-white text-sm font-semibold tracking-wide transition-colors">
-            {lang === "ar" ? "المتجر" : "Store"}
-          </Link>
-
-          {/* Language toggle */}
-          <button
-            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
-            className="flex items-center gap-1 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3 py-1.5 rounded-full text-xs font-black transition-all tracking-widest"
-          >
-            {lang === "ar" ? "EN" : "عربي"}
-          </button>
-
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full text-sm font-bold transition-all"
-          >
-            <Instagram size={14} />
-            {lang === "ar" ? "تابعنا" : "Follow"}
-          </a>
-        </div>
-
-        {/* Mobile right side */}
-        <div className="md:hidden flex items-center gap-2">
-          <button
-            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
-            className="text-xs font-black text-white/70 hover:text-white bg-white/10 px-2.5 py-1 rounded-full border border-white/20 tracking-widest"
-          >
-            {lang === "ar" ? "EN" : "عربي"}
-          </button>
-          <button onClick={() => setMenuOpen(!menuOpen)} className="text-white p-2">
-            <div className={`w-5 h-0.5 bg-white mb-1.5 transition-all ${menuOpen ? "rotate-45 translate-y-2" : ""}`} />
-            <div className={`w-5 h-0.5 bg-white mb-1.5 transition-all ${menuOpen ? "opacity-0" : ""}`} />
-            <div className={`w-5 h-0.5 bg-white transition-all ${menuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Menu */}
-      {menuOpen && (
-        <div className="md:hidden bg-black/95 backdrop-blur-md px-4 pb-6 space-y-2 pt-2">
-          {navLinks.map(([id, label]) => (
-            <button key={id} onClick={() => scrollTo(id)} className="block w-full text-right text-gray-300 hover:text-white text-sm font-semibold py-2.5 border-b border-white/10">
-              {label}
-            </button>
-          ))}
-          <Link href="/courses" onClick={() => setMenuOpen(false)} className="block text-right text-gray-300 hover:text-white text-sm font-semibold py-2.5 border-b border-white/10">
-            {lang === "ar" ? "الكورسات" : "Courses"}
-          </Link>
-          <Link href="/store" onClick={() => setMenuOpen(false)} className="block text-right text-gray-300 hover:text-white text-sm font-semibold py-2.5 border-b border-white/10">
-            {lang === "ar" ? "المتجر" : "Store"}
-          </Link>
-          <div className="pt-2 flex flex-col gap-3">
-            <Link
-              href="/login"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center justify-center gap-2 bg-white/10 border border-white/20 text-white px-4 py-3 rounded-xl text-sm font-bold"
-            >
-              <LogIn size={15} /> {lang === "ar" ? "تسجيل الدخول" : "Login"}
-            </Link>
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 bg-red-600 text-white px-4 py-3 rounded-xl text-sm font-bold"
-            >
-              <Instagram size={15} /> {lang === "ar" ? "تابعنا على انستاغرام" : "Follow on Instagram"}
-            </a>
-          </div>
-        </div>
-      )}
-    </nav>
-  );
-}
+const copy = {
+  ar: {
+    nav: [
+      ["story", "عن الأكاديمية"],
+      ["programs", "البرامج"],
+      ["coach", "مؤمن طارق"],
+      ["results", "الإنجازات"],
+    ],
+    join: "ابدأ رحلتك",
+    heroEyebrow: "فريق واحد. انضباط واحد. هدف واحد.",
+    teamPhotoAlt: "فريق MTR Academy مجتمعًا داخل صالة التدريب",
+    kicker: "MTR · أكاديمية فنون قتالية",
+    headlineA: "أكثر من تدريب.",
+    headlineB: "معيار للتميّز.",
+    intro: "نبني على الانضباط، ونقود بالذكاء، ونثبت وجودنا بالمنافسة. مرحبًا بك في أكاديمية MTR، حيث يتطور الرياضي، ويُتحدى البطل، ولكل رحلة هدف.",
+    explore: "استكشف برامجنا",
+    talk: "انضم إلى MTR",
+    trust: "كل الطرق تؤدي إلى MTR",
+    statOne: "2021",
+    statOneText: "تأسيس الأكاديمية",
+    statTwo: "1,000+",
+    statTwoText: "لاعب تدربوا",
+    statThree: "30+",
+    statThreeText: "بطل دولي تم تطويرهم",
+    storyLabel: "عن MTR",
+    storyTitle: "منذ 2021، نبني بيئة تطوير رياضي حقيقية.",
+    storyBody:
+      "MTR ليست مجرد صالة رياضية. إنها أكاديمية فريق تطور الرياضيين حول الانضباط والتميّز التقني والتفكير الاستراتيجي والمنافسة والنمو الشخصي.",
+    storyPointA: "التقييم الأساسي",
+    storyPointB: "الأساس التقني وتطوير المهارة",
+    storyPointC: "الوعي التكتيكي والإعداد البدني",
+    programsLabel: "البرامج",
+    programsTitle: "تدريب شامل. مسار واضح.",
+    programNames: ["البرازيلي جوجيتسو", "الفنون القتالية المختلطة", "تطوير الرياضي"],
+    programTexts: [
+      "المراكز والتحكم والإنهاءات والدفاع والهروب والتفكير التكتيكي، مع تدريب Gi وNo-Gi.",
+      "الضرب والمصارعة والإسقاط والسيطرة الأرضية والانتقالات والتأهيل البدني والتجهيز للمنافسة.",
+      "التقييم والتأسيس التقني وتطوير المهارة والوعي التكتيكي والإعداد البدني والتقييم المستمر.",
+    ],
+    programAction: "اعرف التفاصيل",
+    coachLabel: "المدرب المؤسس",
+    coachName: "مؤمن طارق",
+    coachRole: "حزام أسود BJJ · رياضي MMA · بطل AJP وADCC",
+    coachBody:
+      "مؤسس MTR ومدربها الرئيسي منذ 2019، ومدرب منتخب مصر للجرافلينج. تجمع خبرته بين المنافسة والتدريب وتطوير الرياضيين وفهم فنون القتال.",
+    coachQuote: "فكّر قبل أن تتحرك.",
+    resultsLabel: "إنجازات MTR",
+    resultsTitle: "مسيرة حقيقية.",
+    results: [
+      ["2021", "تأسيس أكاديمية MTR"],
+      ["30+", "بطل دولي تم تطويرهم"],
+      ["1,000+", "لاعب تدربوا خلال الرحلة"],
+      ["Africa #1", "إنجاز 2023"],
+    ],
+    ctaTitle: "هل أنت مستعد؟",
+    ctaBody: "بورت سعيد، مصر. ابدأ أول خطوة وتواصل معنا لمعرفة البرنامج المناسب وطلب جلسة تجربة.",
+    ctaAction: "انضم إلى MTR",
+  },
+  en: {
+    nav: [
+      ["story", "About MTR"],
+      ["programs", "Programs"],
+      ["coach", "Coach"],
+      ["results", "Achievements"],
+    ],
+    join: "JOIN MTR",
+    heroEyebrow: "ONE TEAM. ONE STANDARD. ONE PURPOSE.",
+    teamPhotoAlt: "MTR Academy athletes standing together in their training gym",
+    kicker: "MTR · Martial Arts Academy",
+    headlineA: "MORE THAN TRAINING.",
+    headlineB: "A STANDARD OF EXCELLENCE.",
+    intro: "Built on discipline, driven by intelligence, and proven through competition. Welcome to MTR Academy — where athletes are developed, champions are challenged, and every journey has a purpose.",
+    explore: "EXPLORE OUR PROGRAMS",
+    talk: "JOIN MTR",
+    trust: "All roads lead to MTR",
+    statOne: "2021",
+    statOneText: "Academy founded",
+    statTwo: "1,000+",
+    statTwoText: "Athletes trained",
+    statThree: "30+",
+    statThreeText: "International champions developed",
+    storyLabel: "About MTR",
+    storyTitle: "Since 2021, we have built a serious athlete development environment.",
+    storyBody:
+      "MTR is a professional sports development team built around discipline, technical excellence, strategic thinking, competition, personal growth, and a strong team culture.",
+    storyPointA: "Initial assessment",
+    storyPointB: "Technical foundation and skill development",
+    storyPointC: "Tactical awareness and physical preparation",
+    programsLabel: "Choose your path",
+    programsTitle: "Complete training. Clear direction.",
+    programNames: ["Brazilian Jiu-Jitsu", "Mixed Martial Arts", "Athlete Development"],
+    programTexts: [
+      "Positioning, control, submissions, defensive skills, escapes, tactical thinking, and Gi or No-Gi training.",
+      "Striking, grappling, takedowns, ground control, range transitions, conditioning, and competition preparation.",
+      "Assessment, technical foundations, skill development, tactical awareness, physical preparation, and performance evaluation.",
+    ],
+    programAction: "View details",
+    coachLabel: "Founder & head coach",
+    coachName: "Moamen Tarek",
+    coachRole: "BJJ Black Belt · MMA Athlete · AJP and ADCC Champion",
+    coachBody:
+      "Founder of MTR Academy, Head Coach since 2019, and Coach of the Egypt Grappling National Team. His competitive background and coaching work shape MTR's athlete development philosophy.",
+    coachQuote: "Think before you move.",
+    resultsLabel: "The MTR record",
+    resultsTitle: "A record shaped by work.",
+    results: [
+      ["2021", "MTR Academy founded"],
+      ["30+", "International champions developed"],
+      ["1,000+", "Athletes trained throughout the journey"],
+      ["Africa #1", "Achievement in 2023"],
+    ],
+    ctaTitle: "Are you ready?",
+    ctaBody: "Port Said, Egypt. Take your first step and ask about the right program or a trial session.",
+    ctaAction: "START YOUR JOURNEY",
+  },
+};
 
 export function LandingPage() {
   const [lang, setLang] = useState<"ar" | "en">("ar");
+  const [cmsHome, setCmsHome] = useState<CmsPageContent | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("story");
+  const [leadName, setLeadName] = useState("");
+  const [leadPhone, setLeadPhone] = useState("");
+  const [leadEmail, setLeadEmail] = useState("");
+  const [leadInterest, setLeadInterest] = useState("bjj");
+  const [leadSending, setLeadSending] = useState(false);
+  const [leadSent, setLeadSent] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const heroRef = useRef<HTMLElement | null>(null);
+  const reducedMotion = useReducedMotion() ?? false;
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroParallaxY = useTransform(scrollYProgress, [0, 1], [0, 52]);
   const settings = useSiteSettings();
-  const TEAM_BG = settings.hero_bg_url || DEFAULT_TEAM_BG;
-  const TEAM_LOGO = settings.site_logo_url || DEFAULT_TEAM_LOGO;
+  const { data: storeProducts = [] } = useListProducts({ status: "active", featured: true });
+  const t = copy[lang];
+  const isArabic = lang === "ar";
+  const instagramUrl = settings.instagram_url || "https://www.instagram.com/mtrs_bjj";
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/pages/public/home")
+      .then(async (response) => {
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error(`Homepage CMS request failed (${response.status})`);
+        return response.json() as Promise<{ content: CmsPageContent }>;
+      })
+      .then((page) => {
+        if (active && page?.content) setCmsHome(page.content);
+      })
+      .catch((error: unknown) => {
+        console.error("Could not load the published MTR homepage", error);
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const updateViewport = () => setIsMobile(mediaQuery.matches);
+    updateViewport();
+    mediaQuery.addEventListener("change", updateViewport);
+    return () => mediaQuery.removeEventListener("change", updateViewport);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dir = isArabic ? "rtl" : "ltr";
+    document.documentElement.lang = lang;
+  }, [isArabic, lang]);
+
+  useEffect(() => {
+    const ids = t.nav.map(([id]) => id);
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter((section): section is HTMLElement => Boolean(section));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target.id) setActiveSection(visible.target.id);
+      },
+      { rootMargin: "-35% 0px -55%", threshold: [0.1, 0.35] },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [t.nav]);
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setMenuOpen(false);
+  };
+
+  const submitLead = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!leadName.trim() || !leadPhone.trim()) return;
+    setLeadSending(true);
+    try {
+      await fetch("/api/leads", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: leadName.trim(),
+          email: leadEmail.trim() || null,
+          phone: leadPhone.trim(),
+          whatsapp: leadPhone.trim(),
+          type: "lead",
+          status: "lead",
+          source: "landing_page",
+          tags: [leadInterest],
+          notes: isArabic ? "تسجيل اهتمام من الصفحة الرئيسية" : "Lead submitted from landing page",
+        }),
+      });
+      setLeadSent(true);
+      setLeadName("");
+      setLeadPhone("");
+      setLeadEmail("");
+    } finally {
+      setLeadSending(false);
+    }
+  };
+
+  if (cmsHome) {
+    return (
+      <CmsPageRenderer
+        content={cmsHome}
+        lang={lang}
+        onToggleLanguage={() => setLang((current) => current === "ar" ? "en" : "ar")}
+      />
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <Navbar lang={lang} setLang={setLang} />
+    <main className="mtr-page" dir={isArabic ? "rtl" : "ltr"}>
+      <header className="mtr-header">
+        <button className="mtr-brand" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="MTR home">
+          <span className="mtr-brand-mark">M</span>
+          <span className="mtr-brand-text">MTR</span>
+        </button>
 
-      {/* ──────────────── HERO ──────────────── */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Background image */}
-        <div className="absolute inset-0">
-          <img src={TEAM_BG} alt="MTR" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-br from-black/90 via-black/80 to-red-900/80" />
-          {/* Grid pattern */}
-          <div
-            className="absolute inset-0 opacity-10"
-            style={{
-              backgroundImage: "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)",
-              backgroundSize: "50px 50px",
-            }}
-          />
-          {/* Animated red lines */}
-          <div className="absolute top-0 left-1/4 w-px h-full bg-red-600 opacity-30 animate-pulse" />
-          <div className="absolute top-0 right-1/4 w-px h-full bg-red-600 opacity-30 animate-pulse" />
-        </div>
-
-        {/* Hero Content */}
-        <div className="relative z-10 text-center px-4 max-w-6xl mx-auto py-12 pt-28">
-          {/* Logo */}
-          <div className="mb-8 md:mb-10 flex justify-center">
-            <div className="relative group">
-              <div className="absolute inset-0 bg-red-600 rounded-full blur-2xl opacity-40 group-hover:opacity-60 transition-opacity duration-300" />
-              <div className="relative bg-black/80 backdrop-blur-sm rounded-3xl p-6 md:p-8 border-4 border-red-600 shadow-2xl transform group-hover:scale-105 transition-transform duration-300">
-                <img src={TEAM_LOGO} alt="MTR Logo" className="w-24 h-24 md:w-32 md:h-32 object-contain" />
-              </div>
-            </div>
-          </div>
-
-          {/* Title */}
-          <h1 className="mb-4 md:mb-6">
-            <span className="block text-6xl sm:text-8xl md:text-9xl lg:text-[12rem] font-black tracking-wider drop-shadow-2xl text-red-600 animate-pulse">
-              MTR
-            </span>
-          </h1>
-
-          {/* Badge */}
-          <div className="flex justify-center mb-6">
-            <div className="inline-block bg-red-600/20 backdrop-blur-sm border border-red-600/50 rounded-full px-6 py-3 md:px-8 md:py-4">
-              <span className="text-white text-sm sm:text-base md:text-xl tracking-wide">
-                {lang === "ar"
-                  ? "تدريب البرازيلي جوجيتسو · فنون قتالية متقدمة"
-                  : "Elite Brazilian Jiu-Jitsu Training | Mixed Martial Arts Excellence"}
-              </span>
-            </div>
-          </div>
-
-          {/* Tagline */}
-          <p className="text-gray-300 text-base sm:text-lg md:text-2xl mb-10 md:mb-14 px-2 tracking-wide">
-            {lang === "ar"
-              ? "الأبطال يُصنعون — لا يولدون. مسيرة انتصارات لا تتوقف."
-              : "Champions Rise. Legends Are Made. Victory Is Ours."}
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center px-4 mb-8">
+        <nav className="mtr-nav" aria-label="Primary navigation">
+          {t.nav.map(([id, label]) => (
             <button
-              onClick={() => document.getElementById("journey")?.scrollIntoView({ behavior: "smooth" })}
-              className="bg-red-600 hover:bg-red-700 text-white border-2 border-red-600 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 w-full sm:w-auto min-w-[200px] px-8 py-4 rounded-full text-lg font-bold"
+              key={id}
+              className={activeSection === id ? "is-active" : ""}
+              onClick={() => scrollTo(id)}
             >
-              {lang === "ar" ? "مسيرتنا" : "Our Legacy"}
+              {label}
             </button>
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-black text-white hover:bg-gray-900 border-2 border-white shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 w-full sm:w-auto min-w-[200px] px-8 py-4 rounded-full text-lg font-bold flex items-center justify-center gap-2"
-            >
-              <Instagram size={20} /> {lang === "ar" ? "تابعنا" : "Follow Us"}
-            </a>
-          </div>
+          ))}
+        </nav>
 
-          {/* Scroll arrow */}
-          <div className="hidden sm:block">
-            <ChevronDown size={32} className="text-red-600 mx-auto animate-bounce drop-shadow-lg" />
-          </div>
+        <div className="mtr-header-actions">
+          <button
+            className="mtr-language"
+            onClick={() => setLang(isArabic ? "en" : "ar")}
+            aria-label={isArabic ? "Switch to English" : "التبديل للعربية"}
+          >
+            {isArabic ? "EN" : "ع"}
+          </button>
+          <a className="mtr-header-cta" href={instagramUrl} target="_blank" rel="noreferrer">
+            {t.join}
+            <ArrowUpRight size={17} strokeWidth={2} />
+          </a>
+          <button
+            className="mtr-menu-button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-label="Toggle navigation"
+          >
+            {menuOpen ? <X /> : <Menu />}
+          </button>
         </div>
-      </section>
 
-      {/* ──────────────── ABOUT ──────────────── */}
-      <section id="about" className="py-16 md:py-24 px-4 bg-white">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12 md:mb-16">
-            <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-4 md:mb-6 px-2">
-              About <span className="underline decoration-red-600 decoration-4 underline-offset-8">Us</span>
-            </h2>
-            <p className="text-gray-600 text-base md:text-lg max-w-3xl mx-auto px-4">
-              MTR is a community of dedicated athletes committed to pushing boundaries and achieving greatness together.
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-8">
-            {[
-              {
-                icon: Target,
-                title: "Our Mission",
-                desc: "To inspire and empower athletes to reach their full potential through dedication, teamwork, and relentless pursuit of excellence.",
-              },
-              {
-                icon: Trophy,
-                title: "Excellence",
-                desc: "We strive for excellence in every training session, every competition, and every moment. Success is built on consistent effort.",
-              },
-              {
-                icon: Users,
-                title: "Brotherhood",
-                desc: "More than a team, we're a family. We support, motivate, and push each other to become the best versions of ourselves.",
-              },
-            ].map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <div key={i} className="text-center group px-2">
-                  <div className="mb-4 md:mb-6 flex justify-center">
-                    <div className="bg-gray-800 group-hover:bg-red-600 transition-colors duration-300 rounded-xl md:rounded-2xl p-4 md:p-6 inline-block">
-                      <Icon className="h-8 w-8 md:h-10 md:w-10 text-white" />
-                    </div>
-                  </div>
-                  <h3 className="text-xl md:text-2xl font-black text-gray-900 mb-3 md:mb-4">{item.title}</h3>
-                  <p className="text-gray-600 leading-relaxed text-sm md:text-base">{item.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ──────────────── STATS ──────────────── */}
-      <section className="py-12 md:py-16 px-4 bg-red-600">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 md:gap-8 text-center">
-            {[
-              { value: "200+", label: "Medals Won", desc: "in national and international competitions since 2021" },
-              { value: "#1", label: "Egypt's Top Ranked", desc: "champion in the Middle East" },
-              { value: "300+", label: "Athletes Trained", desc: "with world-class coaching and programs" },
-            ].map((stat, i) => (
-              <div key={i} className="col-span-1">
-                <div className="text-4xl md:text-6xl font-black text-white mb-2">{stat.value}</div>
-                <div className="text-white text-lg md:text-xl font-bold mb-1">{stat.label}</div>
-                <div className="text-red-200 text-xs md:text-sm">{stat.desc}</div>
-              </div>
+        {menuOpen && (
+          <nav className="mtr-mobile-menu" aria-label="Mobile navigation">
+            {t.nav.map(([id, label]) => (
+              <button key={id} onClick={() => scrollTo(id)}>{label}</button>
             ))}
-          </div>
-        </div>
-      </section>
+            <a href={instagramUrl} target="_blank" rel="noreferrer">{t.join}</a>
+          </nav>
+        )}
+      </header>
 
-      {/* ──────────────── JOURNEY / TIMELINE ──────────────── */}
-      <section id="journey" className="py-16 md:py-24 px-4 bg-gray-50">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12 md:mb-16">
-            <div className="flex justify-center mb-4 md:mb-6">
-              <div className="bg-red-600 rounded-xl md:rounded-2xl p-3 md:p-4">
-                <Trophy className="h-6 w-6 md:h-8 md:w-8 text-white" />
-              </div>
+      <motion.section
+        ref={heroRef}
+        className="mtr-hero mtr-team-hero"
+        aria-labelledby="hero-title"
+        initial={reducedMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: reducedMotion ? 0 : 0.9 }}
+      >
+        <motion.div
+          className="mtr-team-visual"
+          style={{ y: !isMobile && !reducedMotion ? heroParallaxY : 0 }}
+        >
+          <motion.img
+            src="/images/mtr-team-hero.png"
+            alt={t.teamPhotoAlt}
+            fetchPriority="high"
+            initial={reducedMotion ? false : { opacity: 0.6, scale: 1.04 }}
+            animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: [1.04, 1.09] }}
+            transition={reducedMotion
+              ? { duration: 0 }
+              : { opacity: { duration: 1.1 }, scale: { duration: 24, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" } }}
+          />
+        </motion.div>
+
+        <motion.div
+          className="mtr-team-copy"
+          initial={reducedMotion ? false : { opacity: 0, y: 22 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.75, delay: reducedMotion ? 0 : 0.2 }}
+        >
+          <div className="mtr-team-watermark" aria-hidden="true" />
+          <div className="mtr-team-copy-content">
+            <p className="mtr-kicker"><span />{t.heroEyebrow}<span /></p>
+            <h1 id="hero-title">
+              <span>{t.headlineA}</span>
+              <strong>{t.headlineB}</strong>
+            </h1>
+            <p className="mtr-intro">{t.intro}</p>
+            <div className="mtr-hero-actions">
+              <button className="mtr-button mtr-button-primary" onClick={() => scrollTo("join")}>
+                {t.ctaAction}
+                <ArrowUpRight size={18} />
+              </button>
+              <button className="mtr-button mtr-button-secondary" onClick={() => scrollTo("programs")}>
+                {t.explore}
+                <ArrowLeft size={18} />
+              </button>
             </div>
-            <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-3 md:mb-4 px-2">
-              <span className="text-red-600">CHAMPIONSHIP</span> JOURNEY
-            </h2>
-            <p className="text-gray-600 text-sm md:text-lg px-4">
-              A legacy built on victories, dedication, and unwavering pursuit of excellence
-            </p>
-            <p className="text-gray-500 text-sm md:text-base mt-2 px-4">
-              From humble beginnings to championship glory — the journey of MTR
-            </p>
+            <div className="mtr-hero-stats" aria-label={isArabic ? "إحصائيات الأكاديمية" : "Academy statistics"}>
+              <div><strong>{t.statOne}</strong><span>{t.statOneText}</span></div>
+              <div><strong>{t.statTwo}</strong><span>{t.statTwoText}</span></div>
+              <div><strong>{t.statThree}</strong><span>{t.statThreeText}</span></div>
+            </div>
           </div>
+        </motion.div>
+      </motion.section>
 
-          <div className="relative">
-            {/* Timeline line - desktop */}
-            <div className="hidden md:block absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-red-600" />
-            {/* Timeline line - mobile */}
-            <div className="md:hidden absolute left-4 top-0 bottom-0 w-0.5 bg-red-600" />
-
-            <div className="space-y-10 md:space-y-16">
-              {[
-                {
-                  year: "2021",
-                  title: "The Beginning",
-                  desc: "MTR was founded with a vision to create champions and inspire excellence in athletic performance.",
-                },
-                {
-                  year: "2022",
-                  title: "Building Champions",
-                  desc: "Rapid growth with athletes winning medals in local and regional competitions. Our training methods prove successful.",
-                },
-                {
-                  year: "2023",
-                  title: "International Recognition",
-                  desc: "Breaking into international competitions with athletes representing Egypt on the world stage. Training over 200 people.",
-                },
-                {
-                  year: "2024",
-                  title: "Elite Status",
-                  desc: "Over 200 medals won, 10+ international athletes, 30+ local champions. Training 300+ people with Egypt's #1 ranked champion.",
-                },
-                {
-                  year: "2025",
-                  title: "Championship Glory",
-                  desc: "Dominating the competition with victories at AJP and National Championships. Our athletes continue to set new standards of excellence.",
-                },
-              ].map((item, i) => (
-                <div key={i} className={`relative flex items-center gap-4 md:gap-0 ${i % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"}`}>
-                  {/* Content */}
-                  <div className={`pl-10 md:pl-0 flex-1 md:max-w-[45%] ${i % 2 === 0 ? "md:pr-16 md:text-right" : "md:pl-16 md:text-left"}`}>
-                    <div className="bg-white rounded-2xl p-5 md:p-6 shadow-lg border border-gray-100 hover:border-red-200 transition-colors">
-                      <div className="text-red-600 font-black text-2xl md:text-3xl mb-1">{item.year}</div>
-                      <h3 className="text-lg md:text-xl font-black text-gray-900 mb-2">{item.title}</h3>
-                      <p className="text-gray-600 text-sm md:text-base leading-relaxed">{item.desc}</p>
-                    </div>
-                  </div>
-
-                  {/* Center dot */}
-                  <div className="absolute left-4 md:left-1/2 md:-translate-x-1/2 w-4 h-4 rounded-full bg-red-600 border-4 border-white shadow-lg z-10" />
-                </div>
+      <section className="mtr-story" id="story">
+        <div className="mtr-section-heading">
+          <p>{t.storyLabel}</p>
+          <span>01</span>
+        </div>
+        <div className="mtr-story-grid">
+          <h2>{t.storyTitle}</h2>
+          <div>
+            <p>{t.storyBody}</p>
+            <ul>
+              {[t.storyPointA, t.storyPointB, t.storyPointC].map((point) => (
+                <li key={point}><span /><b>{point}</b></li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* ──────────────── COACH ──────────────── */}
-      <section id="coach" className="py-16 md:py-24 px-4 bg-white">
-        <div className="max-w-5xl mx-auto">
-
-          {/* Section header */}
-          <div className="text-center mb-10 md:mb-14">
-            <div className="inline-flex items-center gap-2 bg-red-50 border border-red-100 rounded-full px-5 py-2 text-red-600 text-sm font-bold mb-4">
-              <Award className="h-4 w-4" />
-              {lang === "ar" ? "حزام أسود — البرازيلي جوجيتسو" : "Black Belt — Brazilian Jiu-Jitsu"}
-            </div>
-            <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-3">
-              {lang === "ar" ? (
-                <>العقل المؤسس لـ <span className="text-red-600">MTR</span></>
-              ) : (
-                <>The visionary behind <span className="text-red-600">MTR</span></>
-              )}
-            </h2>
-            <p className="text-gray-500 text-base max-w-xl mx-auto">
-              {lang === "ar"
-                ? "أكثر من 200 ميدالية · تدريب 300+ لاعب · 40+ بطل · مؤسس أكاديمية MTR"
-                : "200+ medals · 300+ athletes trained · 40+ champions · Founder of MTR Academy"}
-            </p>
-          </div>
-
-          {/* Photo — centered */}
-          <div className="flex justify-center mb-10 md:mb-14">
-            <div className="relative w-full max-w-md">
-              <div className="absolute -inset-4 bg-red-600/15 rounded-3xl blur-2xl" />
-              <img
-                src={TEAM_FULL}
-                alt="Coach Momen Tarek"
-                className="relative rounded-3xl shadow-2xl w-full object-cover object-top aspect-[3/4] md:aspect-[4/5]"
-              />
-              <div className="absolute bottom-4 left-4 right-4 bg-black/75 backdrop-blur-sm rounded-2xl px-5 py-4 text-center">
-                <div className="text-white font-black text-xl">مؤمن طارق</div>
-                <div className="text-red-400 text-sm font-semibold mt-0.5">
-                  {lang === "ar" ? "حزام أسود BJJ · مؤسس ومالك أكاديمية MTR" : "BJJ Black Belt · Founder & Head Coach, MTR Academy"}
-                </div>
+      <section className="mtr-programs" id="programs">
+        <div className="mtr-section-heading mtr-section-heading-dark">
+          <p>{t.programsLabel}</p>
+          <span>02</span>
+        </div>
+        <h2>{t.programsTitle}</h2>
+        <div className="mtr-program-grid">
+          {[
+            { name: t.programNames[0], text: t.programTexts[0], image: "/course-agility.png", number: "01" },
+            { name: t.programNames[1], text: t.programTexts[1], image: "/course-strength.png", number: "02" },
+            { name: t.programNames[2], text: t.programTexts[2], image: "/hero-bg.png", number: "03" },
+          ].map((program) => (
+            <article className="mtr-program-card" key={program.number}>
+              <img src={program.image} alt="" loading="lazy" />
+              <div className="mtr-program-shade" />
+              <span className="mtr-program-number">{program.number}</span>
+              <div className="mtr-program-content">
+                <h3>{program.name}</h3>
+                <p>{program.text}</p>
+                <a href={instagramUrl} target="_blank" rel="noreferrer">
+                  {t.programAction}
+                  <ArrowUpRight size={16} />
+                </a>
               </div>
-            </div>
-          </div>
-
-          {/* Stats row */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-            {[
-              { n: "200+", ar: "ميدالية",         en: "Medals" },
-              { n: "150+", ar: "منافسة",           en: "Competitions" },
-              { n: "300+", ar: "لاعب تدرّب",       en: "Athletes Trained" },
-              { n: "40+",  ar: "بطل متخرج",        en: "Champions" },
-            ].map((s) => (
-              <div key={s.ar} className="bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
-                <div className="text-2xl font-black text-[#E7000B]">{s.n}</div>
-                <div className="text-gray-500 text-sm mt-0.5 font-semibold">{lang === "ar" ? s.ar : s.en}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* Achievements grid */}
-          <div className="grid md:grid-cols-2 gap-4 md:gap-6">
-            {[
-              {
-                icon: Award,
-                ar_title: "حزام أسود BJJ",
-                en_title: "BJJ Black Belt",
-                ar_desc: "حاصل على الحزام الأسود في البرازيلي جوجيتسو، مع خبرة تزيد على 10 سنوات في التدريب والمنافسة على أعلى مستوى في مصر.",
-                en_desc: "Holds a Black Belt in Brazilian Jiu-Jitsu with over 10 years of elite training and competition experience across Egypt.",
-              },
-              {
-                icon: Star,
-                ar_title: "إنجازات تنافسية",
-                en_title: "Competitive Excellence",
-                ar_desc: "فاز بذهبيات متعددة في بطولات AJP الرسمية Gi وNo-Gi، وشارك في أكثر من 150 منافسة على مستوى الجمهورية.",
-                en_desc: "Multiple gold medals at AJP official tournaments in both Gi and No-Gi divisions, with 150+ competition appearances.",
-              },
-              {
-                icon: Trophy,
-                ar_title: "مؤسس أكاديمية MTR",
-                en_title: "MTR Academy Founder",
-                ar_desc: "أسّس فريق MTR ليصبح أحد أنجح الأكاديميات في مصر، مُخرِّجاً أبطالاً على المستويين المحلي والدولي.",
-                en_desc: "Founded MTR, building one of Egypt's most successful BJJ academies, producing national and international champions.",
-              },
-              {
-                icon: Users,
-                ar_title: "مدرب متميز",
-                en_title: "Elite Coaching",
-                ar_desc: "قدّم أكثر من 300 لاعب على مدار مسيرته، وطوّر 40+ بطلاً بينهم لاعبون يمثلون مصر على الساحة الدولية.",
-                en_desc: "Trained 300+ athletes throughout his career, developing 40+ champions including athletes representing Egypt internationally.",
-              },
-            ].map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <div key={i} className="flex gap-4 bg-gray-50 border border-gray-100 rounded-2xl p-5">
-                  <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
-                    <Icon className="h-5 w-5 text-red-600" />
-                  </div>
-                  <div>
-                    <div className="font-black text-gray-900 mb-0.5">{lang === "ar" ? item.ar_title : item.en_title}</div>
-                    <div className="text-gray-600 text-sm leading-relaxed">{lang === "ar" ? item.ar_desc : item.en_desc}</div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Quote */}
-          <div className="mt-10 border-r-4 border-red-600 pr-5 text-gray-700 text-base md:text-lg max-w-2xl mx-auto text-center italic">
-            {lang === "ar"
-              ? "«الأبطال لا يولدون — يُصنعون بالعرق والمثابرة والإرادة التي لا تُكسر.»"
-              : '"Champions are not born, they are forged through sweat, perseverance, and an unbreakable will."'}
-          </div>
-
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* ──────────────── INSTAGRAM / GALLERY ──────────────── */}
-      <section className="py-16 md:py-24 px-4 bg-gray-900">
-        <div className="max-w-6xl mx-auto text-center">
-          <div className="flex justify-center mb-4">
-            <div className="bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-600 p-3 rounded-2xl">
-              <Instagram className="h-8 w-8 text-white" />
-            </div>
+      <section className="mtr-coach" id="coach">
+        <div className="mtr-coach-photo">
+          <img src="/team.png" alt={t.coachName} loading="lazy" />
+          <div className="mtr-coach-caption">
+            <span>{t.coachLabel}</span>
+            <b>{t.coachName}</b>
           </div>
-          <h2 className="text-3xl md:text-5xl font-black text-white mb-4">
-            {lang === "ar" ? <>تابع <span className="text-red-600">مسيرتنا</span></> : <>Follow Our <span className="text-red-600">Journey</span></>}
-          </h2>
-          <p className="text-gray-400 text-base md:text-lg mb-10 max-w-2xl mx-auto">
-            {lang === "ar"
-              ? "تابعنا على انستاغرام لمتابعة آخر التدريبات والإنجازات ولحظات الفريق."
-              : "Follow us on Instagram to see our latest training sessions, achievements, and team moments."}
-          </p>
-
-          {/* Team Photo */}
-          <div className="relative rounded-3xl overflow-hidden shadow-2xl mb-10 max-w-3xl mx-auto">
-            <img src={TEAM_BG} alt="MTR Team" className="w-full object-cover aspect-video" />
-            <div className="absolute inset-0 bg-black/30 flex items-end">
-              <div className="p-6 text-left">
-                <div className="text-white font-black text-xl mb-1">MTR</div>
-                <div className="text-gray-300 text-sm">
-                  {lang === "ar"
-                    ? "معاً نتدرب، معاً ننتصر، معاً نرتقي."
-                    : "United by passion, driven by excellence. Together we train, together we win."}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-gradient-to-r from-red-600 to-red-700 text-white px-8 py-4 rounded-full font-bold text-lg hover:from-red-700 hover:to-red-800 transition-all transform hover:scale-105 shadow-xl"
-          >
-            <Instagram size={20} /> {lang === "ar" ? "تابعنا على انستاغرام" : "View More on Instagram"}
-          </a>
+        </div>
+        <div className="mtr-coach-copy">
+          <p className="mtr-coach-label">{t.coachLabel}</p>
+          <h2>{t.coachName}</h2>
+          <p className="mtr-coach-role">{t.coachRole}</p>
+          <p className="mtr-coach-body">{t.coachBody}</p>
+          <blockquote>“{t.coachQuote}”</blockquote>
         </div>
       </section>
 
-      {/* ──────────────── CONTACT / CTA ──────────────── */}
-      <section id="contact" className="py-16 md:py-24 px-4 bg-black relative overflow-hidden">
-        {/* Background */}
-        <div className="absolute inset-0">
-          <img src={TEAM_BG} alt="" className="w-full h-full object-cover opacity-10" />
-          <div className="absolute inset-0 bg-black/90" />
+      <section className="mtr-results" id="results">
+        <div className="mtr-section-heading">
+          <p>{t.resultsLabel}</p>
+          <span>04</span>
         </div>
+        <h2>{t.resultsTitle}</h2>
+        <div className="mtr-results-grid">
+          {t.results.map(([value, label]) => (
+            <div key={label}>
+              <strong>{value}</strong>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <div className="relative max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-red-600/20 border border-red-600/40 rounded-full px-5 py-2 text-red-400 text-sm font-semibold mb-6">
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            {lang === "ar" ? "تواصل معنا" : "Get In Touch"}
-          </div>
-          <h2 className="text-3xl md:text-5xl font-black text-white mb-4">
-            {lang === "ar"
-              ? <>هل أنت مستعد لتجاوز <span className="text-red-600">حدودك؟</span></>
-              : <>Ready to push your <span className="text-red-600">limits?</span></>}
-          </h2>
-          <p className="text-gray-400 text-base md:text-lg mb-10 max-w-2xl mx-auto">
-            {lang === "ar"
-              ? "انضم لمجتمع MTR من اللاعبين المتميزين وخذ تدريبك لمستوى أعلى. تواصل معنا اليوم."
-              : "Join our community of dedicated athletes and take your training to the next level. Get in touch with us today."}
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-full font-bold text-lg transition-all transform hover:scale-105 shadow-xl"
-            >
-              <Instagram size={20} /> {lang === "ar" ? "تابعنا على انستاغرام" : "Follow Us on Instagram"}
+      {storeProducts.length > 0 && (
+        <section className="mtr-store-preview" id="store">
+          <div className="mtr-store-heading">
+            <div>
+              <p>{isArabic ? "MTR OFFICIAL STORE" : "MTR OFFICIAL STORE"}</p>
+              <h2>{isArabic ? "ارتدِ المعيار." : "WEAR THE STANDARD."}</h2>
+            </div>
+            <a href="/store">
+              {isArabic ? "عرض المتجر" : "VISIT STORE"}
+              {isArabic ? <ArrowLeft size={16} /> : <ArrowUpRight size={16} />}
             </a>
           </div>
+          <div className="mtr-store-grid">
+            {storeProducts.slice(0, 4).map((product) => (
+              <a key={product.id} href={`/store/${product.id}`} className="mtr-store-card">
+                {product.imageUrl ? (
+                  <img src={product.imageUrl} alt={product.name} loading="lazy" />
+                ) : (
+                  <div className="mtr-store-card-fallback">MTR</div>
+                )}
+                <div>
+                  <span>{product.category || (isArabic ? "منتج رسمي" : "Official product")}</span>
+                  <h3>{product.name}</h3>
+                  <strong>{(product.discountPrice ?? product.price).toLocaleString(isArabic ? "ar-EG" : "en-EG")} EGP</strong>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="mtr-lead" id="join">
+        <div className="mtr-lead-copy">
+          <p>{isArabic ? "انضم إلى MTR" : "JOIN MTR"}</p>
+          <h2>{isArabic ? "ابدأ رحلتك الآن." : "START YOUR JOURNEY."}</h2>
+          <span>{isArabic ? "سيصل تسجيل اهتمامك إلى فريق الأكاديمية وCRM مباشرة." : "Your interest goes directly to the MTR team and CRM."}</span>
         </div>
+        {leadSent ? (
+          <div className="mtr-lead-success" role="status">
+            <strong>{isArabic ? "تم استلام طلبك" : "Your request has been received"}</strong>
+            <button type="button" onClick={() => setLeadSent(false)}>
+              {isArabic ? "إرسال طلب جديد" : "Send another request"}
+            </button>
+          </div>
+        ) : (
+          <form className="mtr-lead-form" onSubmit={submitLead}>
+            <input
+              value={leadName}
+              onChange={(event) => setLeadName(event.target.value)}
+              placeholder={isArabic ? "الاسم الكامل" : "Full name"}
+              required
+              minLength={2}
+            />
+            <input
+              value={leadPhone}
+              onChange={(event) => setLeadPhone(event.target.value)}
+              placeholder={isArabic ? "رقم الهاتف" : "Phone number"}
+              required
+              inputMode="tel"
+            />
+            <input
+              value={leadEmail}
+              onChange={(event) => setLeadEmail(event.target.value)}
+              placeholder={isArabic ? "البريد الإلكتروني (اختياري)" : "Email (optional)"}
+              type="email"
+            />
+            <select value={leadInterest} onChange={(event) => setLeadInterest(event.target.value)}>
+              <option value="bjj">{isArabic ? "البرازيلي جوجيتسو" : "Brazilian Jiu-Jitsu"}</option>
+              <option value="mma">{isArabic ? "الفنون القتالية المختلطة" : "MMA"}</option>
+              <option value="youth">{isArabic ? "الناشئين" : "Youth"}</option>
+              <option value="competition">{isArabic ? "المنافسة" : "Competition"}</option>
+              <option value="fitness">{isArabic ? "اللياقة البدنية" : "Fitness"}</option>
+            </select>
+            <button type="submit" disabled={leadSending}>
+              {leadSending
+                ? (isArabic ? "جارٍ الإرسال..." : "Sending...")
+                : (isArabic ? "إرسال إلى MTR" : "SEND TO MTR")}
+            </button>
+          </form>
+        )}
       </section>
 
-      {/* ──────────────── FOOTER ──────────────── */}
-      <footer className="bg-black border-t border-white/10 py-8 px-4">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img src={TEAM_LOGO} alt="MTRS" className="w-10 h-10 rounded-xl object-contain" />
-            <div>
-              <div className="text-white font-black tracking-tight">MTR</div>
-              <div className="text-gray-500 text-xs">
-                {lang === "ar" ? "أكاديمية البرازيلي جوجيتسو" : "Elite Brazilian Jiu-Jitsu"}
-              </div>
-            </div>
-          </div>
-          <div className="text-gray-500 text-sm">
-            © {new Date().getFullYear()} MTR. {lang === "ar" ? "جميع الحقوق محفوظة." : "All rights reserved."}
-          </div>
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-gray-400 hover:text-white transition-colors"
-          >
-            <Instagram size={22} />
-          </a>
-        </div>
+      <section className="mtr-final">
+        <Instagram size={28} />
+        <h2>{t.ctaTitle}</h2>
+        <p>{t.ctaBody}</p>
+        <a href={instagramUrl} target="_blank" rel="noreferrer">
+          {t.ctaAction}
+          <ArrowUpRight size={18} />
+        </a>
+      </section>
+
+      <footer className="mtr-footer">
+        <button className="mtr-footer-brand" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+          MTR
+        </button>
+        <nav className="mtr-footer-nav" aria-label={isArabic ? "صفحات الأكاديمية" : "Academy pages"}>
+          <a href="/athletes">{isArabic ? "اللاعبون" : "Athletes"}</a>
+          <a href="/coaches">{isArabic ? "المدربون" : "Coaches"}</a>
+          <a href="/news">{isArabic ? "الأخبار" : "News"}</a>
+        </nav>
+        <p>© 2026 MTR Academy</p>
+        <a href={instagramUrl} target="_blank" rel="noreferrer">Instagram</a>
       </footer>
-    </div>
+    </main>
   );
 }

@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { adminApi } from "@/lib/admin-api";
 import { useAdminAuth } from "@/lib/admin-auth";
+import { toast } from "sonner";
 import {
   Users, Plus, Search, Filter, Phone, Mail, MessageCircle,
   ChevronRight, Star, UserCheck, ShoppingBag, User, Loader2, Send
@@ -21,6 +22,24 @@ const STATUS_COLORS: Record<string, string> = {
   lead: "bg-yellow-100 text-yellow-700",
   vip: "bg-purple-100 text-purple-700",
 };
+
+const LEAD_STAGES = [
+  ["new", "New"],
+  ["contacted", "Contacted"],
+  ["interested", "Interested"],
+  ["qualified", "Qualified"],
+  ["trial_scheduled", "Trial scheduled"],
+  ["converted", "Converted"],
+  ["not_interested", "Not interested"],
+  ["lost", "Lost"],
+] as const;
+
+function toLocalDateTime(value?: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
 
 function SendWhatsAppModal({ customer, onClose }: { customer: any; onClose: () => void }) {
   const [message, setMessage] = useState("");
@@ -91,8 +110,11 @@ function CustomerModal({ customer, onClose, onSave }: { customer?: any; onClose:
     email: customer?.email || "",
     phone: customer?.phone || "",
     whatsapp: customer?.whatsapp || "",
+    city: customer?.city || "",
     type: customer?.type || "general",
     status: customer?.status || "lead",
+    leadStatus: customer?.leadStatus || "new",
+    followUpAt: toLocalDateTime(customer?.followUpAt),
     source: customer?.source || "website",
     beltLevel: customer?.beltLevel || "",
     notes: customer?.notes || "",
@@ -107,10 +129,17 @@ function CustomerModal({ customer, onClose, onSave }: { customer?: any; onClose:
     setSaving(true);
     setError("");
     try {
+      const payload = {
+        ...form,
+        email: form.email.trim() || null,
+        phone: form.phone.trim() || null,
+        whatsapp: form.whatsapp.trim() || null,
+        followUpAt: form.followUpAt ? new Date(form.followUpAt).toISOString() : null,
+      };
       if (customer?.id) {
-        await adminApi.customers.update(customer.id, form);
+        await adminApi.customers.update(customer.id, payload);
       } else {
-        await adminApi.customers.create(form);
+        await adminApi.customers.create(payload);
       }
       onSave();
       onClose();
@@ -154,6 +183,10 @@ function CustomerModal({ customer, onClose, onSave }: { customer?: any; onClose:
               <input {...field("whatsapp")} placeholder="+201001234567" />
             </div>
             <div>
+              <label className="text-xs font-semibold text-gray-500 block mb-1">City</label>
+              <input {...field("city")} maxLength={120} />
+            </div>
+            <div>
               <label className="text-xs font-semibold text-gray-500 block mb-1">Type</label>
               <select {...field("type")} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#E7000B]">
                 <option value="general">General</option>
@@ -170,6 +203,16 @@ function CustomerModal({ customer, onClose, onSave }: { customer?: any; onClose:
                 <option value="inactive">Inactive</option>
                 <option value="vip">VIP</option>
               </select>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-gray-500 block mb-1">Lead stage</label>
+              <select {...field("leadStatus")} className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#E7000B]">
+                {LEAD_STAGES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-gray-500 block mb-1">Follow-up</label>
+              <input type="datetime-local" {...field("followUpAt")} />
             </div>
             <div>
               <label className="text-xs font-semibold text-gray-500 block mb-1">Source</label>
@@ -230,6 +273,9 @@ export function AdminCRMPage() {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [leadStageFilter, setLeadStageFilter] = useState("");
+  const [assignees, setAssignees] = useState<Array<{ id: number; name: string }>>([]);
+  const [loadError, setLoadError] = useState("");
   const [modal, setModal] = useState<{ open: boolean; customer?: any }>({ open: false });
   const [waModal, setWaModal] = useState<any>(null);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
@@ -240,11 +286,13 @@ export function AdminCRMPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError("");
     try {
-      const params: any = {};
+      const params: Record<string, string> = {};
       if (search) params.search = search;
       if (typeFilter) params.type = typeFilter;
       if (statusFilter) params.status = statusFilter;
+      if (leadStageFilter) params.leadStatus = leadStageFilter;
       const [data, statsData] = await Promise.all([
         adminApi.customers.list(params),
         adminApi.customers.stats(),
@@ -252,18 +300,42 @@ export function AdminCRMPage() {
       setCustomers(data.customers);
       setTotal(data.total);
       setStats(statsData);
-    } catch {}
-    setLoading(false);
-  }, [search, typeFilter, statusFilter]);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not load CRM records";
+      setLoadError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  }, [search, typeFilter, statusFilter, leadStageFilter]);
 
   useEffect(() => {
     load();
   }, [load]);
 
+  useEffect(() => {
+    adminApi.customers.assignees()
+      .then(setAssignees)
+      .catch((error: Error) => toast.error(`Could not load CRM assignees: ${error.message}`));
+  }, []);
+
+  const updateCustomer = async (id: number, patch: Record<string, unknown>) => {
+    try {
+      await adminApi.customers.update(id, patch);
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update this CRM record");
+    }
+  };
+
   const deleteCustomer = async (id: number) => {
     if (!confirm("Delete this customer?")) return;
-    await adminApi.customers.delete(id);
-    load();
+    try {
+      await adminApi.customers.delete(id);
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete this customer");
+    }
   };
 
   const toggleSelect = (id: number) => {
@@ -377,6 +449,16 @@ export function AdminCRMPage() {
             <option value="vip">VIP</option>
             <option value="inactive">Inactive</option>
           </select>
+          <label className="sr-only" htmlFor="lead-stage-filter">Filter by lead stage</label>
+          <select
+            id="lead-stage-filter"
+            value={leadStageFilter}
+            onChange={(event) => setLeadStageFilter(event.target.value)}
+            className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-[#E7000B]"
+          >
+            <option value="">All lead stages</option>
+            {LEAD_STAGES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
         </div>
       </div>
 
@@ -429,6 +511,12 @@ export function AdminCRMPage() {
         </div>
       )}
 
+      {loadError && !loading && (
+        <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-semibold text-red-700">
+          {loadError}
+        </div>
+      )}
+
       {/* Table */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {loading ? (
@@ -455,6 +543,9 @@ export function AdminCRMPage() {
                   <th className="text-left text-xs font-bold uppercase tracking-wider text-gray-500 px-4 py-3">Contact</th>
                   <th className="text-left text-xs font-bold uppercase tracking-wider text-gray-500 px-4 py-3">Type</th>
                   <th className="text-left text-xs font-bold uppercase tracking-wider text-gray-500 px-4 py-3">Status</th>
+                  <th className="text-left text-xs font-bold uppercase tracking-wider text-gray-500 px-4 py-3">Pipeline stage</th>
+                  <th className="text-left text-xs font-bold uppercase tracking-wider text-gray-500 px-4 py-3">Assigned to</th>
+                  <th className="text-left text-xs font-bold uppercase tracking-wider text-gray-500 px-4 py-3">Follow-up</th>
                   <th className="text-left text-xs font-bold uppercase tracking-wider text-gray-500 px-4 py-3">Belt</th>
                   <th className="text-left text-xs font-bold uppercase tracking-wider text-gray-500 px-4 py-3">Source</th>
                   <th className="text-right text-xs font-bold uppercase tracking-wider text-gray-500 px-4 py-3">Actions</th>
@@ -505,6 +596,39 @@ export function AdminCRMPage() {
                       <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${STATUS_COLORS[c.status] || "bg-gray-100 text-gray-600"}`}>
                         {c.status}
                       </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <select
+                        aria-label={`Lead stage for ${c.name}`}
+                        value={c.leadStatus || "new"}
+                        disabled={!hasPermission("crm:write")}
+                        onChange={(event) => void updateCustomer(c.id, { leadStatus: event.target.value })}
+                        className="max-w-40 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs disabled:bg-gray-50"
+                      >
+                        {LEAD_STAGES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      </select>
+                    </td>
+                    <td className="px-4 py-3">
+                      <select
+                        aria-label={`Assignee for ${c.name}`}
+                        value={c.assignedAdminId ?? ""}
+                        disabled={!hasPermission("crm:write")}
+                        onChange={(event) => void updateCustomer(c.id, { assignedAdminId: event.target.value ? Number(event.target.value) : null })}
+                        className="max-w-40 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs disabled:bg-gray-50"
+                      >
+                        <option value="">Unassigned</option>
+                        {assignees.map((assignee) => <option key={assignee.id} value={assignee.id}>{assignee.name}</option>)}
+                      </select>
+                    </td>
+                    <td className="px-4 py-3">
+                      <input
+                        aria-label={`Follow-up date for ${c.name}`}
+                        type="datetime-local"
+                        value={toLocalDateTime(c.followUpAt)}
+                        disabled={!hasPermission("crm:write")}
+                        onChange={(event) => void updateCustomer(c.id, { followUpAt: event.target.value ? new Date(event.target.value).toISOString() : null })}
+                        className="w-44 rounded-lg border border-gray-200 px-2 py-1.5 text-xs disabled:bg-gray-50"
+                      />
                     </td>
                     <td className="px-4 py-3">
                       <span className="text-xs text-gray-500">{c.beltLevel || "—"}</span>

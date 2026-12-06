@@ -3,7 +3,8 @@ import { Link, useLocation } from "wouter";
 import {
   LayoutDashboard, BookOpen, ShoppingBag, Users, ShoppingCart, List,
   LogOut, Settings, UserCog, Menu, X, MessageCircle, ChevronDown, ChevronRight,
-  Dumbbell, CalendarCheck, BarChart3, UserCheck, ClipboardList
+  Dumbbell, CalendarCheck, BarChart3, UserCheck, ClipboardList, PanelsTopLeft, Images,
+  Newspaper, ContactRound
 } from "lucide-react";
 import { useAdminAuth } from "@/lib/admin-auth";
 
@@ -12,20 +13,32 @@ const navGroups = [
     label: "Overview",
     links: [
       { icon: LayoutDashboard, label: "Dashboard",  href: "/admin" },
-      { icon: BarChart3,       label: "Reports",    href: "/admin/reports", perm: "crm:read" },
+      { icon: BarChart3,       label: "Reports",    href: "/admin/reports", perm: "gym:read" },
     ],
   },
   {
     label: "Gym Management",
     links: [
-      { icon: CalendarCheck, label: "Classes & Schedule", href: "/admin/gym",     perm: "crm:read" },
-      { icon: UserCheck,     label: "Members",            href: "/admin/members", perm: "crm:read" },
+      { icon: CalendarCheck, label: "Classes & Schedule", href: "/admin/gym",     perm: "gym:read" },
+      { icon: UserCheck,     label: "Members",            href: "/admin/members", perm: "players:read" },
+      { icon: UserCheck,     label: "Players",            href: "/admin/players", perm: "players:read" },
+      { icon: Dumbbell,      label: "Coaches",            href: "/admin/coaches", perm: "coaches:read" },
+      { icon: ContactRound, label: "Athlete profiles", href: "/admin/athlete-profiles", perm: "athletes:read" },
+      { icon: ContactRound, label: "Coach profiles", href: "/admin/coach-profiles", perm: "coaches:read" },
+    ],
+  },
+  {
+    label: "Website",
+    links: [
+      { icon: PanelsTopLeft, label: "Page editor", href: "/admin/website", perm: "website:read" },
+      { icon: Images, label: "Media library", href: "/admin/media", perm: "media:read" },
+      { icon: Newspaper, label: "Newsroom", href: "/admin/news", perm: "news:read" },
     ],
   },
   {
     label: "CRM",
     links: [
-      { icon: Users, label: "All Customers", href: "/admin/crm", perm: "crm:read" },
+      { icon: Users, label: "All Customers", href: "/admin/crm", perm: "customers:read" },
     ],
   },
   {
@@ -41,11 +54,13 @@ const navGroups = [
     links: [
       { icon: Users,        label: "Enrollments", href: "/admin/enrollments", perm: "enrollments:read" },
       { icon: ShoppingCart, label: "Orders",      href: "/admin/orders",      perm: "orders:read" },
+      { icon: Settings,     label: "Store Settings", href: "/admin/store/settings", perm: "settings:read" },
     ],
   },
   {
     label: "System",
     links: [
+      { icon: LayoutDashboard, label: "Control Room", href: "/admin/control-room", perm: "control:read" },
       { icon: UserCog,  label: "Admin Users",   href: "/admin/users",    perm: "users:read" },
       { icon: Settings, label: "Site Settings", href: "/admin/settings", perm: "settings:read" },
     ],
@@ -151,6 +166,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => setMobileOpen(true)}
               className="md:hidden p-2 text-gray-500 hover:text-[#101828]"
+              aria-label="Open admin navigation"
+              aria-expanded={mobileOpen}
             >
               <Menu size={22} />
             </button>

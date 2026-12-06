@@ -44,7 +44,11 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const hasPermission = (permission: string) => {
     if (!user) return false;
     if (user.role === "super_admin") return true;
-    return user.permissions?.includes(permission) ?? false;
+    const permissions = user.permissions ?? [];
+    if (permissions.includes(permission)) return true;
+    if (permission.startsWith("customers:")) return permissions.includes(`crm:${permission.split(":")[1]}`);
+    if (permission.startsWith("crm:")) return permissions.includes(`customers:${permission.split(":")[1]}`);
+    return false;
   };
 
   return (

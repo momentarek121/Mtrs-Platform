@@ -38,4 +38,6 @@ export const gymApi = {
     const qs = new URLSearchParams(Object.entries(params || {}).filter(([, v]) => v) as any).toString();
     return req<any[]>(`/gym/members${qs ? "?" + qs : ""}`);
   },
+  updateMember: (id: number, data: any) =>
+    req<any>(`/gym/members/${id}`, { method: "PUT", body: JSON.stringify(data) }),
 };

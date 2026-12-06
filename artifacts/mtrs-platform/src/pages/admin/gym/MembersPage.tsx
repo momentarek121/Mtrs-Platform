@@ -2,12 +2,12 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "wouter";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { gymApi } from "@/lib/gym-api";
-import { adminApi } from "@/lib/admin-api";
 import {
   Users, Search, Filter, UserPlus, Phone, MessageCircle,
   Award, Clock, ChevronRight, Loader2, Edit2, X
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAdminAuth } from "@/lib/admin-auth";
 
 const BELT_CONFIG: Record<string, { bg: string; text: string }> = {
   white:   { bg: "bg-gray-200",   text: "text-gray-800" },
@@ -48,7 +48,7 @@ function EditMemberModal({ member, onClose, onSave }: { member: any; onClose: ()
   const save = async () => {
     setSaving(true);
     try {
-      await adminApi.customers.update(member.id, { ...member, ...form });
+      await gymApi.updateMember(member.id, form);
       toast.success("Member updated!");
       onSave();
       onClose();
@@ -101,7 +101,7 @@ function EditMemberModal({ member, onClose, onSave }: { member: any; onClose: ()
             </div>
             <div>
               <label className="text-xs font-bold text-gray-400 uppercase block mb-1">Monthly Fee (EGP)</label>
-              <input type="number" value={form.monthly_fee} onChange={e => set("monthly_fee", parseInt(e.target.value))}
+              <input type="number" min="0" value={form.monthly_fee} onChange={e => set("monthly_fee", Number(e.target.value || 0))}
                 className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-red-500" />
             </div>
           </div>
@@ -134,26 +134,34 @@ function EditMemberModal({ member, onClose, onSave }: { member: any; onClose: ()
   );
 }
 
-export function MembersPage() {
+export function MembersPage({ playerOnly = false }: { playerOnly?: boolean }) {
+  const { hasPermission } = useAdminAuth();
   const [members, setMembers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [beltFilter, setBeltFilter] = useState("all");
   const [editMember, setEditMember] = useState<any>(null);
+  const [loadError, setLoadError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError("");
     try {
       const params: any = {};
       if (search) params.search = search;
       if (statusFilter !== "all") params.status = statusFilter;
       if (beltFilter !== "all") params.belt = beltFilter;
+      if (playerOnly) params.type = "player";
       const data = await gymApi.members(params);
       setMembers(data);
-    } catch (e: any) { toast.error(e.message); }
-    setLoading(false);
-  }, [search, statusFilter, beltFilter]);
+    } catch (e: any) {
+      setLoadError(e.message);
+      toast.error(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [search, statusFilter, beltFilter, playerOnly]);
 
   useEffect(() => {
     const t = setTimeout(() => load(), 300);
@@ -165,13 +173,17 @@ export function MembersPage() {
       <div className="p-4 md:p-6 lg:p-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-2xl font-black text-[#101828]">Members</h1>
-            <p className="text-gray-500 text-sm mt-0.5">Manage gym members, belts, and memberships</p>
+            <h1 className="text-2xl font-black text-[#101828]">{playerOnly ? "Players" : "Members"}</h1>
+            <p className="text-gray-500 text-sm mt-0.5">
+              {playerOnly ? "Player records, training status, and attendance" : "Manage gym members, belts, and memberships"}
+            </p>
           </div>
-          <Link href="/admin/crm/new"
-            className="bg-[#E7000B] text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 hover:bg-red-700 transition-colors">
-            <UserPlus size={16} /> Add Member
-          </Link>
+          {hasPermission("customers:write") && (
+            <Link href="/admin/crm"
+              className="bg-[#E7000B] text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 hover:bg-red-700 transition-colors">
+              <UserPlus size={16} /> Add Member
+            </Link>
+          )}
         </div>
 
         {/* Summary cards */}
@@ -219,6 +231,8 @@ export function MembersPage() {
           <div className="space-y-3">
             {[1,2,3,4].map(i => <div key={i} className="h-20 bg-gray-100 rounded-2xl animate-pulse" />)}
           </div>
+        ) : loadError ? (
+          <div role="alert" className="rounded-2xl border border-red-100 bg-red-50 px-5 py-8 text-center text-sm font-semibold text-red-700">{loadError}</div>
         ) : members.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
             <Users size={40} className="mx-auto text-gray-200 mb-3" />
@@ -279,10 +293,13 @@ export function MembersPage() {
                         <td className="p-4 text-right text-xs text-gray-400">{lastVisit}</td>
                         <td className="p-4 text-right">
                           <div className="flex items-center gap-1 justify-end">
-                            <button onClick={() => setEditMember(m)}
-                              className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                              <Edit2 size={14} />
-                            </button>
+                            {(hasPermission("customers:write") || (playerOnly && hasPermission("players:write"))) && (
+                              <button onClick={() => setEditMember(m)}
+                                className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                aria-label={`Edit ${m.name}`}>
+                                <Edit2 size={14} />
+                              </button>
+                            )}
                             <Link href={`/admin/crm/${m.id}`}
                               className="p-1.5 text-gray-400 hover:text-[#101828] hover:bg-gray-100 rounded-lg transition-colors">
                               <ChevronRight size={14} />

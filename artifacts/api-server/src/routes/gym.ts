@@ -1,7 +1,18 @@
 import { Router } from "express";
 import { pool } from "@workspace/db";
+import { z } from "zod";
 
 const router = Router();
+
+const UpdateMemberSchema = z.object({
+  belt_level: z.enum(["white", "blue", "purple", "brown", "black"]),
+  membership_type: z.enum(["monthly", "annual", "trial", "vip", "none"]),
+  monthly_fee: z.coerce.number().min(0).max(1_000_000),
+  status: z.enum(["active", "inactive", "lead", "vip"]),
+  join_date: z.string().max(20),
+  emergency_contact: z.string().max(120),
+  notes: z.string().max(2000),
+});
 
 function requireAdmin(req: any, res: any, next: any) {
   if (!req.session?.adminUser) return res.status(401).json({ error: "Unauthorized" });
@@ -178,13 +189,20 @@ router.get("/gym/reports", requireAdmin, async (req, res): Promise<void> => {
 // Members list with full info
 router.get("/gym/members", requireAdmin, async (req, res): Promise<void> => {
   try {
-    const { search, status, belt, membership } = req.query;
+    const { search, status, belt, membership, type } = req.query;
     const parts: string[] = [];
     const params: any[] = [];
+    const adminUser = (req as any).session?.adminUser;
+    const permissions = Array.isArray(adminUser?.permissions) ? adminUser.permissions : [];
+    const canReadAllCustomers = adminUser?.role === "super_admin"
+      || permissions.includes("customers:read")
+      || permissions.includes("crm:read");
     if (search) { params.push(`%${search}%`); parts.push(`(c.name ILIKE $${params.length} OR c.phone ILIKE $${params.length} OR c.email ILIKE $${params.length})`); }
     if (status) { params.push(status); parts.push(`c.status = $${params.length}`); }
     if (belt) { params.push(belt); parts.push(`c.belt_level = $${params.length}`); }
     if (membership) { params.push(membership); parts.push(`c.membership_type = $${params.length}`); }
+    if (type) { params.push(type); parts.push(`c.type = $${params.length}`); }
+    if (!canReadAllCustomers) parts.push("c.type = 'player'");
     const where = parts.length ? "WHERE " + parts.join(" AND ") : "";
     const rows = await pool.query(`
       SELECT c.*,
@@ -199,6 +217,50 @@ router.get("/gym/members", requireAdmin, async (req, res): Promise<void> => {
     `, params);
     res.json(rows.rows);
   } catch (e: any) { res.status(500).json({ error: e.message }); }
+});
+
+router.put("/gym/members/:id", requireAdmin, async (req, res): Promise<void> => {
+  const parsed = UpdateMemberSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const memberId = Number.parseInt(typeof req.params.id === "string" ? req.params.id : "", 10);
+  if (!Number.isInteger(memberId) || memberId < 1) {
+    res.status(400).json({ error: "Invalid member ID" });
+    return;
+  }
+  const adminUser = (req as any).session?.adminUser;
+  const permissions = Array.isArray(adminUser?.permissions) ? adminUser.permissions : [];
+  const canWriteAllCustomers = adminUser?.role === "super_admin"
+    || permissions.includes("customers:write")
+    || permissions.includes("crm:write");
+  try {
+    const result = await pool.query(
+      `UPDATE customers
+       SET belt_level=$1,membership_type=$2,monthly_fee=$3,status=$4,join_date=$5,
+           emergency_contact=$6,notes=$7
+       WHERE id=$8 AND ($9::boolean OR type='player') RETURNING *`,
+      [
+        parsed.data.belt_level,
+        parsed.data.membership_type,
+        parsed.data.monthly_fee,
+        parsed.data.status,
+        parsed.data.join_date || null,
+        parsed.data.emergency_contact || null,
+        parsed.data.notes || null,
+        memberId,
+        canWriteAllCustomers,
+      ],
+    );
+    if (!result.rows[0]) {
+      res.status(404).json({ error: "Member not found" });
+      return;
+    }
+    res.json(result.rows[0]);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
 export default router;

@@ -4,13 +4,37 @@ import pinoHttp from "pino-http";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import path from "path";
-import { pool } from "@workspace/db";
+import { auditLogsTable, db, pool } from "@workspace/db";
 import router from "./routes";
 import { logger } from "./lib/logger";
 
 const PgSession = connectPgSimple(session);
 
 const app: Express = express();
+
+const sessionSecret = process.env.SESSION_SECRET || (
+  process.env.NODE_ENV === "production"
+    ? null
+    : "mtrs-local-development-secret"
+);
+
+if (process.env.NODE_ENV === "production" && !sessionSecret) {
+  throw new Error("SESSION_SECRET must be set in production");
+}
+
+const isProduction = process.env.NODE_ENV === "production";
+const allowedOrigins = process.env.APP_ORIGIN
+  ?.split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+if (isProduction && !allowedOrigins?.length) {
+  throw new Error("APP_ORIGIN must be set in production");
+}
+
+if (isProduction) {
+  app.set("trust proxy", 1);
+}
 
 app.use(
   pinoHttp({
@@ -33,7 +57,7 @@ app.use(
 );
 
 app.use(cors({
-  origin: true,
+  origin: allowedOrigins?.length ? allowedOrigins : true,
   credentials: true,
 }));
 
@@ -43,19 +67,50 @@ app.use(session({
     tableName: "admin_sessions",
     createTableIfMissing: true,
   }),
-  secret: process.env.SESSION_SECRET || "mtrs-secret-change-in-production",
+  secret: sessionSecret!,
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: false,
+    secure: isProduction,
     httpOnly: true,
     maxAge: 7 * 24 * 60 * 60 * 1000,
     sameSite: "lax",
   },
 }));
 
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ extended: true, limit: "50mb" }));
+app.use(express.json({
+  limit: "2mb",
+  verify: (req, _res, buffer) => {
+    (req as typeof req & { rawBody?: Buffer }).rawBody = Buffer.from(buffer);
+  },
+}));
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
+
+app.use("/api", (req, res, next) => {
+  const method = req.method.toUpperCase();
+  if (!["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    next();
+    return;
+  }
+
+  res.once("finish", () => {
+    const actor = (req as any).session?.adminUser;
+    if (!actor) return;
+
+    void db.insert(auditLogsTable).values({
+      actorAdminId: actor.id,
+      actorName: actor.name,
+      action: method,
+      resource: req.originalUrl.split("?")[0].replace(/^\/api\/?/, "").slice(0, 500),
+      requestId: String((req as any).id ?? ""),
+      statusCode: res.statusCode,
+    }).catch((error: unknown) => {
+      logger.error({ error, actorAdminId: actor.id, method }, "Failed to write admin audit log");
+    });
+  });
+
+  next();
+});
 
 const uploadsDir = path.join(process.cwd(), "public", "uploads");
 app.use("/uploads", express.static(uploadsDir));

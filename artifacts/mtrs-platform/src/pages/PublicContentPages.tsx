@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "wouter";
+import type { CSSProperties } from "react";
+import { Link, useLocation, useParams } from "wouter";
 import { ArrowLeft, ArrowRight, Loader2, Newspaper, Users, Trophy } from "lucide-react";
 import { adminApi, type AthleteProfileContent, type CoachProfileContent, type NewsArticleContent } from "@/lib/admin-api";
 
@@ -41,6 +42,7 @@ function PublicShell({ children, language, onToggleLanguage }: {
 
 function ProfileGridPage({ kind }: { kind: "athletes" | "coaches" }) {
   const [language, setLanguage] = useState<Language>("ar");
+  const [, navigate] = useLocation();
   const [profiles, setProfiles] = useState<Array<PublicProfile<AthleteProfileContent | CoachProfileContent>>>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -85,7 +87,7 @@ function ProfileGridPage({ kind }: { kind: "athletes" | "coaches" }) {
             <p className="text-lg font-bold">{isArabic ? "سيتم إضافة الملفات المعتمدة قريبًا" : "Approved profiles will be added soon"}</p>
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mtr-profile-grid">
             {profiles.map(({ slug, content }, profileIndex) => {
               const isAthlete = kind === "athletes";
               const athlete = content as AthleteProfileContent;
@@ -97,7 +99,13 @@ function ProfileGridPage({ kind }: { kind: "athletes" | "coaches" }) {
                 ? localized(athlete.headline, language)
                 : coach.specialties.map((item) => localized(item, language)).filter(Boolean).join(" · ");
               const card = (
-                <article className="mtr-profile-card h-full overflow-hidden">
+                <article
+                  className="mtr-profile-card h-full overflow-hidden"
+                  style={{
+                    "--mtr-card-delay": `${profileIndex * 45}ms`,
+                    viewTransitionName: `athlete-${slug}`,
+                  } as CSSProperties}
+                >
                   {content.imageUrl ? (
                     <div className="mtr-profile-card-media">
                       <img src={content.imageUrl} alt={name} loading="lazy" width={600} height={760} />
@@ -106,7 +114,6 @@ function ProfileGridPage({ kind }: { kind: "athletes" | "coaches" }) {
                     <div className="mtr-profile-card-media mtr-profile-card-fallback">{name.slice(0, 1)}</div>
                   )}
                   <div className="mtr-profile-card-copy">
-                    <span className="mtr-profile-card-index">{String(profileIndex + 1).padStart(2, "0")}</span>
                     <p className="mtr-profile-card-role">{role}</p>
                     <h2>{name}</h2>
                     {description && <p className="mtr-profile-card-description">{description}</p>}
@@ -134,6 +141,15 @@ function ProfileGridPage({ kind }: { kind: "athletes" | "coaches" }) {
                   href={`/athletes/${encodeURIComponent(slug)}`}
                   aria-label={isArabic ? `عرض ملف ${name}` : `View ${name}'s profile`}
                   className="group block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#e11d2e] focus-visible:ring-offset-4 focus-visible:ring-offset-[#0b0d10]"
+                  onClick={(event) => {
+                    if (!document.startViewTransition) return;
+                    event.preventDefault();
+                    document.startViewTransition(() => {
+                      navigate(`/athletes/${encodeURIComponent(slug)}`);
+                    }).finished.finally(() => {
+                      document.querySelector<HTMLElement>(".mtr-athlete-name")?.focus();
+                    });
+                  }}
                 >
                   {card}
                 </Link>
@@ -154,6 +170,8 @@ export function AthleteProfilePage() {
   const { slug = "" } = useParams<{ slug: string }>();
   const [language, setLanguage] = useState<Language>("ar");
   const [profile, setProfile] = useState<PublicProfile<AthleteProfileContent> | null>(null);
+  const [previousProfile, setPreviousProfile] = useState<PublicProfile<AthleteProfileContent> | null>(null);
+  const [nextProfile, setNextProfile] = useState<PublicProfile<AthleteProfileContent> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const isArabic = language === "ar";
@@ -162,8 +180,22 @@ export function AthleteProfilePage() {
     let active = true;
     setLoading(true);
     setError("");
-    adminApi.publicContent.athlete(slug)
-      .then((result) => { if (active) setProfile(result); })
+    Promise.all([
+      adminApi.publicContent.athlete(slug),
+      adminApi.publicContent.athletes(),
+    ])
+      .then(([result, athletes]) => {
+        if (!active) return;
+        setProfile(result);
+        const currentIndex = athletes.findIndex((item) => item.slug === result.slug);
+        if (currentIndex >= 0) {
+          setPreviousProfile(athletes[currentIndex - 1] ?? null);
+          setNextProfile(athletes[currentIndex + 1] ?? null);
+        } else {
+          setPreviousProfile(null);
+          setNextProfile(null);
+        }
+      })
       .catch((loadError: unknown) => {
         if (active) setError(loadError instanceof Error ? loadError.message : "Could not load athlete profile");
       })
@@ -197,7 +229,10 @@ export function AthleteProfilePage() {
             </Link>
           </section>
         ) : (
-          <article className="mtr-athlete-presentation mt-7 overflow-hidden">
+          <article
+            className="mtr-athlete-presentation mt-7 overflow-hidden"
+            style={{ viewTransitionName: `athlete-${profile.slug}` }}
+          >
             <div className="mtr-athlete-presentation-grid">
               <div className="mtr-athlete-visual">
                 {profile.content.imageUrl ? (
@@ -264,6 +299,44 @@ export function AthleteProfilePage() {
               </div>
             </div>
           </article>
+        )}
+        {profile && (previousProfile || nextProfile) && (
+          <nav className="mtr-profile-neighbors" aria-label={isArabic ? "الانتقال بين ملفات اللاعبين" : "Navigate athlete profiles"}>
+            {previousProfile ? (
+              <Link
+                href={`/athletes/${encodeURIComponent(previousProfile.slug)}`}
+                className="mtr-profile-neighbor mtr-profile-neighbor-prev"
+                onClick={(event) => {
+                  if (document.startViewTransition) {
+                    event.preventDefault();
+                    document.startViewTransition(() => {
+                      window.location.assign(`/athletes/${encodeURIComponent(previousProfile.slug)}`);
+                    });
+                  }
+                }}
+              >
+                <span>{isArabic ? "السابق" : "Previous"}</span>
+                <strong>{previousProfile.content.displayName}</strong>
+              </Link>
+            ) : <span />}
+            {nextProfile ? (
+              <Link
+                href={`/athletes/${encodeURIComponent(nextProfile.slug)}`}
+                className="mtr-profile-neighbor mtr-profile-neighbor-next"
+                onClick={(event) => {
+                  if (document.startViewTransition) {
+                    event.preventDefault();
+                    document.startViewTransition(() => {
+                      window.location.assign(`/athletes/${encodeURIComponent(nextProfile.slug)}`);
+                    });
+                  }
+                }}
+              >
+                <span>{isArabic ? "التالي" : "Next"}</span>
+                <strong>{nextProfile.content.displayName}</strong>
+              </Link>
+            ) : <span />}
+          </nav>
         )}
       </main>
     </PublicShell>

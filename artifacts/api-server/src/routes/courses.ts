@@ -34,7 +34,12 @@ router.get("/courses", async (req, res): Promise<void> => {
     return;
   }
 
+  const isAdmin = Boolean((req as any).session?.adminUser);
   let courses = await db.select().from(coursesTable).orderBy(coursesTable.createdAt);
+
+  if (!isAdmin) {
+    courses = courses.filter((course) => course.status === "published");
+  }
 
   if (query.data.categoryId != null) {
     courses = courses.filter((c) => c.categoryId === query.data.categoryId);
@@ -66,7 +71,7 @@ router.get("/courses/:id", async (req, res): Promise<void> => {
     return;
   }
   const [course] = await db.select().from(coursesTable).where(eq(coursesTable.id, params.data.id));
-  if (!course) {
+  if (!course || (course.status !== "published" && !(req as any).session?.adminUser)) {
     res.status(404).json({ error: "Course not found" });
     return;
   }
@@ -116,6 +121,11 @@ router.get("/courses/:courseId/lessons", async (req, res): Promise<void> => {
     return;
   }
   const lessons = await db.select().from(lessonsTable).where(eq(lessonsTable.courseId, params.data.courseId)).orderBy(lessonsTable.sortOrder);
+  const [course] = await db.select({ status: coursesTable.status }).from(coursesTable).where(eq(coursesTable.id, params.data.courseId));
+  if (!course || (course.status !== "published" && !(req as any).session?.adminUser)) {
+    res.status(404).json({ error: "Course not found" });
+    return;
+  }
   res.json(ListLessonsResponse.parse(lessons));
 });
 
@@ -181,6 +191,11 @@ router.get("/courses/:courseId/messages", async (req, res): Promise<void> => {
     .where(eq(courseMessagesTable.courseId, params.data.courseId))
     .orderBy(courseMessagesTable.createdAt)
     .limit(200);
+  const [course] = await db.select({ status: coursesTable.status }).from(coursesTable).where(eq(coursesTable.id, params.data.courseId));
+  if (!course || (course.status !== "published" && !(req as any).session?.adminUser)) {
+    res.status(404).json({ error: "Course not found" });
+    return;
+  }
   res.json(ListCourseMessagesResponse.parse(messages));
 });
 
