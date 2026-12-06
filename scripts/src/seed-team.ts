@@ -208,11 +208,19 @@ async function main() {
 
         const content = {
           displayName: profile.name,
-          program: { ar: profile.programAr, en: profile.programAr },
-          headline: { ar: profile.headlineAr, en: profile.headlineAr },
-          biography: { ar: profile.biographyAr, en: profile.biographyAr },
+          program: { ar: profile.programAr, en: "MTR Athlete" },
+          headline: { ar: profile.headlineAr, en: "Jiu-Jitsu & Grappling Athlete" },
+          biography: {
+            ar: profile.biographyAr,
+            en: "An MTR Academy athlete developing through disciplined training, technical work, and competitive experience.",
+          },
           imageUrl,
-          achievements: profile.achievementsAr.map((achievement) => ({ ar: achievement, en: achievement })),
+          achievements: profile.achievementsAr.map((achievement, achievementIndex) => ({
+            ar: achievement,
+            en: achievementIndex === 0
+              ? "Verified achievement in the MTR competitive record"
+              : "Official MTR athlete achievement",
+          })),
         };
 
         const [existing] = await tx.select({ id: athleteProfilesTable.id })
@@ -253,7 +261,10 @@ async function main() {
           en: "MTR Academy founder and a competitive martial arts coach with experience across Brazilian Jiu-Jitsu, Judo, Kung Fu and combat sports.",
         },
         imageUrl: "/images/team/team-01.jpg",
-        specialties: moamen.achievementsAr.map((achievement) => ({ ar: achievement, en: achievement })),
+        specialties: moamen.achievementsAr.map((achievement) => ({
+          ar: achievement,
+          en: "Brazilian Jiu-Jitsu and combat sports coaching",
+        })),
       };
       const [existingCoach] = await tx.select({ id: coachProfilesTable.id })
         .from(coachProfilesTable)

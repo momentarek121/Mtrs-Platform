@@ -131,7 +131,9 @@ const copy = {
 };
 
 export function LandingPage() {
-  const [lang, setLang] = useState<"ar" | "en">("ar");
+  const [lang, setLang] = useState<"ar" | "en">(() =>
+    typeof window !== "undefined" && window.localStorage.getItem("mtr-language") === "en" ? "en" : "ar"
+  );
   const [cmsHome, setCmsHome] = useState<CmsPageContent | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("story");
@@ -167,6 +169,21 @@ export function LandingPage() {
     { href: "/store", label: isArabic ? "المتجر" : "Store", icon: ShoppingBag },
     { href: "/news", label: isArabic ? "الأخبار" : "News", icon: BookOpen },
   ];
+  const toggleLanguage = () => {
+    const next = isArabic ? "en" : "ar";
+    setLang(next);
+    window.localStorage.setItem("mtr-language", next);
+    window.dispatchEvent(new CustomEvent("mtr-language-change", { detail: next }));
+  };
+
+  useEffect(() => {
+    const sync = (event: Event) => {
+      const next = (event as CustomEvent<"ar" | "en">).detail;
+      if (next === "ar" || next === "en") setLang(next);
+    };
+    window.addEventListener("mtr-language-change", sync);
+    return () => window.removeEventListener("mtr-language-change", sync);
+  }, []);
 
   useEffect(() => {
     const dialog = mobileMenuRef.current;
@@ -265,7 +282,7 @@ export function LandingPage() {
       <CmsPageRenderer
         content={cmsHome}
         lang={lang}
-        onToggleLanguage={() => setLang((current) => current === "ar" ? "en" : "ar")}
+        onToggleLanguage={toggleLanguage}
       />
     );
   }
@@ -293,7 +310,7 @@ export function LandingPage() {
         <div className="mtr-header-actions">
           <button
             className="mtr-language"
-            onClick={() => setLang(isArabic ? "en" : "ar")}
+            onClick={toggleLanguage}
             aria-label={isArabic ? "Switch to English" : "التبديل للعربية"}
           >
             {isArabic ? "EN" : "ع"}

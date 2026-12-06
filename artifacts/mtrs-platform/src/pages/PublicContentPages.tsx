@@ -8,6 +8,39 @@ import { useUserAuth } from "@/lib/user-auth";
 type Language = "ar" | "en";
 type PublicProfile<T> = { slug: string; content: T };
 
+function getInitialLanguage(): Language {
+  if (typeof window === "undefined") return "ar";
+  return window.localStorage.getItem("mtr-language") === "en" ? "en" : "ar";
+}
+
+function setSiteLanguage(language: Language) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem("mtr-language", language);
+  window.dispatchEvent(new CustomEvent("mtr-language-change", { detail: language }));
+}
+
+function usePublicLanguage(initial: Language = getInitialLanguage()) {
+  const [language, setLanguage] = useState<Language>(initial);
+  useEffect(() => {
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    document.documentElement.lang = language;
+  }, [language]);
+  useEffect(() => {
+    const sync = (event: Event) => {
+      const next = (event as CustomEvent<Language>).detail;
+      if (next === "ar" || next === "en") setLanguage(next);
+    };
+    window.addEventListener("mtr-language-change", sync);
+    return () => window.removeEventListener("mtr-language-change", sync);
+  }, []);
+  const toggleLanguage = () => {
+    const next = language === "ar" ? "en" : "ar";
+    setLanguage(next);
+    setSiteLanguage(next);
+  };
+  return [language, toggleLanguage] as const;
+}
+
 function localized(value: { ar: string; en: string }, language: Language): string {
   return value[language] || value[language === "ar" ? "en" : "ar"] || "";
 }
@@ -20,10 +53,13 @@ function PublicShell({ children, language, onToggleLanguage }: {
   const isArabic = language === "ar";
   return (
     <div dir={isArabic ? "rtl" : "ltr"} lang={language} className="min-h-screen bg-[#0b0d10] text-[#f5f5f2]">
-      <header className="border-b border-white/10 bg-[#0b0d10]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5">
-          <Link href="/" className="text-xl font-black tracking-[0.12em]">MTR<span className="text-[#e11d2e]">.</span></Link>
-          <nav aria-label={isArabic ? "التنقل الرئيسي" : "Primary navigation"} className="flex items-center gap-4 text-sm font-bold text-white/70">
+      <header className="mtr-public-header">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
+          <Link href="/" className="mtr-public-brand" aria-label="MTR Academy">
+            <img src="/images/mtr-wolf-emblem.png" alt="" width={44} height={44} />
+            <span>MTR<span>.</span></span>
+          </Link>
+          <nav aria-label={isArabic ? "التنقل الرئيسي" : "Primary navigation"} className="mtr-public-nav">
             <Link href="/athletes" className="hover:text-white">{isArabic ? "اللاعبون" : "Athletes"}</Link>
             <Link href="/coaches" className="hover:text-white">{isArabic ? "المدربون" : "Coaches"}</Link>
             <Link href="/news" className="hover:text-white">{isArabic ? "الأخبار" : "News"}</Link>
@@ -42,7 +78,7 @@ function PublicShell({ children, language, onToggleLanguage }: {
 }
 
 function ProfileGridPage({ kind }: { kind: "athletes" | "coaches" }) {
-  const [language, setLanguage] = useState<Language>("ar");
+  const [language, toggleLanguage] = usePublicLanguage();
   const [, navigate] = useLocation();
   const [profiles, setProfiles] = useState<Array<PublicProfile<AthleteProfileContent | CoachProfileContent>>>([]);
   const [loading, setLoading] = useState(true);
@@ -66,7 +102,7 @@ function ProfileGridPage({ kind }: { kind: "athletes" | "coaches" }) {
     : (isArabic ? "المدربون" : "Our Coaches");
 
   return (
-    <PublicShell language={language} onToggleLanguage={() => setLanguage((current) => current === "ar" ? "en" : "ar")}>
+    <PublicShell language={language} onToggleLanguage={toggleLanguage}>
       <main className="mx-auto max-w-7xl px-5 py-16 md:py-24">
         <div className="mb-12 max-w-3xl">
           <p className="text-xs font-black uppercase tracking-[0.2em] text-[#e11d2e]">MTR ACADEMY · PORT SAID</p>
@@ -212,7 +248,7 @@ function DevelopmentRadar({ values, language }: {
 
 export function AthleteProfilePage() {
   const { slug = "" } = useParams<{ slug: string }>();
-  const [language, setLanguage] = useState<Language>("ar");
+  const [language, toggleLanguage] = usePublicLanguage();
   const [profile, setProfile] = useState<PublicProfile<AthleteProfileContent> | null>(null);
   const [previousProfile, setPreviousProfile] = useState<PublicProfile<AthleteProfileContent> | null>(null);
   const [nextProfile, setNextProfile] = useState<PublicProfile<AthleteProfileContent> | null>(null);
@@ -248,7 +284,7 @@ export function AthleteProfilePage() {
   }, [slug]);
 
   return (
-    <PublicShell language={language} onToggleLanguage={() => setLanguage((current) => current === "ar" ? "en" : "ar")}>
+    <PublicShell language={language} onToggleLanguage={toggleLanguage}>
       <main className="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
         <Link href="/athletes" className="inline-flex min-h-11 items-center gap-2 rounded-full text-sm font-bold text-white/65 outline-none transition hover:text-white focus-visible:ring-2 focus-visible:ring-[#e11d2e]">
           {isArabic ? <ArrowRight size={17} /> : <ArrowLeft size={17} />}
@@ -295,7 +331,7 @@ export function AthleteProfilePage() {
                 )}
                 <div className="mtr-athlete-visual-shade" />
                 <p className="mtr-athlete-visual-label">
-                  MTR ATHLETE · {localized(profile.content.program, language)}
+                  {isArabic ? "لاعب MTR" : "MTR ATHLETE"} · {localized(profile.content.program, language)}
                 </p>
               </div>
 
@@ -617,7 +653,7 @@ export function PublicCoachesPage() {
 }
 
 export function NewsroomPage() {
-  const [language, setLanguage] = useState<Language>("ar");
+  const [language, toggleLanguage] = usePublicLanguage();
   const [articles, setArticles] = useState<Array<{ slug: string; content: NewsArticleContent; publishedAt: string | null }>>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -658,7 +694,7 @@ export function NewsroomPage() {
   };
 
   return (
-    <PublicShell language={language} onToggleLanguage={() => setLanguage((current) => current === "ar" ? "en" : "ar")}>
+    <PublicShell language={language} onToggleLanguage={toggleLanguage}>
       <main className="mx-auto max-w-7xl px-5 py-16 md:py-24">
         <div className="mb-12 max-w-3xl">
           <p className="text-xs font-black uppercase tracking-[0.2em] text-[#e11d2e]">MTR JOURNAL</p>
@@ -711,7 +747,7 @@ export function NewsroomPage() {
 
 export function NewsArticlePage() {
   const { slug = "" } = useParams<{ slug: string }>();
-  const [language, setLanguage] = useState<Language>("ar");
+  const [language, toggleLanguage] = usePublicLanguage();
   const [article, setArticle] = useState<{ slug: string; content: NewsArticleContent; publishedAt: string | null } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -731,7 +767,7 @@ export function NewsArticlePage() {
   }, [slug]);
 
   return (
-    <PublicShell language={language} onToggleLanguage={() => setLanguage((current) => current === "ar" ? "en" : "ar")}>
+    <PublicShell language={language} onToggleLanguage={toggleLanguage}>
       <main className="mx-auto max-w-4xl px-5 py-16 md:py-24">
         <Link href="/news" className="inline-flex items-center gap-2 text-sm font-bold text-white/60 hover:text-white">
           {isArabic ? <ArrowRight size={16} /> : <ArrowLeft size={16} />} {isArabic ? "العودة للأخبار" : "Back to news"}

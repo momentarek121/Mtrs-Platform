@@ -2394,9 +2394,49 @@ img {
 .mtr-profile-card {
   position: relative;
   border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 22px;
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
   transition: transform 240ms ease, border-color 240ms ease, background 240ms ease;
   isolation: isolate;
+}
+
+.mtr-public-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(11, 13, 16, 0.78);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.mtr-public-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 950;
+  letter-spacing: 0.12em;
+}
+
+.mtr-public-brand img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(225, 29, 46, 0.18));
+}
+
+.mtr-public-brand span span {
+  color: #e11d2e;
+}
+
+.mtr-public-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .mtr-profile-grid {
@@ -2413,6 +2453,7 @@ img {
   position: relative;
   height: clamp(300px, 32vw, 430px);
   overflow: hidden;
+  border-radius: 21px 21px 0 0;
   background: radial-gradient(circle at 50% 35%, rgba(225, 29, 46, 0.16), transparent 42%), #15191f;
 }
 
@@ -2852,6 +2893,19 @@ img {
 }
 
 @media (max-width: 640px) {
+  .mtr-public-nav {
+    gap: 10px;
+    font-size: 11px;
+  }
+
+  .mtr-public-brand img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .mtr-public-brand {
+    font-size: 15px;
+  }
   .mtr-profile-grid {
     grid-template-columns: 1fr;
   }
